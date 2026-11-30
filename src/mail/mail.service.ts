@@ -10,12 +10,15 @@ export class MailService {
     const port = Number(process.env.MAIL_PORT);
     this.transporter = process.env.MAIL_HOST
       ? nodemailer.createTransport({
-          host: process.env.MAIL_HOST,
-          port,
-          secure: port === 465,
-          auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS },
-        })
+        host: process.env.MAIL_HOST,
+        port,
+        secure: port === 465,
+        auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS },
+      })
       : null;
+    if (!this.transporter &&process.env.NODE_ENV==='production'){
+      throw new Error('Thiếu cấu hình MAIL_HOST:không thể chạy production mà không có dịch vụ gửi email')
+    }   
   }
 
   async sendCode(to: string, subject: string, code: string) {
@@ -29,5 +32,7 @@ export class MailService {
       subject,
       text: `Mã của bạn là ${code}. Mã hết hạn sau 10 phút. Nếu không phải bạn yêu cầu, hãy bỏ qua email này.`,
     });
+
+
   }
 }

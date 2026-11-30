@@ -25,7 +25,7 @@ import {
 export class AuthService {
     // Hash giả để bcrypt.compare luôn chạy khi user không tồn tại (chống timing attack)
     private readonly dummyHash = bcrypt.hashSync('no-user', 12);
-    
+
     constructor(
         private readonly audit: AuditService,
         private readonly prisma: PrismaService,
@@ -149,6 +149,7 @@ export class AuthService {
         // Luôn chạy bcrypt.compare, kể cả khi user không tồn tại, để thời gian phản hồi giống nhau
         const ok = await bcrypt.compare(dto.password, user?.passwordHash ?? this.dummyHash);
         if (!user || !ok) {
+            //Không ghi chuỗi người dùng đã gõ
             await this.audit.log({
                 userId: user?.id ?? null,
                 action: 'LOGIN_FAILED',
@@ -170,7 +171,6 @@ export class AuthService {
             if (!user.isActive)
                 throw new ForbiddenException('Tài khoản đã bị vô hiệu hóa');
             throw new ForbiddenException('Vui lòng xác thực email trước khi đăng nhập');
-
         };
 
 
@@ -267,5 +267,6 @@ export class AuthService {
                 data: { revokedAt: new Date() },
             }),
         ]);
+        return {message:'Đặt lại mật khẩu thành công .Vui lòng đăng nhập lại.'}
     }
 }
