@@ -1,9 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { OwnershipService } from '../ownership/ownership.service.js';
 import { AuthUser } from '../common/types/auth-user.js';
 import { PaginationDto } from '../common/dto/pagination.dto.js';
+import { InstructorCreateCourseDto } from './dto/instructor-course.dto.js';
 
 @Injectable()
 export class InstructorCoursesService {
@@ -40,6 +41,42 @@ export class InstructorCoursesService {
       activeEnrollments: _count.enrollments,
     }));
     return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
+  }
+
+  // Giảng viên tự tạo khóa học mới (gán instructorId = user.id)
+  async create(user: AuthUser, dto: InstructorCreateCourseDto) {
+    const category = await this.prisma.setting.findFirst({
+      where: { id: dto.categoryId, type: 'CATEGORY', isActive: true },
+      select: { id: true },
+    });
+    if (!category) throw new NotFoundException('Không tìm thấy danh mục hợp lệ');
+
+    if (dto.salePrice !== undefined && dto.salePrice > dto.price) {
+      throw new BadRequestException('Giá khuyến mãi không được lớn hơn giá gốc');
+    }
+
+    return this.prisma.course.create({
+      data: {
+        title: dto.title,
+        description: dto.description,
+        objectives: dto.objectives,
+        thumbnailUrl: dto.thumbnailUrl,
+        durationHours: dto.durationHours ?? 0,
+        price: dto.price,
+        salePrice: dto.salePrice,
+        categoryId: dto.categoryId,
+        instructorId: user.id,
+      },
+      select: {
+        id: true,
+        title: true,
+        thumbnailUrl: true,
+        isActive: true,
+        price: true,
+        salePrice: true,
+        category: { select: { id: true, name: true } },
+      },
+    });
   }
 
   //học viên của khóa (đăng ký trực tiếp hoặc thuộc lớp có chứa khóa này)
