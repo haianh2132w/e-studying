@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Programmize - E-Learning Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      // Auto-redirect to compiled dist/index.html when opened via VS Code Live Server (port 5500/5501/etc.)
+      (function () {
+        var port = window.location.port;
+        var path = window.location.pathname;
+        if (port && port !== '5173' && port !== '4173' && path.indexOf('/dist/') === -1) {
+          window.location.replace('./dist/index.html' + window.location.hash);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

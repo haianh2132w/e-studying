@@ -1,0 +1,29 @@
+:root {
+  --primary: #0066ff;
+  --primary-dark: #0052cc;
+  --primary-light: #eef5ff;
+  --success: #16a34a;
+  --success-dark: #15803d;
+  --warning: #f59e0b;
+  --danger: #dc2626;
+  --info: #0dcaf0;
+  --navy-footer: #0b2259;
+  --sidebar-dark: #0f0f0f;
+  --bg-page: #f5f7fb;
+  --bg-card: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --card-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  --card-shadow-hover: 0 12px 28px rgba(15, 23, 42, 0.12);
+}
+
+body.dark-mode {
+  --bg-page: #0b1120;
+  --bg-card: #1e293b;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-color: #334155;
+  --primary-light: rgba(0, 102, 255, 0.18);
+  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}

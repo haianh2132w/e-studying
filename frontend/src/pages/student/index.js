@@ -1,0 +1,10 @@
+export { CheckoutPage } from './CheckoutPage';
+export { VNPaySandboxPage } from './PaymentGatewayPage';
+export { EnrollmentSuccessPage } from './EnrollmentSuccessPage';
+export { LessonAndQuizPlayerPage } from './LessonAndQuizPlayerPage';
+export { ProfileSettingsPage } from './ProfileSettingsPage';
+export { StudentDashboardPage } from './StudentDashboardPage';
+export { MyCoursesPage } from './MyCoursesPage';
+export { MyClassesPage } from './MyClassesPage';
+export { MyClassDetailsPage } from './MyClassDetailsPage';
+export { MyEnrollmentsPage } from './MyEnrollmentsPage';
