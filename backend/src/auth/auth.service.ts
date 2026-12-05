@@ -195,18 +195,26 @@ export class AuthService {
         const unauthorized = new UnauthorizedException('Phiên đăng nhập không hợp lệ');
         if (!token) throw unauthorized;
 
+        const now = new Date();
         const stored = await this.prisma.refreshToken.findUnique({
             where: { tokenHash: this.hash(token) },
             include: { user: { include: { role: true } } },
         });
-        if (!stored || stored.revokedAt || stored.expiresAt < new Date() || !stored.user.isActive) {
+        if (!stored || stored.revokedAt || stored.expiresAt <= now || !stored.user.isActive) {
             throw unauthorized;
         }
 
-        await this.prisma.refreshToken.update({
-            where: { id: stored.id },
-            data: { revokedAt: new Date() },
+        // Cập nhật nguyên tử: chỉ 1 request đồng thời có thể claim token này
+        const { count } = await this.prisma.refreshToken.updateMany({
+            where: {
+                id: stored.id,
+                revokedAt: null,
+                expiresAt: { gt: now },
+            },
+            data: { revokedAt: now },
         });
+        if (count !== 1) throw unauthorized;
+
         return this.issueTokens(stored.user);
     }
 
@@ -267,6 +275,6 @@ export class AuthService {
                 data: { revokedAt: new Date() },
             }),
         ]);
-        return {message:'Đặt lại mật khẩu thành công .Vui lòng đăng nhập lại.'}
+        return { message: 'Đặt lại mật khẩu thành công .Vui lòng đăng nhập lại.' }
     }
 }

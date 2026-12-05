@@ -67,7 +67,7 @@ export class UsersService {
     return { avatarUrl: url };
   }
 
-   async removeAvatar(userId: number) {
+  async removeAvatar(userId: number) {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
       select: { avatarUrl: true },

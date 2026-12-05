@@ -19,7 +19,7 @@ export class InstructorClassesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly ownership: OwnershipService,
-  ) {}
+  ) { }
 
   //lớp của tôi 
   async listMine(user: AuthUser, { page, limit }: PaginationDto) {
@@ -129,18 +129,18 @@ export class InstructorClassesService {
     await this.ownership.assertOwnsClass(user, classId);
     const cls = await this.prisma.class.findUniqueOrThrow({
       where: { id: classId },
-      select: { instructorId: true, isActive: true },
+      select: { instructorId: true, isActive: true, price: true, salePrice: true },
     });
     if (!cls.isActive) throw new BadRequestException('Lớp học đang bị ẩn');
 
     const key = dto.emailOrUsername.trim();
     const target = await this.prisma.user.findFirst({
       where: { isActive: true, OR: [{ email: key.toLowerCase() }, { username: key }] },
-      select: { id: true, fullName: true },
+      select: { id: true, fullName: true, role: { select: { name: true } } },
     });
-    if (!target) throw new NotFoundException('Không tìm thấy người dùng');
-    if (target.id === cls.instructorId) {
-      throw new BadRequestException('Không thể thêm giảng viên phụ trách làm học viên');
+    // Trả cùng 1 lỗi nếu không tồn tại hoặc không phải STUDENT để tránh dò tài khoản ADMIN/INSTRUCTOR
+    if (!target || target.id === cls.instructorId || target.role.name !== 'STUDENT') {
+      throw new BadRequestException('Không tìm thấy học viên hợp lệ');
     }
 
     const member = await this.prisma.classStudent.findUnique({
@@ -150,11 +150,22 @@ export class InstructorClassesService {
       throw new ConflictException('Người này đã có trong lớp. Dùng chức năng đổi trạng thái nếu cần kích hoạt lại.');
     }
 
+    const effectivePrice = Number(cls.salePrice ?? cls.price);
+    const existingEnrollment = await this.prisma.enrollment.findFirst({
+      where: { userId: target.id, classId },
+    });
+
+    // Lớp có phí: Instructor không được tự kích hoạt miễn phí nếu học viên chưa có Enrollment ACTIVE
+    if (effectivePrice > 0 && user.role !== 'ADMIN' && existingEnrollment?.status !== 'ACTIVE') {
+      throw new ForbiddenException('Lớp có học phí: học viên cần thanh toán trước hoặc nhờ Admin cấp ngoại lệ');
+    }
+
     // Phải tạo CẢ Enrollment ACTIVE lẫn ClassStudent, vì AccessService yêu cầu cả hai
     await this.prisma.$transaction(async (tx) => {
-      const existing = await tx.enrollment.findFirst({ where: { userId: target.id, classId } });
-      if (existing) {
-        await tx.enrollment.update({ where: { id: existing.id }, data: { status: 'ACTIVE' } });
+      if (existingEnrollment) {
+        if (existingEnrollment.status !== 'ACTIVE') {
+          await tx.enrollment.update({ where: { id: existingEnrollment.id }, data: { status: 'ACTIVE' } });
+        }
       } else {
         await tx.enrollment.create({
           data: { userId: target.id, classId, status: 'ACTIVE', pricePaid: 0 },
@@ -162,6 +173,7 @@ export class InstructorClassesService {
       }
       await tx.classStudent.create({ data: { classId, userId: target.id, status: 'ACTIVE' } });
     });
+
     return { classId, userId: target.id, fullName: target.fullName, status: 'ACTIVE' };
   }
 
