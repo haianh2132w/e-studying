@@ -417,7 +417,8 @@ export function AppProvider({ children }) {
   }, [checkBackendHealth]);
 
   // Persist local database state when offline
-  useEffect(() => { if (!isLive) localStorage.setItem('programmize_users', JSON.stringify(users)); }, [users, isLive]);
+  // Purge any previously persisted user list (contains password_hash) and never store users in localStorage
+  useEffect(() => { localStorage.removeItem('programmize_users'); }, []);
   useEffect(() => { if (!isLive) localStorage.setItem('programmize_courses', JSON.stringify(courses)); }, [courses, isLive]);
   useEffect(() => { if (!isLive) localStorage.setItem('programmize_chapters', JSON.stringify(chapters)); }, [chapters, isLive]);
   useEffect(() => { if (!isLive) localStorage.setItem('programmize_lessons', JSON.stringify(lessons)); }, [lessons, isLive]);
@@ -644,9 +645,7 @@ export function AppProvider({ children }) {
         // Fallback below
       }
     }
-    const hex = '0123456789ABCDEF';
-    let newId = '';
-    for (let i = 0; i < 32; i++) newId += hex[Math.floor(Math.random() * 16)];
+    const newId = crypto.randomUUID().replace(/-/g, '').toUpperCase();
     setSessionMeta((prev) => ({
       ...prev,
       sessionId: newId,
