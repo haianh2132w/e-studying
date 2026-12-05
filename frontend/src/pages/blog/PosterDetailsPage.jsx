@@ -11,7 +11,8 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import PublicLayout from '../../components/layout/PublicLayout';
-import { useApp, sanitizeInput } from '../../context/AppContext';
+import { useApp } from '../../context/AppContext';
+import { sanitizeHtml } from '../../utils/security';
 import { api } from '../../services/api';
 import { adaptPost } from '../../services/adapters';
 
@@ -91,7 +92,7 @@ export function PosterDetailsPage() {
               <span>Published: {post.created_at}</span>
             </div>
 
-            <div style={{ fontSize: '15.5px', lineHeight: 1.75 }} dangerouslySetInnerHTML={{ __html: post.content }} />
+            <div style={{ fontSize: '15.5px', lineHeight: 1.75 }} dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content) }} />
           </div>
         </article>
 

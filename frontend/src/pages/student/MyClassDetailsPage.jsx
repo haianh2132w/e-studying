@@ -22,6 +22,7 @@ import FlashcardStudyPlayer from '../../components/common/FlashcardStudyPlayer';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
 import { adaptClass, adaptFlashcardDeck } from '../../services/adapters';
+import { safeHttpUrl } from '../../utils/security';
 
 export function MyClassDetailsPage() {
   const { id } = useParams();
@@ -369,15 +370,15 @@ export function MyClassDetailsPage() {
                     )}
 
                     {/* Inline Recording Video Player */}
-                    {showingVideo && recordingUrl && (
+                    {showingVideo && safeHttpUrl(recordingUrl) && (
                       <div style={{ background: '#000', borderRadius: '10px', overflow: 'hidden', marginBottom: '14px' }}>
-                        {recordingUrl.endsWith('.mp4') ? (
+                        {safeHttpUrl(recordingUrl).endsWith('.mp4') ? (
                           <video controls style={{ width: '100%', maxHeight: '420px', display: 'block' }} poster={cls.thumbnail_url}>
-                            <source src={recordingUrl} type="video/mp4" />
+                            <source src={safeHttpUrl(recordingUrl)} type="video/mp4" />
                           </video>
                         ) : (
                           <div style={{ padding: '28px', textAlign: 'center', color: '#fff' }}>
-                            <a href={recordingUrl} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm">
+                            <a href={safeHttpUrl(recordingUrl)} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
                               <ExternalLink size={14} /> Open Recording Video
                             </a>
                           </div>

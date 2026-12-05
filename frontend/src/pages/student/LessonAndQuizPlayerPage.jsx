@@ -28,6 +28,7 @@ import {
 import PublicLayout from '../../components/layout/PublicLayout';
 import FlashcardStudyPlayer from '../../components/common/FlashcardStudyPlayer';
 import { useApp, formatVND, validatePasswordComplexity } from '../../context/AppContext';
+import { sanitizeHtml, safeHttpUrl } from '../../utils/security';
 import { api } from '../../services/api';
 import { adaptCourse, adaptClass, adaptEnrollment, adaptUser, adaptFlashcardDeck } from '../../services/adapters';
 
@@ -378,7 +379,7 @@ export function LessonAndQuizPlayerPage() {
                 </button>
               </div>
 
-              {activeLesson.video_url && activeLesson.lesson_type !== 'DOCUMENT' && (
+              {safeHttpUrl(activeLesson.video_url) && activeLesson.lesson_type !== 'DOCUMENT' && (
                 <div
                   style={{
                     background: '#000000',
@@ -388,15 +389,15 @@ export function LessonAndQuizPlayerPage() {
                     marginBottom: '28px'
                   }}
                 >
-                  {activeLesson.video_url.endsWith('.mp4') ? (
+                  {safeHttpUrl(activeLesson.video_url).endsWith('.mp4') ? (
                     <video key={activeLesson.lesson_id} controls style={{ width: '100%', maxHeight: '480px', display: 'block' }} poster={course.thumbnail_url}>
-                      <source src={activeLesson.video_url} type="video/mp4" />
+                      <source src={safeHttpUrl(activeLesson.video_url)} type="video/mp4" />
                     </video>
                   ) : (
                     <div style={{ padding: '42px', textAlign: 'center', color: '#ffffff' }}>
                       <p style={{ marginBottom: '12px', color: '#cbd5e1' }}>External Video / Resource Link:</p>
-                      <a href={activeLesson.video_url} target="_blank" rel="noreferrer" className="btn btn-primary">
-                        <ExternalLink size={16} /> Open {activeLesson.video_url}
+                      <a href={safeHttpUrl(activeLesson.video_url)} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                        <ExternalLink size={16} /> Open {safeHttpUrl(activeLesson.video_url)}
                       </a>
                     </div>
                   )}
@@ -408,7 +409,7 @@ export function LessonAndQuizPlayerPage() {
                   Lesson Notes &amp; Reading Materials
                 </h3>
                 {activeLesson.content ? (
-                  <div style={{ fontSize: '15px', lineHeight: 1.7 }} dangerouslySetInnerHTML={{ __html: activeLesson.content }} />
+                  <div style={{ fontSize: '15px', lineHeight: 1.7 }} dangerouslySetInnerHTML={{ __html: sanitizeHtml(activeLesson.content) }} />
                 ) : (
                   <p style={{ color: 'var(--text-muted)' }}>No additional text notes for this lesson.</p>
                 )}
