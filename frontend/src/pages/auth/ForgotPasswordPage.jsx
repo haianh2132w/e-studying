@@ -67,7 +67,7 @@ export function ForgotPasswordPage() {
       return;
     }
 
-    if (inputOtp.trim() !== generatedOtp && inputOtp.trim() !== '123456') {
+    if (inputOtp.trim() !== generatedOtp) {
       setError('Invalid verification code!');
       return;
     }

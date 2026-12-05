@@ -178,7 +178,7 @@ export function AppProvider({ children }) {
         // Upgrade the 14 default seeded accounts to clean professional names/usernames/emails while preserving custom registered users
         return list.map((u) => {
           const def = defaultById.get(Number(u.user_id));
-          return def ? { ...u, fullname: def.fullname, username: def.username, email: def.email, password_plain: def.password_plain, role: def.role, role_id: def.role_id } : u;
+          return def ? { ...u, fullname: def.fullname, username: def.username, email: def.email, role: def.role, role_id: def.role_id } : u;
         });
       }
     } catch {
@@ -738,14 +738,7 @@ export function AppProvider({ children }) {
       return { success: false, attemptsRemaining: 5 - failedLoginAttempts, message: 'This account has been deactivated.' };
     }
 
-    const validFallbackPasswords = [
-      found.password_plain,
-      'Password@123',
-      '123456',
-      ...(found.role === 'Admin' ? ['Admin@12345'] : []),
-      ...(found.role === 'Instructor' ? ['Instructor@12345'] : [])
-    ];
-    if (!validFallbackPasswords.includes(password)) {
+    if (!found.password_plain || found.password_plain !== password) {
       const nextAttempts = failedLoginAttempts + 1;
       setFailedLoginAttempts(nextAttempts);
       if (nextAttempts >= 5) {
@@ -786,48 +779,6 @@ export function AppProvider({ children }) {
     return { success: true, user: found };
   };
 
-  const quickSwitchRole = async (roleName) => {
-    if (isLive) {
-      if (roleName === 'Guest') {
-        await logout();
-        return null;
-      }
-      if (roleName === 'Admin') {
-        const res = await login('admin@programmize.local', 'Admin@12345');
-        return res.success ? res.user : null;
-      }
-      if (roleName === 'Instructor') {
-        const res = await login('instructor@programmize.local', 'Instructor@12345');
-        return res.success ? res.user : null;
-      }
-      notify('Please sign in with a Student account (or create a new one via Register).', 'info');
-      return null;
-    }
-
-    if (roleName === 'Guest') {
-      if (currentUser) {
-        addAuditLog('LOGOUT', 'INFO', `User ${currentUser.username} logged out.`);
-      }
-      setCurrentUser(null);
-      notify('Switched to Guest view (Unauthenticated)', 'info');
-      return null;
-    }
-    const targetUser =
-      roleName === 'Admin'
-        ? users.find((u) => u.role === 'Admin') || users[11]
-        : roleName === 'Instructor'
-        ? users.find((u) => u.username === 'instructor01') || users.find((u) => u.role === 'Instructor')
-        : users.find((u) => u.username === 'student01') || users.find((u) => u.role === 'Student');
-
-    if (targetUser) {
-      setCurrentUser(targetUser);
-      setFailedLoginAttempts(0);
-      setLockoutUntil(null);
-      void rotateSession();
-      notify(`Switched to ${targetUser.role}: ${targetUser.fullname}`, 'success');
-    }
-    return targetUser;
-  };
 
   const logout = async () => {
     if (currentUser) {
@@ -916,7 +867,7 @@ export function AppProvider({ children }) {
     if (!pendingRegistration) {
       return { success: false, message: 'No pending registration found in session.' };
     }
-    if (String(inputOtp).trim() !== pendingRegistration.otpCode && String(inputOtp).trim() !== '123456') {
+    if (String(inputOtp).trim() !== pendingRegistration.otpCode) {
       return { success: false, message: 'Invalid 6-digit verification code!' };
     }
     const newUser = {
@@ -1311,7 +1262,6 @@ export function AppProvider({ children }) {
         setLockoutUntil,
         login,
         logout,
-        quickSwitchRole,
         startRegistration,
         verifyRegistrationOtp,
         pendingRegistration,
