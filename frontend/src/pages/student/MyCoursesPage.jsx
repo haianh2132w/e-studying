@@ -17,30 +17,30 @@ export function MyCoursesPage() {
 
   const demoCourses = (() => {
     const direct = enrollments
-      .filter((e) => (!currentUser || e.user_id === currentUser.user_id) && e.type === 'course' && e.status === 1)
+      .filter((e) => (!currentUser || e.user_id === currentUser.id) && e.type === 'course' && e.status === 1)
       .map((e) => ({ ...e, unlockedViaClass: null }));
 
     const directIds = new Set(direct.map((d) => Number(d.item_id)));
     const enrolledClassIds = enrollments
-      .filter((e) => (!currentUser || e.user_id === currentUser.user_id) && e.type === 'class' && e.status === 1)
+      .filter((e) => (!currentUser || e.user_id === currentUser.id) && e.type === 'class' && e.status === 1)
       .map((e) => Number(e.item_id));
 
     const viaClasses = [];
     classes
-      .filter((cls) => enrolledClassIds.includes(Number(cls.class_id)))
+      .filter((cls) => enrolledClassIds.includes(Number(cls.id)))
       .forEach((cls) => {
         (cls.included_course_ids || []).forEach((cid) => {
           if (directIds.has(Number(cid))) return;
-          const c = courses.find((item) => Number(item.course_id) === Number(cid));
+          const c = courses.find((item) => Number(item.id) === Number(cid));
           if (!c) return;
           directIds.add(Number(cid));
           viaClasses.push({
-            enrollment_id: `class_${cls.class_id}_course_${c.course_id}`,
-            item_id: c.course_id,
-            title: c.course_name,
+            id: `class_${cls.id}_course_${c.id}`,
+            item_id: c.id,
+            title: c.title,
             thumbnail_url: c.thumbnail_url,
             instructor_name: c.instructor_name,
-            unlockedViaClass: cls.class_name || cls.full_title
+            unlockedViaClass: cls.title
           });
         });
       });
@@ -50,9 +50,9 @@ export function MyCoursesPage() {
 
   const myCourses = isLive
     ? liveList.map((c) => ({
-        enrollment_id: c.course_id,
-        item_id: c.course_id,
-        title: c.course_name,
+        id: c.id,
+        item_id: c.id,
+        title: c.title,
         thumbnail_url: c.thumbnail_url,
         instructor_name: c.instructor_name,
         enrolled_at: ''
@@ -71,7 +71,7 @@ export function MyCoursesPage() {
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(330px, 1fr))', gap: '24px' }}>
             {myCourses.map((item) => (
-              <div key={item.enrollment_id} className="course-card">
+              <div key={item.id} className="course-card">
                 <div style={{ position: 'relative' }}>
                   <img src={item.thumbnail_url} alt={item.title} className="course-card-thumb" />
                   {item.unlockedViaClass && (

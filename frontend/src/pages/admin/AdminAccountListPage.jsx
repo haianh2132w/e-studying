@@ -67,7 +67,7 @@ export function AdminAccountListPage() {
     : users.filter((u) => {
         const matchRole = roleFilter === 'All' || u.role === roleFilter;
         const matchStatus = statusFilter === 'All' || (statusFilter === 'Active' && u.status === 1) || (statusFilter === 'Inactive' && u.status === 0);
-        const matchSearch = u.fullname.toLowerCase().includes(search.toLowerCase()) || u.username.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase());
+        const matchSearch = u.fullName.toLowerCase().includes(search.toLowerCase()) || u.username.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase());
         return matchRole && matchStatus && matchSearch;
       });
 
@@ -75,7 +75,7 @@ export function AdminAccountListPage() {
     const nextActive = user.status !== 1;
     if (isLive) {
       try {
-        await api.admin.setUserStatus(user.user_id, nextActive);
+        await api.admin.setUserStatus(user.id, nextActive);
         await loadLiveUsers();
         notify(`Changed ${user.username} status to ${nextActive ? 'Active' : 'Inactive'}`, 'info');
       } catch (err) {
@@ -84,7 +84,7 @@ export function AdminAccountListPage() {
       return;
     }
 
-    setUsers((prev) => prev.map((u) => (u.user_id === user.user_id ? { ...u, status: nextActive ? 1 : 0 } : u)));
+    setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, status: nextActive ? 1 : 0 } : u)));
     addAuditLog('USER_UPDATED', 'WARNING', `Toggled ${user.username} status`);
     notify(`Account ${user.username} updated!`, 'info');
   };
@@ -95,7 +95,7 @@ export function AdminAccountListPage() {
   };
 
   const openEditModal = (u) => {
-    setForm({ fullname: u.fullname, username: u.username, email: u.email, role: u.role, status: u.status, password_plain: '' });
+    setForm({ fullname: u.fullName, username: u.username, email: u.email, role: u.role, status: u.status, password_plain: '' });
     setAccountModal({ mode: 'edit', user: u });
   };
 
@@ -113,14 +113,14 @@ export function AdminAccountListPage() {
           });
           notify('New account created!', 'success');
         } else {
-          await api.admin.updateUser(accountModal.user.user_id, {
+          await api.admin.updateUser(accountModal.user.id, {
             fullName: form.fullname.trim(),
             username: form.username.trim(),
             email: form.email.trim(),
             role: toBackendRole(form.role)
           });
           await refreshPublicData();
-          if (currentUser && Number(accountModal.user.user_id) === Number(currentUser.user_id)) {
+          if (currentUser && Number(accountModal.user.id) === Number(currentUser.id)) {
             const me = await api.users.getMe();
             if (me) setCurrentUser(adaptUser(me));
           }
@@ -137,10 +137,10 @@ export function AdminAccountListPage() {
     const trimmedUsername = form.username.trim();
     const trimmedEmail = form.email.trim();
     const trimmedFullname = form.fullname.trim();
-    const editingId = accountModal.mode === 'edit' ? Number(accountModal.user.user_id) : null;
+    const editingId = accountModal.mode === 'edit' ? Number(accountModal.user.id) : null;
 
     const duplicateUsername = users.some(
-      (u) => Number(u.user_id) !== editingId && u.username.toLowerCase() === trimmedUsername.toLowerCase()
+      (u) => Number(u.id) !== editingId && u.username.toLowerCase() === trimmedUsername.toLowerCase()
     );
     if (duplicateUsername) {
       notify(`Username "${trimmedUsername}" is already taken by another account!`, 'error');
@@ -148,7 +148,7 @@ export function AdminAccountListPage() {
     }
 
     const duplicateEmail = users.some(
-      (u) => Number(u.user_id) !== editingId && u.email.toLowerCase() === trimmedEmail.toLowerCase()
+      (u) => Number(u.id) !== editingId && u.email.toLowerCase() === trimmedEmail.toLowerCase()
     );
     if (duplicateEmail) {
       notify(`Email "${trimmedEmail}" is already used by another account!`, 'error');
@@ -157,11 +157,11 @@ export function AdminAccountListPage() {
 
     if (accountModal.mode === 'add') {
       const newUser = {
-        user_id: Math.max(0, ...users.map((u) => u.user_id)) + 1,
-        fullname: trimmedFullname,
+        id: Math.max(0, ...users.map((u) => u.id)) + 1,
+        fullName: trimmedFullname,
         username: trimmedUsername,
         email: trimmedEmail,
-        avatar_url: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
+        avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
         password_plain: form.password_plain,
         role: form.role,
         status: Number(form.status)
@@ -171,8 +171,8 @@ export function AdminAccountListPage() {
     } else {
       setUsers((prev) =>
         prev.map((u) =>
-          u.user_id === accountModal.user.user_id
-            ? { ...u, fullname: trimmedFullname, username: trimmedUsername, email: trimmedEmail, role: form.role, status: Number(form.status) }
+          u.id === accountModal.user.id
+            ? { ...u, fullName: trimmedFullname, username: trimmedUsername, email: trimmedEmail, role: form.role, status: Number(form.status) }
             : u
         )
       );
@@ -270,10 +270,10 @@ export function AdminAccountListPage() {
           </thead>
           <tbody>
             {list.map((u) => (
-              <tr key={u.user_id}>
-                <td>{u.user_id}</td>
-                <td><img src={u.avatar_url} alt={u.fullname} style={{ width: '36px', height: '36px', borderRadius: '50%', objectFit: 'cover' }} /></td>
-                <td style={{ textAlign: 'left', fontWeight: 500 }}>{u.fullname}</td>
+              <tr key={u.id}>
+                <td>{u.id}</td>
+                <td><img src={u.avatarUrl} alt={u.fullName} style={{ width: '36px', height: '36px', borderRadius: '50%', objectFit: 'cover' }} /></td>
+                <td style={{ textAlign: 'left', fontWeight: 500 }}>{u.fullName}</td>
                 <td>{u.username}</td>
                 <td>{u.email}</td>
                 <td><span className={`badge-pill ${u.role === 'Admin' ? 'badge-role-admin' : 'badge-role-student'}`}>{u.role}</span></td>
@@ -295,7 +295,7 @@ export function AdminAccountListPage() {
           <div className="modal-card" style={{ maxWidth: '480px' }}>
             <div className="modal-header">
               <h3 style={{ fontSize: '18px', fontWeight: 700 }}>
-                {accountModal.mode === 'add' ? 'Add New User Account' : `Update Account #${accountModal.user.user_id}`}
+                {accountModal.mode === 'add' ? 'Add New User Account' : `Update Account #${accountModal.user.id}`}
               </h3>
               <button type="button" onClick={() => setAccountModal(null)} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}><X size={18} /></button>
             </div>

@@ -45,8 +45,8 @@ export function PublicClassDetailsPage() {
     };
   }, [isLive, id]);
 
-  const cls = (isLive && liveCls) || classes.find((c) => Number(c.class_id) === Number(id)) || classes[0];
-  const enrolled = isEnrolled('class', cls.class_id);
+  const cls = (isLive && liveCls) || classes.find((c) => Number(c.id) === Number(id)) || classes[0];
+  const enrolled = isEnrolled('class', cls.id);
   const syl = cls.syllabus || {};
 
   const handleEnroll = () => {
@@ -55,10 +55,10 @@ export function PublicClassDetailsPage() {
       return;
     }
     if (enrolled) {
-      navigate(`/my-class-details/${cls.class_id}`);
+      navigate(`/my-class-details/${cls.id}`);
       return;
     }
-    navigate(`/enrollment?type=class&id=${cls.class_id}`);
+    navigate(`/enrollment?type=class&id=${cls.id}`);
   };
 
   return (
@@ -71,7 +71,7 @@ export function PublicClassDetailsPage() {
                 {cls.category_name}
               </span>
               <h1 style={{ fontSize: '26px', fontWeight: 800, marginBottom: '10px' }}>
-                {cls.full_title || cls.class_name}
+                {cls.title}
               </h1>
               <p style={{ fontSize: '15px', marginBottom: '18px' }}>{cls.description}</p>
 
@@ -141,7 +141,7 @@ export function PublicClassDetailsPage() {
           </div>
 
           <div className="card" style={{ overflow: 'hidden', position: 'sticky', top: '90px' }}>
-            <img src={cls.thumbnail_url} alt={cls.class_name} style={{ width: '100%', height: '200px', objectFit: 'cover' }} />
+            <img src={cls.thumbnail_url} alt={cls.title} style={{ width: '100%', height: '200px', objectFit: 'cover' }} />
             <div style={{ padding: '24px' }}>
               {enrolled && currentUser?.role === 'Student' ? (
                 <div
@@ -200,9 +200,9 @@ export function PublicClassDetailsPage() {
                     {(isLive && cls.courses?.length > 0
                       ? cls.courses.map((c) => ({ id: c.id, name: c.title }))
                       : (cls.included_course_ids || [])
-                          .map((cid) => courses.find((c) => Number(c.course_id) === Number(cid)))
+                          .map((cid) => courses.find((c) => Number(c.id) === Number(cid)))
                           .filter(Boolean)
-                          .map((c) => ({ id: c.course_id, name: c.course_name }))
+                          .map((c) => ({ id: c.id, name: c.title }))
                     ).map((c) => (
                       <Link key={c.id} to={`/public-course-details/${c.id}`} style={{ color: 'var(--text-main)', fontWeight: 600 }}>
                         • {c.name}

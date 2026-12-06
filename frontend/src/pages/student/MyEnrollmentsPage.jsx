@@ -9,7 +9,7 @@ export function MyEnrollmentsPage() {
     if (isLive && currentUser) void refreshMyEnrollments();
   }, [isLive, currentUser, refreshMyEnrollments]);
 
-  const list = isLive ? enrollments : enrollments.filter((e) => !currentUser || e.user_id === currentUser.user_id);
+  const list = isLive ? enrollments : enrollments.filter((e) => !currentUser || e.user_id === currentUser.id);
 
   return (
     <PublicLayout>
@@ -39,8 +39,8 @@ export function MyEnrollmentsPage() {
                 </tr>
               ) : (
                 list.map((e) => (
-                  <tr key={e.enrollment_id}>
-                    <td>#{e.enrollment_id}</td>
+                  <tr key={e.id}>
+                    <td>#{e.id}</td>
                     <td>
                       <span className="badge-pill" style={{ background: '#eef5ff', color: '#0066ff', textTransform: 'uppercase' }}>
                         {e.type}

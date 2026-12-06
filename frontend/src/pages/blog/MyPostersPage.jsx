@@ -61,8 +61,8 @@ export function MyPostersPage({ defaultTab = 'published' }) {
     );
   }
 
-  const myPublished = isLive ? livePublished : posters.filter((p) => p.user_id === currentUser.user_id && p.status === 1);
-  const myDrafts = isLive ? liveDrafts : posters.filter((p) => p.user_id === currentUser.user_id && p.status === 0);
+  const myPublished = isLive ? livePublished : posters.filter((p) => p.user_id === currentUser.id && p.status === 1);
+  const myDrafts = isLive ? liveDrafts : posters.filter((p) => p.user_id === currentUser.id && p.status === 0);
 
   const openCreate = () => {
     setEditingPost(null);
@@ -81,7 +81,7 @@ export function MyPostersPage({ defaultTab = 'published' }) {
     let full = post;
     if (isLive) {
       try {
-        const res = await api.student.getMyPost(post.post_id);
+        const res = await api.student.getMyPost(post.id);
         full = adaptPost(res);
       } catch (err) {
         notify(err.message, 'error');
@@ -115,7 +115,7 @@ export function MyPostersPage({ defaultTab = 'published' }) {
           ...(form.category_id ? { categoryId: Number(form.category_id) } : {})
         };
         if (editingPost) {
-          await api.student.updatePost(editingPost.post_id, payload);
+          await api.student.updatePost(editingPost.id, payload);
         } else {
           await api.student.createPost(payload);
         }
@@ -137,7 +137,7 @@ export function MyPostersPage({ defaultTab = 'published' }) {
     if (editingPost) {
       setPosters((prev) =>
         prev.map((p) =>
-          p.post_id === editingPost.post_id
+          p.id === editingPost.id
             ? { ...p, title: cleanTitle, category_name: form.category_name, excerpt: cleanExcerpt, content: cleanContent, status: targetStatus }
             : p
         )
@@ -145,10 +145,10 @@ export function MyPostersPage({ defaultTab = 'published' }) {
       notify(targetStatus === 1 ? 'Post updated and published!' : 'Saved to My Drafts!', 'success');
     } else {
       const newPost = {
-        post_id: Math.max(0, ...posters.map((p) => p.post_id)) + 1,
-        user_id: currentUser.user_id,
-        author_name: currentUser.fullname,
-        author_avatar: currentUser.avatar_url,
+        id: Math.max(0, ...posters.map((p) => p.id)) + 1,
+        user_id: currentUser.id,
+        author_name: currentUser.fullName,
+        author_avatar: currentUser.avatarUrl,
         title: cleanTitle,
         slug: cleanTitle.toLowerCase().replace(/\s+/g, '-'),
         excerpt: cleanExcerpt || cleanTitle,
@@ -179,7 +179,7 @@ export function MyPostersPage({ defaultTab = 'published' }) {
       }
       return;
     }
-    setPosters((prev) => prev.filter((p) => p.post_id !== postId));
+    setPosters((prev) => prev.filter((p) => p.id !== postId));
     notify('Poster deleted.', 'info');
   };
 
@@ -192,7 +192,7 @@ export function MyPostersPage({ defaultTab = 'published' }) {
           <div>
             <h1 style={{ fontSize: '26px', fontWeight: 800 }}>My Blog Posters &amp; Drafts</h1>
             <p style={{ fontSize: '14px', color: 'var(--text-muted)' }}>
-              Author workspace for <strong>{currentUser.fullname}</strong>
+              Author workspace for <strong>{currentUser.fullName}</strong>
             </p>
           </div>
           <div style={{ display: 'flex', gap: '10px' }}>
@@ -304,7 +304,7 @@ export function MyPostersPage({ defaultTab = 'published' }) {
                   </tr>
                 ) : (
                   listToDisplay.map((p, i) => (
-                    <tr key={p.post_id}>
+                    <tr key={p.id}>
                       <td>{i + 1}</td>
                       <td style={{ textAlign: 'left', fontWeight: 700 }}>{p.title}</td>
                       <td>
@@ -323,7 +323,7 @@ export function MyPostersPage({ defaultTab = 'published' }) {
                           <button type="button" className="action-icon-btn edit" onClick={() => openEdit(p)} title="Edit">
                             <FileEdit size={14} />
                           </button>
-                          <button type="button" className="action-icon-btn delete" onClick={() => handleDelete(p.post_id)} title="Delete">
+                          <button type="button" className="action-icon-btn delete" onClick={() => handleDelete(p.id)} title="Delete">
                             <Trash2 size={14} />
                           </button>
                         </div>

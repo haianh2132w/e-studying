@@ -37,11 +37,11 @@ export function AdminDashboardPage() {
       ];
 
   const topInstructorsOrUsers = liveDash
-    ? (liveDash.topInstructors || []).map((inst, i) => ({ id: inst.id || i + 1, fullname: inst.fullName, role: 'Instructor', status: `${inst.enrollments} students` }))
+    ? (liveDash.topInstructors || []).map((inst, i) => ({ id: inst.id || i + 1, fullName: inst.fullName, role: 'Instructor', status: `${inst.enrollments} students` }))
     : [
-        { id: 34, fullname: 'Trung Hieu', role: 'Student', status: 'Active' },
-        { id: 33, fullname: 'hjhj', role: 'Student', status: 'Active' },
-        { id: 32, fullname: 'Cuong Test', role: 'Student', status: 'Active' }
+        { id: 34, fullName: 'Trung Hieu', role: 'Student', status: 'Active' },
+        { id: 33, fullName: 'hjhj', role: 'Student', status: 'Active' },
+        { id: 32, fullName: 'Cuong Test', role: 'Student', status: 'Active' }
       ];
 
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -130,7 +130,7 @@ export function AdminDashboardPage() {
               {topInstructorsOrUsers.map((u) => (
                 <tr key={u.id}>
                   <td>{u.id}</td>
-                  <td style={{ fontWeight: 500 }}>{u.fullname}</td>
+                  <td style={{ fontWeight: 500 }}>{u.fullName}</td>
                   <td>{u.role}</td>
                   <td><span className="badge-pill badge-active">{u.status}</span></td>
                 </tr>

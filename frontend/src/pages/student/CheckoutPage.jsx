@@ -23,10 +23,10 @@ export function CheckoutPage() {
 
   const item =
     type === 'class'
-      ? classes.find((c) => Number(c.class_id) === id) || classes[0]
-      : courses.find((c) => Number(c.course_id) === id) || courses[0];
+      ? classes.find((c) => Number(c.id) === id) || classes[0]
+      : courses.find((c) => Number(c.id) === id) || courses[0];
 
-  const title = type === 'class' ? item.full_title || item.class_name : item.course_name;
+  const title = item.title;
   const price = item.sale_price ?? item.listed_price;
   const durationLabel = type === 'class' ? `${item.total_hours} hrs` : `${item.duration || 0} min`;
 

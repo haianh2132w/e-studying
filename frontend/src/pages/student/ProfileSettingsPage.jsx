@@ -15,10 +15,10 @@ import { adaptUser } from '../../services/adapters';
 export function ProfileSettingsPage() {
   const { isLive, currentUser, setCurrentUser, updateProfile, expireSession, notify, addAuditLog } = useApp();
   const navigate = useNavigate();
-  const [fullname, setFullname] = useState(currentUser?.fullname || '');
+  const [fullname, setFullname] = useState(currentUser?.fullName || '');
   const [username, setUsername] = useState(currentUser?.username || '');
   const [bio, setBio] = useState(currentUser?.bio || '');
-  const [avatarUrl, setAvatarUrl] = useState(currentUser?.avatar_url || '');
+  const [avatarUrl, setAvatarUrl] = useState(currentUser?.avatarUrl || '');
   const [savedBanner, setSavedBanner] = useState(false);
   const [showPassModal, setShowPassModal] = useState(false);
   const [currentPass, setCurrentPass] = useState('');
@@ -27,16 +27,16 @@ export function ProfileSettingsPage() {
 
   useEffect(() => {
     if (currentUser) {
-      setFullname(currentUser.fullname || '');
+      setFullname(currentUser.fullName || '');
       setUsername(currentUser.username || '');
       setBio(currentUser.bio || '');
-      setAvatarUrl(currentUser.avatar_url || '');
+      setAvatarUrl(currentUser.avatarUrl || '');
     }
   }, [currentUser]);
 
   const handleSave = async (e) => {
     e.preventDefault();
-    const res = await updateProfile({ fullname, username, bio, avatar_url: avatarUrl });
+    const res = await updateProfile({ fullName: fullname, username, bio, avatarUrl });
     if (res.success) setSavedBanner(true);
     if (res.flagged) {
       notify('Warning: XSS script tags were sanitized!', 'error');
@@ -55,7 +55,7 @@ export function ProfileSettingsPage() {
       try {
         const res = await api.users.uploadAvatar(file);
         setAvatarUrl(res.avatarUrl);
-        setCurrentUser((prev) => (prev ? { ...prev, avatar_url: res.avatarUrl, avatarUrl: res.avatarUrl } : prev));
+        setCurrentUser((prev) => (prev ? { ...prev, avatarUrl: res.avatarUrl } : prev));
         notify('Avatar uploaded to Cloudinary!', 'success');
       } catch (err) {
         notify(err.message, 'error');

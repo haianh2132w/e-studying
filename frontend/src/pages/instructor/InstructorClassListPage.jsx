@@ -62,8 +62,8 @@ export function InstructorClassListPage() {
   const availableCourses = isLive
     ? liveCourses.map((c) => ({ id: c.id, title: c.title }))
     : courses
-        .filter((c) => !currentUser || currentUser.role === 'Admin' || Number(c.instructor_id) === Number(currentUser.user_id))
-        .map((c) => ({ id: c.course_id, title: c.course_name }));
+        .filter((c) => !currentUser || currentUser.role === 'Admin' || Number(c.instructor_id) === Number(currentUser.id))
+        .map((c) => ({ id: c.id, title: c.title }));
 
   const openSyllabusModal = async (cls) => {
     if (isLive) {
@@ -173,7 +173,7 @@ export function InstructorClassListPage() {
 
     setClasses((prev) =>
       prev.map((c) =>
-        Number(c.class_id) === Number(syllabusModal.class_id)
+        Number(c.id) === Number(syllabusModal.id)
           ? {
               ...c,
               schedule: sylForm.schedule,
@@ -240,12 +240,12 @@ export function InstructorClassListPage() {
       id: Date.now(),
       title: announceForm.title.trim(),
       content: announceForm.content.trim(),
-      author_name: currentUser?.fullname || 'Instructor',
+      author_name: currentUser?.fullName || 'Instructor',
       created_at: new Date().toISOString().replace('T', ' ').slice(0, 16)
     };
     setClasses((prev) =>
       prev.map((c) =>
-        Number(c.class_id) === Number(announceModal.class_id)
+        Number(c.id) === Number(announceModal.id)
           ? { ...c, announcements: [newItem, ...(c.announcements || [])] }
           : c
       )
@@ -269,7 +269,7 @@ export function InstructorClassListPage() {
     }
     setClasses((prev) =>
       prev.map((c) =>
-        Number(c.class_id) === Number(announceModal.class_id)
+        Number(c.id) === Number(announceModal.id)
           ? { ...c, announcements: (c.announcements || []).filter((a) => a.id !== announcementId) }
           : c
       )
@@ -297,7 +297,7 @@ export function InstructorClassListPage() {
       }))
     : classes.filter((c) => {
         if (!currentUser || currentUser.role === 'Admin') return true;
-        return Number(c.instructor_id) === Number(currentUser.user_id);
+        return Number(c.instructor_id) === Number(currentUser.id);
       });
 
   return (
@@ -324,9 +324,9 @@ export function InstructorClassListPage() {
           </thead>
           <tbody>
             {displayList.map((cls) => (
-              <tr key={cls.class_id}>
-                <td>{cls.class_id}</td>
-                <td style={{ textAlign: 'left', fontWeight: 700 }}>{cls.full_title || cls.class_name}</td>
+              <tr key={cls.id}>
+                <td>{cls.id}</td>
+                <td style={{ textAlign: 'left', fontWeight: 700 }}>{cls.title}</td>
                 <td>{cls.category_name}</td>
                 <td style={{ fontSize: '12.5px' }}>
                   {cls.start_date} → {cls.end_date}
@@ -346,7 +346,7 @@ export function InstructorClassListPage() {
                 </td>
                 <td>
                   <div style={{ display: 'inline-flex', gap: '6px', flexWrap: 'wrap' }}>
-                    <Link to={`/instructor/class/${cls.class_id}/students`} className="btn btn-outline-primary btn-sm">
+                    <Link to={`/instructor/class/${cls.id}/students`} className="btn btn-outline-primary btn-sm">
                       <Users size={14} /> Students
                     </Link>
                     <button type="button" className="btn btn-primary btn-sm" onClick={() => void openSyllabusModal(cls)}>

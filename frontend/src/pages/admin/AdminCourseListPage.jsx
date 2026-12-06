@@ -62,7 +62,7 @@ export function AdminCourseListPage() {
 
   const instructors = isLive ? liveInstructors : users.filter((u) => u.role === 'Instructor');
   const categories = isLive ? liveCategories : settings.filter((s) => s.type_name === 'Course Category' && s.status === 1);
-  const list = isLive ? liveCourses : courses.filter((c) => c.course_name.toLowerCase().includes(search.toLowerCase()));
+  const list = isLive ? liveCourses : courses.filter((c) => c.title.toLowerCase().includes(search.toLowerCase()));
 
   const openAdd = () => {
     setForm({
@@ -71,8 +71,8 @@ export function AdminCourseListPage() {
       category_name: categories[0]?.setting_name || 'Backend',
       listed_price: 200000,
       sale_price: 150000,
-      instructor_id: instructors[0]?.user_id || '',
-      instructor_name: instructors[0]?.fullname || 'Instructor',
+      instructor_id: instructors[0]?.id || '',
+      instructor_name: instructors[0]?.fullName || 'Instructor',
       durationHours: 10,
       description: ''
     });
@@ -81,12 +81,12 @@ export function AdminCourseListPage() {
 
   const openEdit = (c) => {
     setForm({
-      course_name: c.course_name,
+      course_name: c.title,
       category_id: c.category_id || categories[0]?.setting_id || '',
       category_name: c.category_name,
       listed_price: c.listed_price,
       sale_price: c.sale_price,
-      instructor_id: c.instructor_id || instructors[0]?.user_id || '',
+      instructor_id: c.instructor_id || instructors[0]?.id || '',
       instructor_name: c.instructor_name,
       durationHours: c.durationHours || Math.round((c.duration || 600) / 60),
       description: c.description
@@ -113,7 +113,7 @@ export function AdminCourseListPage() {
           await api.admin.createCourse(payload);
           notify('Course created successfully!', 'success');
         } else {
-          await api.admin.updateCourse(courseModal.course.course_id, payload);
+          await api.admin.updateCourse(courseModal.course.id, payload);
           notify('Course updated successfully!', 'success');
         }
         await loadLive();
@@ -125,17 +125,17 @@ export function AdminCourseListPage() {
       return;
     }
 
-    const chosenInst = instructors.find((x) => String(x.user_id) === String(form.instructor_id));
+    const chosenInst = instructors.find((x) => String(x.id) === String(form.instructor_id));
     const chosenCat = categories.find((x) => String(x.setting_id) === String(form.category_id));
-    const resolvedInstructorId = Number(form.instructor_id || chosenInst?.user_id || 0);
-    const resolvedInstructorName = chosenInst?.fullname || form.instructor_name;
+    const resolvedInstructorId = Number(form.instructor_id || chosenInst?.id || 0);
+    const resolvedInstructorName = chosenInst?.fullName || form.instructor_name;
     const resolvedCategoryId = Number(form.category_id || chosenCat?.setting_id || 0);
     const resolvedCategoryName = chosenCat?.setting_name || form.category_name;
 
     if (courseModal.mode === 'add') {
       const next = {
-        course_id: Math.max(0, ...courses.map((c) => c.course_id)) + 1,
-        course_name: form.course_name.trim(),
+        id: Math.max(0, ...courses.map((c) => c.id)) + 1,
+        title: form.course_name.trim(),
         category_id: resolvedCategoryId,
         category_name: resolvedCategoryName,
         listed_price: Number(form.listed_price),
@@ -152,11 +152,11 @@ export function AdminCourseListPage() {
     } else {
       setCourses((prev) =>
         prev.map((c) =>
-          c.course_id === courseModal.course.course_id
+          c.id === courseModal.course.id
             ? {
                 ...c,
                 ...form,
-                course_name: form.course_name.trim(),
+                title: form.course_name.trim(),
                 category_id: resolvedCategoryId,
                 category_name: resolvedCategoryName,
                 instructor_id: resolvedInstructorId,
@@ -177,7 +177,7 @@ export function AdminCourseListPage() {
     const nextActive = c.status !== 1;
     if (isLive) {
       try {
-        await api.admin.setCourseStatus(c.course_id, nextActive);
+        await api.admin.setCourseStatus(c.id, nextActive);
         await loadLive();
         await refreshPublicData();
         notify('Course status updated!', 'info');
@@ -186,7 +186,7 @@ export function AdminCourseListPage() {
       }
       return;
     }
-    setCourses((prev) => prev.map((item) => (item.course_id === c.course_id ? { ...item, status: nextActive ? 1 : 0 } : item)));
+    setCourses((prev) => prev.map((item) => (item.id === c.id ? { ...item, status: nextActive ? 1 : 0 } : item)));
     notify('Course visibility toggled!', 'info');
   };
 
@@ -244,9 +244,9 @@ export function AdminCourseListPage() {
           </thead>
           <tbody>
             {list.map((c) => (
-              <tr key={c.course_id}>
-                <td>{c.course_id}</td>
-                <td style={{ textAlign: 'left', fontWeight: 700 }}>{c.course_name}</td>
+              <tr key={c.id}>
+                <td>{c.id}</td>
+                <td style={{ textAlign: 'left', fontWeight: 700 }}>{c.title}</td>
                 <td>{c.category_name}</td>
                 <td>{c.instructor_name}</td>
                 <td style={{ color: '#94a3b8' }}>{formatVND(c.listed_price)}</td>
@@ -299,12 +299,12 @@ export function AdminCourseListPage() {
                       className="form-control"
                       value={form.instructor_id}
                       onChange={(e) => {
-                        const chosen = instructors.find((x) => String(x.user_id) === e.target.value);
-                        setForm({ ...form, instructor_id: e.target.value, instructor_name: chosen?.fullname || form.instructor_name });
+                        const chosen = instructors.find((x) => String(x.id) === e.target.value);
+                        setForm({ ...form, instructor_id: e.target.value, instructor_name: chosen?.fullName || form.instructor_name });
                       }}
                     >
                       {instructors.map((inst) => (
-                        <option key={inst.user_id} value={inst.user_id}>{inst.fullname}</option>
+                        <option key={inst.id} value={inst.id}>{inst.fullName}</option>
                       ))}
                     </select>
                   </div>

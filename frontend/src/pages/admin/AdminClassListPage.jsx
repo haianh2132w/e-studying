@@ -67,7 +67,7 @@ export function AdminClassListPage() {
     setForm({
       full_title: '',
       category_id: categories[0]?.setting_id || '',
-      instructor_id: instructors[0]?.user_id || '',
+      instructor_id: instructors[0]?.id || '',
       start_date: '2026-12-15',
       end_date: '2027-02-15',
       total_hours: 30,
@@ -81,9 +81,9 @@ export function AdminClassListPage() {
 
   const openEdit = (cls) => {
     setForm({
-      full_title: cls.full_title || cls.class_name,
+      full_title: cls.title,
       category_id: cls.category_id || categories[0]?.setting_id || '',
-      instructor_id: cls.instructor_id || instructors[0]?.user_id || '',
+      instructor_id: cls.instructor_id || instructors[0]?.id || '',
       start_date: cls.start_date,
       end_date: cls.end_date,
       total_hours: cls.total_hours,
@@ -117,7 +117,7 @@ export function AdminClassListPage() {
           await api.admin.createClass(payload);
           notify('Class created successfully!', 'success');
         } else {
-          await api.admin.updateClass(classModal.cls.class_id, payload);
+          await api.admin.updateClass(classModal.cls.id, payload);
           notify('Class updated successfully!', 'success');
         }
         await loadLive();
@@ -129,17 +129,17 @@ export function AdminClassListPage() {
       return;
     }
 
-    const chosenInst = instructors.find((x) => String(x.user_id) === String(form.instructor_id));
+    const chosenInst = instructors.find((x) => String(x.id) === String(form.instructor_id));
     const chosenCat = categories.find((x) => String(x.setting_id) === String(form.category_id));
-    const resolvedInstructorId = Number(form.instructor_id || chosenInst?.user_id || 0);
-    const resolvedInstructorName = chosenInst?.fullname || instructors[0]?.fullname || 'Instructor';
+    const resolvedInstructorId = Number(form.instructor_id || chosenInst?.id || 0);
+    const resolvedInstructorName = chosenInst?.fullName || instructors[0]?.fullName || 'Instructor';
     const resolvedCategoryId = Number(form.category_id || chosenCat?.setting_id || 0);
     const resolvedCategoryName = chosenCat?.setting_name || categories[0]?.setting_name || 'General';
 
     if (classModal.mode === 'add') {
       const next = {
-        class_id: Math.max(0, ...classes.map((c) => c.class_id)) + 1,
-        class_name: form.full_title.trim(),
+        id: Math.max(0, ...classes.map((c) => c.id)) + 1,
+        title: form.full_title.trim(),
         full_title: form.full_title.trim(),
         ...form,
         category_id: resolvedCategoryId,
@@ -158,11 +158,11 @@ export function AdminClassListPage() {
     } else {
       setClasses((prev) =>
         prev.map((c) =>
-          c.class_id === classModal.cls.class_id
+          c.id === classModal.cls.id
             ? {
                 ...c,
                 ...form,
-                class_name: form.full_title.trim(),
+                title: form.full_title.trim(),
                 full_title: form.full_title.trim(),
                 category_id: resolvedCategoryId,
                 category_name: resolvedCategoryName,
@@ -184,7 +184,7 @@ export function AdminClassListPage() {
     const nextActive = cls.status !== 1;
     if (isLive) {
       try {
-        await api.admin.setClassStatus(cls.class_id, nextActive);
+        await api.admin.setClassStatus(cls.id, nextActive);
         await loadLive();
         await refreshPublicData();
         notify('Class status updated!', 'info');
@@ -193,7 +193,7 @@ export function AdminClassListPage() {
       }
       return;
     }
-    setClasses((prev) => prev.map((c) => (c.class_id === cls.class_id ? { ...c, status: nextActive ? 1 : 0 } : c)));
+    setClasses((prev) => prev.map((c) => (c.id === cls.id ? { ...c, status: nextActive ? 1 : 0 } : c)));
     notify('Class status toggled!', 'info');
   };
 
@@ -246,9 +246,9 @@ export function AdminClassListPage() {
           </thead>
           <tbody>
             {list.map((cls) => (
-              <tr key={cls.class_id}>
-                <td>{cls.class_id}</td>
-                <td style={{ textAlign: 'left', fontWeight: 700 }}>{cls.full_title || cls.class_name}</td>
+              <tr key={cls.id}>
+                <td>{cls.id}</td>
+                <td style={{ textAlign: 'left', fontWeight: 700 }}>{cls.title}</td>
                 <td>{cls.instructor_name}</td>
                 <td>{cls.start_date} → {cls.end_date}</td>
                 <td style={{ fontWeight: 700, color: '#16a34a' }}>{formatVND(cls.sale_price)}</td>
@@ -288,7 +288,7 @@ export function AdminClassListPage() {
                   <div className="form-group">
                     <label className="form-label">Assign Instructor</label>
                     <select className="form-control" value={form.instructor_id} onChange={(e) => setForm({ ...form, instructor_id: e.target.value })}>
-                      {instructors.map((inst) => <option key={inst.user_id} value={inst.user_id}>{inst.fullname}</option>)}
+                      {instructors.map((inst) => <option key={inst.id} value={inst.id}>{inst.fullName}</option>)}
                     </select>
                   </div>
                 </div>

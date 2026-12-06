@@ -64,7 +64,7 @@ export function FlashcardsPage() {
   const [saving, setSaving] = useState(false);
 
   const isStaff = currentUser?.role === 'Instructor' || currentUser?.role === 'Admin';
-  const uid = currentUser?.user_id || 'guest';
+  const uid = currentUser?.id || 'guest';
 
   const loadLiveDecks = useCallback(async () => {
     if (!isLive || !currentUser) return;
@@ -88,9 +88,9 @@ export function FlashcardsPage() {
     if (!currentUser) return [];
     if (currentUser.role === 'Admin') return courses.filter((c) => c.status === 1);
     if (currentUser.role === 'Instructor') {
-      return courses.filter((c) => Number(c.instructor_id) === Number(currentUser.user_id));
+      return courses.filter((c) => Number(c.instructor_id) === Number(currentUser.id));
     }
-    return courses.filter((c) => c.status === 1 && isEnrolled('course', c.course_id));
+    return courses.filter((c) => c.status === 1 && isEnrolled('course', c.id));
   }, [currentUser, courses, isEnrolled]);
 
   // Accessible decks for logged-in user
@@ -98,7 +98,7 @@ export function FlashcardsPage() {
     if (!currentUser) return [];
     return flashcardDecks.filter((d) => {
       if (currentUser.role === 'Admin') return true;
-      if (Number(d.author_id) === Number(currentUser.user_id)) return true;
+      if (Number(d.author_id) === Number(currentUser.id)) return true;
       if (d.course_id && isEnrolled('course', d.course_id)) return true;
       if (d.class_id && isEnrolled('class', d.class_id)) return true;
       return false;
@@ -119,10 +119,10 @@ export function FlashcardsPage() {
     if (!currentUser) return [];
     return enrolledCourses
       .map((course) => {
-        const decksForCourse = rawDecks.filter((d) => Number(d.course_id) === Number(course.course_id));
+        const decksForCourse = rawDecks.filter((d) => Number(d.course_id) === Number(course.id));
         const deckCards = decksForCourse.flatMap((d) => d.cards || []);
         const quizCards = quizzes
-          .filter((q) => Number(q.course_id) === Number(course.course_id))
+          .filter((q) => Number(q.course_id) === Number(course.id))
           .flatMap((q) =>
             (q.questions || [])
               .map((question, idx) => {
@@ -143,8 +143,8 @@ export function FlashcardsPage() {
         const masteredCards = decksForCourse.reduce((sum, d) => sum + getMasteredCount(d), 0);
 
         return {
-          course_id: course.course_id,
-          course_name: course.course_name,
+          course_id: course.id,
+          course_name: course.title,
           category_name: course.category_name,
           decks: decksForCourse,
           totalCards,
@@ -152,8 +152,8 @@ export function FlashcardsPage() {
           fullReviewDeck:
             combinedCards.length > 0
               ? {
-                  deck_id: `full_review_${course.course_id}`,
-                  title: `Full Course Review: ${course.course_name}`,
+                  deck_id: `full_review_${course.id}`,
+                  title: `Full Course Review: ${course.title}`,
                   description: 'All chapter flashcards and quiz concepts combined into one review session.',
                   cards: combinedCards
                 }
@@ -166,7 +166,7 @@ export function FlashcardsPage() {
   const personalDecks = useMemo(
     () =>
       rawDecks.filter(
-        (d) => Number(d.author_id) === Number(currentUser?.user_id) && !d.course_id && !d.class_id
+        (d) => Number(d.author_id) === Number(currentUser?.id) && !d.course_id && !d.class_id
       ),
     [rawDecks, currentUser]
   );
@@ -308,9 +308,9 @@ export function FlashcardsPage() {
         return;
       }
 
-      const linkedCourse = courses.find((c) => Number(c.course_id) === Number(form.course_id));
+      const linkedCourse = courses.find((c) => Number(c.id) === Number(form.course_id));
       const linkedChapter = chapters.find((ch) => Number(ch.chapter_id) === Number(form.chapter_id));
-      const linkedClass = classes.find((c) => Number(c.class_id) === Number(form.class_id));
+      const linkedClass = classes.find((c) => Number(c.id) === Number(form.class_id));
 
       if (deckModal.mode === 'add') {
         const nextId = Math.max(100, ...flashcardDecks.map((d) => Number(d.deck_id || 0))) + 1;
@@ -319,14 +319,14 @@ export function FlashcardsPage() {
           title: form.title.trim(),
           description: form.description.trim(),
           is_public: false,
-          author_id: currentUser.user_id,
-          author_name: currentUser.fullname,
-          course_id: isStaff && linkedCourse ? linkedCourse.course_id : null,
-          course_title: isStaff && linkedCourse ? linkedCourse.course_name : '',
+          author_id: currentUser.id,
+          author_name: currentUser.fullName,
+          course_id: isStaff && linkedCourse ? linkedCourse.id : null,
+          course_title: isStaff && linkedCourse ? linkedCourse.title : '',
           chapter_id: isStaff && linkedChapter ? linkedChapter.chapter_id : null,
           chapter_title: isStaff && linkedChapter ? linkedChapter.chapter_name : '',
-          class_id: isStaff && linkedClass ? linkedClass.class_id : null,
-          class_title: isStaff && linkedClass ? linkedClass.full_title || linkedClass.class_name : '',
+          class_id: isStaff && linkedClass ? linkedClass.id : null,
+          class_title: isStaff && linkedClass ? linkedClass.title : '',
           updated_at: new Date().toISOString().slice(0, 10),
           cards: validCards.map((c, i) => ({
             card_id: Date.now() + i,
@@ -346,12 +346,12 @@ export function FlashcardsPage() {
                   ...d,
                   title: form.title.trim(),
                   description: form.description.trim(),
-                  course_id: isStaff && linkedCourse ? linkedCourse.course_id : d.course_id,
-                  course_title: isStaff && linkedCourse ? linkedCourse.course_name : d.course_title,
+                  course_id: isStaff && linkedCourse ? linkedCourse.id : d.course_id,
+                  course_title: isStaff && linkedCourse ? linkedCourse.title : d.course_title,
                   chapter_id: isStaff && linkedChapter ? linkedChapter.chapter_id : d.chapter_id,
                   chapter_title: isStaff && linkedChapter ? linkedChapter.chapter_name : d.chapter_title,
-                  class_id: isStaff && linkedClass ? linkedClass.class_id : d.class_id,
-                  class_title: isStaff && linkedClass ? linkedClass.full_title || linkedClass.class_name : d.class_title,
+                  class_id: isStaff && linkedClass ? linkedClass.id : d.class_id,
+                  class_title: isStaff && linkedClass ? linkedClass.title : d.class_title,
                   updated_at: new Date().toISOString().slice(0, 10),
                   cards: validCards.map((c, i) => ({
                     card_id: deckModal.deck.cards?.[i]?.card_id || Date.now() + i,
@@ -390,12 +390,12 @@ export function FlashcardsPage() {
   };
 
   const canManageDeck = (deck) =>
-    Boolean(currentUser && (currentUser.role === 'Admin' || Number(deck.author_id) === Number(currentUser.user_id)));
+    Boolean(currentUser && (currentUser.role === 'Admin' || Number(deck.author_id) === Number(currentUser.id)));
 
   const assignableCourses = isStaff
     ? currentUser.role === 'Admin'
       ? courses
-      : courses.filter((c) => Number(c.instructor_id) === Number(currentUser.user_id))
+      : courses.filter((c) => Number(c.instructor_id) === Number(currentUser.id))
     : [];
   const assignableChapters = form.course_id
     ? chapters.filter((ch) => Number(ch.course_id) === Number(form.course_id))
@@ -403,7 +403,7 @@ export function FlashcardsPage() {
   const assignableClasses = isStaff
     ? currentUser.role === 'Admin'
       ? classes
-      : classes.filter((c) => Number(c.instructor_id) === Number(currentUser.user_id))
+      : classes.filter((c) => Number(c.instructor_id) === Number(currentUser.id))
     : [];
 
   // Guest view
@@ -800,8 +800,8 @@ export function FlashcardsPage() {
                         >
                           <option value="">— Personal Deck —</option>
                           {assignableCourses.map((c) => (
-                            <option key={c.course_id} value={c.course_id}>
-                              {c.course_name}
+                            <option key={c.id} value={c.id}>
+                              {c.title}
                             </option>
                           ))}
                         </select>
@@ -831,8 +831,8 @@ export function FlashcardsPage() {
                         >
                           <option value="">— None —</option>
                           {assignableClasses.map((cls) => (
-                            <option key={cls.class_id} value={cls.class_id}>
-                              {cls.full_title || cls.class_name}
+                            <option key={cls.id} value={cls.id}>
+                              {cls.title}
                             </option>
                           ))}
                         </select>

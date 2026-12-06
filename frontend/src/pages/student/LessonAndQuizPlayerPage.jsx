@@ -60,7 +60,7 @@ export function LessonAndQuizPlayerPage() {
       .catch(() => {});
   }, [isLive, courseId]);
 
-  const fallbackCourse = courses.find((c) => Number(c.course_id) === Number(courseId)) || courses[0];
+  const fallbackCourse = courses.find((c) => Number(c.id) === Number(courseId)) || courses[0];
   const course = isLive && liveCourse ? liveCourse : fallbackCourse;
 
   const courseChapters = isLive && liveCourse?.chapters
@@ -82,7 +82,7 @@ export function LessonAndQuizPlayerPage() {
         }))
       }))
     : chapters
-        .filter((ch) => Number(ch.course_id) === Number(course.course_id))
+        .filter((ch) => Number(ch.course_id) === Number(course.id))
         .sort((a, b) => a.order_index - b.order_index)
         .map((ch) => ({
           ...ch,
@@ -161,10 +161,10 @@ export function LessonAndQuizPlayerPage() {
 
   const courseFlashcardDecks = isLive
     ? liveDecks
-    : flashcardDecks.filter((d) => Number(d.course_id) === Number(course?.course_id));
+    : flashcardDecks.filter((d) => Number(d.course_id) === Number(course?.id));
 
   const isStaff = currentUser?.role === 'Admin' || currentUser?.role === 'Instructor';
-  const demoProgress = getCourseCompletionInfo(course?.course_id);
+  const demoProgress = getCourseCompletionInfo(course?.id);
   const effectiveProgress = isLive && liveProgress
     ? {
         completedCount: liveProgress.completedLessons,
@@ -182,7 +182,7 @@ export function LessonAndQuizPlayerPage() {
           const correct = (question.answers || []).find((a) => a.is_correct);
           if (!correct) return null;
           return {
-            card_id: `mastery_${course?.course_id}_${q.quiz_id}_${question.question_id}`,
+            card_id: `mastery_${course?.id}_${q.quiz_id}_${question.question_id}`,
             tag: `Quiz Q${idx + 1}`,
             front: question.content,
             back: `${correct.content}${question.explanation ? `\n\nExplanation: ${question.explanation}` : ''}`,
@@ -194,8 +194,8 @@ export function LessonAndQuizPlayerPage() {
     const allCards = [...deckCards, ...quizCards];
     if (allCards.length === 0) return null;
     return {
-      deck_id: `mastery_course_${course?.course_id}`,
-      title: `Full Course Mastery: ${course?.course_name}`,
+      deck_id: `mastery_course_${course?.id}`,
+      title: `Full Course Mastery: ${course?.title}`,
       description: 'Combined final review deck unlocked at 100% course completion.',
       cards: allCards
     };
@@ -267,7 +267,7 @@ export function LessonAndQuizPlayerPage() {
       }
       return;
     }
-    markLessonComplete(activeLesson.lesson_id, activeLesson.chapter_id, course.course_id);
+    markLessonComplete(activeLesson.lesson_id, activeLesson.chapter_id, course.id);
     notify('Lesson marked as completed!', 'success');
   };
 
@@ -307,7 +307,7 @@ export function LessonAndQuizPlayerPage() {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
           <Link
-            to={`/public-course-details/${course.course_id}`}
+            to={`/public-course-details/${course.id}`}
             style={{
               border: '1px solid rgba(255,255,255,0.75)',
               borderRadius: '6px',
@@ -322,7 +322,7 @@ export function LessonAndQuizPlayerPage() {
           >
             <ArrowLeft size={14} /> Back to Course
           </Link>
-          <span style={{ fontSize: '16.5px', fontWeight: 700 }}>{course.course_name}</span>
+          <span style={{ fontSize: '16.5px', fontWeight: 700 }}>{course.title}</span>
         </div>
 
         {effectiveProgress.totalCount > 0 && (
@@ -335,8 +335,8 @@ export function LessonAndQuizPlayerPage() {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 350px', flex: 1 }}>
         <div style={{ padding: '28px 40px', overflowY: 'auto' }}>
           <div style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-            <Link to={`/public-course-details/${course.course_id}`} style={{ color: '#0066ff' }}>
-              {course.course_name}
+            <Link to={`/public-course-details/${course.id}`} style={{ color: '#0066ff' }}>
+              {course.title}
             </Link>{' '}
             / <span style={{ color: '#0066ff' }}>{activeChapter?.chapter_name || 'Curriculum'}</span> /{' '}
             <span>{activeQuiz ? activeQuiz.title : activeLesson?.lesson_name || ''}</span>

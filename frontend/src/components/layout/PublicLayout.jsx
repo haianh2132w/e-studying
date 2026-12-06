@@ -57,10 +57,10 @@ export default function PublicLayout({ children, hideFooter = false }) {
 
   const q = globalQuery.trim().toLowerCase();
   const matchedCourses = q
-    ? courses.filter((c) => c.status === 1 && (c.course_name.toLowerCase().includes(q) || c.description.toLowerCase().includes(q))).slice(0, 4)
+    ? courses.filter((c) => c.status === 1 && (c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q))).slice(0, 4)
     : courses.filter((c) => c.status === 1).slice(0, 3);
   const matchedClasses = q
-    ? classes.filter((c) => c.status === 1 && ((c.full_title || c.class_name).toLowerCase().includes(q) || c.description.toLowerCase().includes(q))).slice(0, 3)
+    ? classes.filter((c) => c.status === 1 && (c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q))).slice(0, 3)
     : [];
   const matchedPosters = q
     ? posters.filter((p) => p.status === 1 && (p.title.toLowerCase().includes(q) || p.excerpt.toLowerCase().includes(q))).slice(0, 3)
@@ -189,8 +189,8 @@ export default function PublicLayout({ children, hideFooter = false }) {
                 }}
               >
                 <img
-                  src={currentUser.avatar_url}
-                  alt={currentUser.fullname}
+                  src={currentUser.avatarUrl}
+                  alt={currentUser.fullName}
                   style={{
                     width: '36px',
                     height: '36px',
@@ -200,7 +200,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
                   }}
                 />
                 <span style={{ fontSize: '14.5px', fontWeight: 600 }}>
-                  {currentUser.fullname}
+                  {currentUser.fullName}
                 </span>
                 <ChevronDown size={15} color="#64748b" />
               </button>
@@ -222,7 +222,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
                 >
                   <div style={{ padding: '10px 16px', borderBottom: '1px solid var(--border-color)' }}>
                     <div style={{ fontWeight: 700, fontSize: '14px' }}>
-                      {currentUser.fullname}
+                      {currentUser.fullName}
                     </div>
                     <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                       @{currentUser.username} • <span style={{ color: '#0066ff', fontWeight: 600 }}>{currentUser.role}</span>
@@ -361,10 +361,10 @@ export default function PublicLayout({ children, hideFooter = false }) {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
                 {matchedCourses.map((c) => (
                   <div
-                    key={c.course_id}
+                    key={c.id}
                     onClick={() => {
                       setSearchModalOpen(false);
-                      navigate(`/public-course-details/${c.course_id}`);
+                      navigate(`/public-course-details/${c.id}`);
                     }}
                     style={{
                       padding: '10px 12px',
@@ -377,13 +377,13 @@ export default function PublicLayout({ children, hideFooter = false }) {
                     }}
                   >
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: '14px' }}>{c.course_name}</div>
+                      <div style={{ fontWeight: 700, fontSize: '14px' }}>{c.title}</div>
                       <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                         {c.category_name} • Instructor: {c.instructor_name}
                       </div>
                     </div>
                     <span style={{ fontWeight: 800, color: '#16a34a', fontSize: '14px' }}>
-                      {currentUser?.role === 'Student' && isEnrolled('course', c.course_id)
+                      {currentUser?.role === 'Student' && isEnrolled('course', c.id)
                         ? '✓ Owned'
                         : formatVND(c.sale_price)}
                     </span>
@@ -399,10 +399,10 @@ export default function PublicLayout({ children, hideFooter = false }) {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
                     {matchedClasses.map((cls) => (
                       <div
-                        key={cls.class_id}
+                        key={cls.id}
                         onClick={() => {
                           setSearchModalOpen(false);
-                          navigate(`/public-class-details/${cls.class_id}`);
+                          navigate(`/public-class-details/${cls.id}`);
                         }}
                         style={{
                           padding: '10px 12px',
@@ -415,7 +415,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
                         }}
                       >
                         <div>
-                          <div style={{ fontWeight: 700, fontSize: '14px' }}>{cls.full_title || cls.class_name}</div>
+                          <div style={{ fontWeight: 700, fontSize: '14px' }}>{cls.title}</div>
                           <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Starts: {cls.start_date}</div>
                         </div>
                         <span style={{ fontWeight: 800, color: '#0066ff', fontSize: '13px' }}>Class</span>
@@ -433,10 +433,10 @@ export default function PublicLayout({ children, hideFooter = false }) {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     {matchedPosters.map((p) => (
                       <div
-                        key={p.post_id}
+                        key={p.id}
                         onClick={() => {
                           setSearchModalOpen(false);
-                          navigate(`/poster-details/${p.post_id}`);
+                          navigate(`/poster-details/${p.id}`);
                         }}
                         style={{
                           padding: '10px 12px',

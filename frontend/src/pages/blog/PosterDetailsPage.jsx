@@ -27,11 +27,11 @@ export function PosterDetailsPage() {
     };
   }, [isLive, id]);
 
-  const post = (isLive && livePost) || posters.find((p) => Number(p.post_id) === Number(id)) || posters[0];
+  const post = (isLive && livePost) || posters.find((p) => Number(p.id) === Number(id)) || posters[0];
   const related =
     isLive && livePost?.related?.length
       ? livePost.related
-      : posters.filter((p) => p.status === 1 && p.post_id !== post.post_id).slice(0, 3);
+      : posters.filter((p) => p.status === 1 && p.id !== post.id).slice(0, 3);
 
   return (
     <PublicLayout>
@@ -92,7 +92,7 @@ export function PosterDetailsPage() {
             <h3 style={{ fontSize: '20px', fontWeight: 800, marginBottom: '16px' }}>Related Articles</h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))', gap: '18px' }}>
               {related.map((r) => (
-                <Link key={r.post_id} to={`/poster-details/${r.post_id}`} className="card" style={{ padding: '16px' }}>
+                <Link key={r.id} to={`/poster-details/${r.id}`} className="card" style={{ padding: '16px' }}>
                   <span style={{ fontSize: '11.5px', color: '#0066ff', fontWeight: 700 }}>{r.category_name}</span>
                   <h4 style={{ fontSize: '16px', fontWeight: 700, marginTop: '4px', marginBottom: '6px' }}>{r.title}</h4>
                   <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{r.excerpt}</p>

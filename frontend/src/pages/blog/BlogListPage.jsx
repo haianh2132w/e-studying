@@ -76,9 +76,9 @@ export function BlogListPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(330px, 1fr))', gap: '24px' }}>
             {filtered.map((post) => (
               <div
-                key={post.post_id}
+                key={post.id}
                 className="card"
-                onClick={() => navigate(`/poster-details/${post.post_id}`)}
+                onClick={() => navigate(`/poster-details/${post.id}`)}
                 style={{ overflow: 'hidden', cursor: 'pointer', display: 'flex', flexDirection: 'column' }}
               >
                 <div style={{ position: 'relative', height: '215px' }}>

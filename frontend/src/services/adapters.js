@@ -24,21 +24,18 @@ export function adaptUser(u) {
   if (!u) return null;
   const roleName = normalizeRole(u.role);
   return {
-    user_id: u.id,
     id: u.id,
-    fullname: u.fullName || u.fullname || u.username,
     fullName: u.fullName || u.fullname || u.username,
     username: u.username,
     email: u.email,
-    avatar_url: u.avatarUrl || u.avatar_url || DEFAULT_AVATAR,
-    avatarUrl: u.avatarUrl || u.avatar_url || null,
+    avatarUrl: u.avatarUrl || u.avatar_url || DEFAULT_AVATAR,
     bio: u.bio || '',
     role: roleName,
     roleRaw: toBackendRole(roleName),
     status: u.isActive === false ? 0 : 1,
     isActive: u.isActive !== false,
     emailVerified: u.emailVerified !== false,
-    created_at: u.createdAt ? String(u.createdAt).slice(0, 10) : '',
+    createdAt: u.createdAt ? String(u.createdAt).slice(0, 10) : '',
   };
 }
 
@@ -47,9 +44,7 @@ export function adaptCourse(c) {
   const listed = Number(c.price ?? c.listed_price ?? 0);
   const sale = c.salePrice !== null && c.salePrice !== undefined ? Number(c.salePrice) : listed;
   return {
-    course_id: c.id,
     id: c.id,
-    course_name: c.title,
     title: c.title,
     description: c.description || '',
     objectives: c.objectives || '',
@@ -98,10 +93,7 @@ export function adaptClass(cls) {
     : [];
   const includedCourses = Array.isArray(cls.courses) ? cls.courses : [];
   return {
-    class_id: cls.id,
     id: cls.id,
-    class_name: cls.title,
-    full_title: cls.title,
     title: cls.title,
     description: cls.description || '',
     objectives: cls.objectives || '',
@@ -148,9 +140,9 @@ export function adaptClass(cls) {
     },
     enrolled_students: Array.isArray(cls.students)
       ? cls.students.map((s) => ({
-          user_id: s.id,
-          fullname: s.fullName,
-          avatar_url: s.avatarUrl || DEFAULT_AVATAR,
+          id: s.id,
+          fullName: s.fullName,
+          avatarUrl: s.avatarUrl || DEFAULT_AVATAR,
           status: s.status === 'ACTIVE' ? 1 : 0,
         }))
       : cls.enrolled_students || [],
@@ -202,7 +194,6 @@ export function adaptPost(p) {
     ? String(p.content).replace(/<[^>]+>/g, '').slice(0, 160)
     : 'Read full article on Programmize Blog.';
   return {
-    post_id: p.id,
     id: p.id,
     user_id: p.author?.id ?? p.authorId ?? null,
     author_name: p.author?.fullName || 'Author',
@@ -248,7 +239,6 @@ export function adaptEnrollment(e) {
   if (!e) return null;
   const isCourse = Boolean(e.course);
   return {
-    enrollment_id: e.id,
     id: e.id,
     type: isCourse ? 'course' : 'class',
     item_id: isCourse ? e.course.id : e.class?.id,

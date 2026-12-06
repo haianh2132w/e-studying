@@ -51,7 +51,7 @@ export function InstructorCourseListPage() {
       const list = (res.items || []).map((c) => ({
         id: c.id,
         label: `Course ${c.id}: ${c.title}`,
-        instructor: currentUser?.fullname || 'Instructor',
+        instructor: currentUser?.fullName || 'Instructor',
         category: c.category?.name || 'General',
         status: c.isActive ? 1 : 0,
         chaptersCount: c.chaptersCount,
@@ -184,14 +184,14 @@ export function InstructorCourseListPage() {
   const demoCourses = courses
     .filter((c) => {
       if (!currentUser || currentUser.role === 'Admin') return true;
-      return Number(c.instructor_id) === Number(currentUser.user_id);
+      return Number(c.instructor_id) === Number(currentUser.id);
     })
     .map((c) => {
-      const inst = users.find((u) => Number(u.user_id) === Number(c.instructor_id));
+      const inst = users.find((u) => Number(u.id) === Number(c.instructor_id));
       return {
-        id: c.course_id,
-        label: `Course ${c.course_id}: ${c.course_name}`,
-        instructor: inst?.fullname || c.instructor_name || 'Instructor',
+        id: c.id,
+        label: `Course ${c.id}: ${c.title}`,
+        instructor: inst?.fullName || c.instructor_name || 'Instructor',
         category: c.category_name || 'General',
         status: c.status
       };
@@ -420,9 +420,9 @@ export function InstructorCourseListPage() {
                 </thead>
                 <tbody>
                   {(isLive ? liveCourseStudents : users.filter((u) => u.role === 'Student').slice(0, 5)).map((stu, i) => (
-                    <tr key={stu.id || stu.user_id}>
+                    <tr key={stu.id}>
                       <td>{i + 1}</td>
-                      <td style={{ fontWeight: 700 }}>{stu.fullName || stu.fullname}</td>
+                      <td style={{ fontWeight: 700 }}>{stu.fullName}</td>
                       <td>{stu.email}</td>
                       <td>{stu.percent !== undefined ? `${stu.percent}%` : `${60 + i * 8}%`}</td>
                       <td><span className="badge-pill badge-active">{stu.source || 'DIRECT'}</span></td>

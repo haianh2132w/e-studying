@@ -57,13 +57,13 @@ export function HomePage() {
   const highlightedCourses = isLive
     ? activeCourses.slice(0, 8)
     : ([6, 7, 5, 8, 9, 3, 10, 11]
-        .map((id) => activeCourses.find((c) => c.course_id === id))
+        .map((id) => activeCourses.find((c) => c.id === id))
         .filter(Boolean).length > 0
-        ? [6, 7, 5, 8, 9, 3, 10, 11].map((id) => activeCourses.find((c) => c.course_id === id)).filter(Boolean)
+        ? [6, 7, 5, 8, 9, 3, 10, 11].map((id) => activeCourses.find((c) => c.id === id)).filter(Boolean)
         : activeCourses.slice(0, 8));
 
   const currentSlide = HERO_SLIDES[slideIdx];
-  const targetCourseId = activeCourses[slideIdx]?.course_id || activeCourses[0]?.course_id || currentSlide.courseId;
+  const targetCourseId = activeCourses[slideIdx]?.id || activeCourses[0]?.id || currentSlide.courseId;
 
   const prevSlide = () => setSlideIdx((prev) => (prev === 0 ? HERO_SLIDES.length - 1 : prev - 1));
   const nextSlide = () => setSlideIdx((prev) => (prev === HERO_SLIDES.length - 1 ? 0 : prev + 1));
@@ -151,17 +151,17 @@ export function HomePage() {
             }}
           >
             {highlightedCourses.map((course) => {
-              const owned = currentUser?.role === 'Student' && isEnrolled('course', course.course_id);
+              const owned = currentUser?.role === 'Student' && isEnrolled('course', course.id);
               return (
                 <div
-                  key={course.course_id}
+                  key={course.id}
                   className="highlight-course-card"
-                  onClick={() => navigate(owned ? `/learn/${course.course_id}` : `/public-course-details/${course.course_id}`)}
+                  onClick={() => navigate(owned ? `/learn/${course.id}` : `/public-course-details/${course.id}`)}
                 >
-                  <img src={course.thumbnail_url} alt={course.course_name} />
+                  <img src={course.thumbnail_url} alt={course.title} />
                   <div className="highlight-course-overlay">
                     <h3 style={{ fontSize: '17px', fontWeight: 700, marginBottom: '4px', color: '#fff' }}>
-                      {course.course_name}
+                      {course.title}
                     </h3>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px' }}>
                       {owned ? (
@@ -205,10 +205,10 @@ export function HomePage() {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '24px' }}>
             {classes.filter((cls) => cls.status === 1).map((cls) => {
-              const ownedClass = currentUser?.role === 'Student' && isEnrolled('class', cls.class_id);
+              const ownedClass = currentUser?.role === 'Student' && isEnrolled('class', cls.id);
               return (
-                <div key={cls.class_id} className="course-card">
-                  <img src={cls.thumbnail_url} alt={cls.class_name} className="course-card-thumb" />
+                <div key={cls.id} className="course-card">
+                  <img src={cls.thumbnail_url} alt={cls.title} className="course-card-thumb" />
                   <div className="course-card-body">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                       <span className="badge-pill" style={{ background: '#eef5ff', color: '#0066ff' }}>
@@ -219,7 +219,7 @@ export function HomePage() {
                       </span>
                     </div>
                     <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '6px' }}>
-                      {cls.full_title || cls.class_name}
+                      {cls.title}
                     </h3>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13.5px', color: 'var(--text-muted)', marginBottom: '10px' }}>
                       <User size={14} color="#0066ff" /> {cls.instructor_name} • {cls.total_hours} hrs
@@ -246,7 +246,7 @@ export function HomePage() {
                       </div>
                     )}
                     <Link
-                      to={ownedClass ? `/my-class-details/${cls.class_id}` : `/public-class-details/${cls.class_id}`}
+                      to={ownedClass ? `/my-class-details/${cls.id}` : `/public-class-details/${cls.id}`}
                       className={`btn ${ownedClass ? 'btn-success' : 'btn-primary'} btn-block`}
                     >
                       {ownedClass ? 'LEARN' : 'VIEW CLASS DETAILS'}

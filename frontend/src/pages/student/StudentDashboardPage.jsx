@@ -17,12 +17,12 @@ export function StudentDashboardPage() {
     api.student.myClasses({ page: 1, limit: 20 }).then((r) => setLiveClasses((r.items || []).map(adaptClass))).catch(() => {});
   }, [isLive, currentUser]);
 
-  const myEnrollments = isLive ? enrollments : enrollments.filter((e) => !currentUser || e.user_id === currentUser.user_id);
+  const myEnrollments = isLive ? enrollments : enrollments.filter((e) => !currentUser || e.user_id === currentUser.id);
   const myCourses = isLive
-    ? liveCourses.map((c) => ({ enrollment_id: c.course_id, item_id: c.course_id, title: c.course_name, thumbnail_url: c.thumbnail_url, progress: 0 }))
+    ? liveCourses.map((c) => ({ id: c.id, item_id: c.id, title: c.title, thumbnail_url: c.thumbnail_url, progress: 0 }))
     : myEnrollments.filter((e) => e.type === 'course');
   const myClasses = isLive
-    ? liveClasses.map((c) => ({ enrollment_id: c.class_id, item_id: c.class_id, title: c.full_title, thumbnail_url: c.thumbnail_url, instructor_name: c.instructor_name }))
+    ? liveClasses.map((c) => ({ id: c.id, item_id: c.id, title: c.title, thumbnail_url: c.thumbnail_url, instructor_name: c.instructor_name }))
     : myEnrollments.filter((e) => e.type === 'class');
 
   return (
@@ -31,7 +31,7 @@ export function StudentDashboardPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '26px' }}>
           <div>
             <h1 style={{ fontSize: '28px', fontWeight: 800 }}>
-              Student Dashboard — {currentUser?.fullname}
+              Student Dashboard — {currentUser?.fullName}
             </h1>
             <p style={{ color: 'var(--text-muted)', fontSize: '14.5px' }}>
               Track your enrolled courses, live classes, quizzes, and payment history.
@@ -64,7 +64,7 @@ export function StudentDashboardPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               {myCourses.length === 0 && <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>You haven&apos;t enrolled in any courses yet.</p>}
               {myCourses.map((e) => (
-                <div key={e.enrollment_id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
+                <div key={e.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <img src={e.thumbnail_url} alt={e.title} style={{ width: '64px', height: '46px', borderRadius: '6px', objectFit: 'cover' }} />
                     <div style={{ fontWeight: 700, fontSize: '14.5px' }}>{e.title}</div>
@@ -85,7 +85,7 @@ export function StudentDashboardPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               {myClasses.length === 0 && <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>You haven&apos;t joined any classes yet.</p>}
               {myClasses.map((e) => (
-                <div key={e.enrollment_id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
+                <div key={e.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <img src={e.thumbnail_url} alt={e.title} style={{ width: '64px', height: '46px', borderRadius: '6px', objectFit: 'cover' }} />
                     <div>

@@ -124,13 +124,13 @@ export function LoginPage() {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
               <img
-                src={savedAccount.avatar_url}
-                alt={savedAccount.fullname}
+                src={savedAccount.avatarUrl || savedAccount.avatar_url}
+                alt={savedAccount.fullName || savedAccount.fullname}
                 style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #0066ff' }}
               />
               <div style={{ overflow: 'hidden' }}>
                 <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {savedAccount.fullname}
+                  {savedAccount.fullName || savedAccount.fullname}
                 </div>
                 <div style={{ fontSize: '11.5px', color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {savedAccount.email} • {savedAccount.role}

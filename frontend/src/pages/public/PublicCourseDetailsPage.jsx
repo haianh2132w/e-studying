@@ -51,7 +51,7 @@ export function PublicCourseDetailsPage() {
     };
   }, [isLive, id]);
 
-  const fallbackCourse = courses.find((c) => Number(c.course_id) === Number(id)) || courses[0];
+  const fallbackCourse = courses.find((c) => Number(c.id) === Number(id)) || courses[0];
   const course = isLive && liveDetail ? liveDetail : fallbackCourse;
 
   const courseChapters = isLive && liveDetail?.chapters
@@ -72,7 +72,7 @@ export function PublicCourseDetailsPage() {
         }))
       }))
     : chapters
-        .filter((ch) => Number(ch.course_id) === Number(course.course_id) && ch.status === 1)
+        .filter((ch) => Number(ch.course_id) === Number(course.id) && ch.status === 1)
         .sort((a, b) => a.order_index - b.order_index)
         .map((ch) => ({
           ...ch,
@@ -99,7 +99,7 @@ export function PublicCourseDetailsPage() {
     course.totalMinutes ??
     (allCourseLessons.reduce((acc, l) => acc + (Number(l.duration) || 0), 0) || course.duration);
 
-  const enrolled = isEnrolled('course', course.course_id);
+  const enrolled = isEnrolled('course', course.id);
 
   const handleBuyNow = () => {
     if (!currentUser) {
@@ -108,10 +108,10 @@ export function PublicCourseDetailsPage() {
     }
     if (enrolled) {
       const firstLesson = allCourseLessons[0];
-      navigate(`/learn/${course.course_id}${firstLesson ? `?lesson=${firstLesson.lesson_id}` : ''}`);
+      navigate(`/learn/${course.id}${firstLesson ? `?lesson=${firstLesson.lesson_id}` : ''}`);
       return;
     }
-    navigate(`/enrollment?type=course&id=${course.course_id}`);
+    navigate(`/enrollment?type=course&id=${course.id}`);
   };
 
   return (
@@ -130,7 +130,7 @@ export function PublicCourseDetailsPage() {
               <span className="badge-pill" style={{ background: '#eef5ff', color: '#0066ff', marginBottom: '10px' }}>
                 {course.category_name}
               </span>
-              <h1 style={{ fontSize: '26px', fontWeight: 800, marginBottom: '12px' }}>{course.course_name}</h1>
+              <h1 style={{ fontSize: '26px', fontWeight: 800, marginBottom: '12px' }}>{course.title}</h1>
               <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#0066ff', marginBottom: '10px' }}>
                 Course Description
               </h2>
@@ -252,7 +252,7 @@ export function PublicCourseDetailsPage() {
                                 key={lesson.lesson_id}
                                 onClick={() => {
                                   if (canAccess) {
-                                    navigate(`/learn/${course.course_id}?lesson=${lesson.lesson_id}`);
+                                    navigate(`/learn/${course.id}?lesson=${lesson.lesson_id}`);
                                   }
                                 }}
                                 style={{
@@ -294,7 +294,7 @@ export function PublicCourseDetailsPage() {
                             <div
                               key={qz.quiz_id}
                               onClick={() => {
-                                if (enrolled) navigate(`/learn/${course.course_id}?quiz=${qz.quiz_id}`);
+                                if (enrolled) navigate(`/learn/${course.id}?quiz=${qz.quiz_id}`);
                               }}
                               style={{
                                 padding: '13px 20px',
@@ -328,7 +328,7 @@ export function PublicCourseDetailsPage() {
           <div className="card" style={{ overflow: 'hidden', position: 'sticky', top: '90px' }}>
             <img
               src={course.thumbnail_url}
-              alt={course.course_name}
+              alt={course.title}
               style={{ width: '100%', height: '210px', objectFit: 'cover' }}
             />
             <div style={{ padding: '24px' }}>

@@ -63,18 +63,18 @@ export function MyClassDetailsPage() {
     void loadLiveDetail();
   }, [isLive, id]);
 
-  const cls = (isLive && liveCls) || classes.find((c) => Number(c.class_id) === Number(id)) || classes[0];
+  const cls = (isLive && liveCls) || classes.find((c) => Number(c.id) === Number(id)) || classes[0];
   const syl = cls?.syllabus || {};
   const sessions = syl.lessons || [];
-  const uid = currentUser?.user_id || 'guest';
+  const uid = currentUser?.id || 'guest';
 
   // Resolve Included Courses (Live: cls.courses, Demo: cls.included_course_ids -> courses)
   const includedCourses = useMemo(() => {
     if (!cls) return [];
     if (isLive && Array.isArray(cls.courses) && cls.courses.length > 0) {
       return cls.courses.map((c) => ({
-        course_id: c.id ?? c.course_id,
-        course_name: c.title || c.course_name,
+        id: c.id ?? c.course_id,
+        title: c.title || c.course_name,
         thumbnail_url:
           c.thumbnailUrl ||
           c.thumbnail_url ||
@@ -85,10 +85,10 @@ export function MyClassDetailsPage() {
     }
     const ids = (cls.included_course_ids || []).map(Number);
     return courses
-      .filter((c) => ids.includes(Number(c.course_id)))
+      .filter((c) => ids.includes(Number(c.id)))
       .map((c) => ({
-        course_id: c.course_id,
-        course_name: c.course_name,
+        id: c.id,
+        title: c.title,
         thumbnail_url: c.thumbnail_url,
         durationHours: Math.round((c.duration || 600) / 60),
         description: c.description
@@ -99,10 +99,10 @@ export function MyClassDetailsPage() {
   const classDecks = useMemo(() => {
     if (!cls) return [];
     if (isLive) return liveDecks;
-    const includedIds = includedCourses.map((c) => Number(c.course_id));
+    const includedIds = includedCourses.map((c) => Number(c.id));
     return flashcardDecks.filter(
       (d) =>
-        Number(d.class_id) === Number(cls.class_id) ||
+        Number(d.class_id) === Number(cls.id) ||
         (d.course_id && includedIds.includes(Number(d.course_id)))
     );
   }, [cls, isLive, liveDecks, flashcardDecks, includedCourses]);
@@ -124,7 +124,7 @@ export function MyClassDetailsPage() {
 
   const getSessionCompletion = (session) => {
     const sid = session.id ?? session.lesson_id;
-    const local = sessionCompletions[`${uid}_${cls.class_id}_${sid}`];
+    const local = sessionCompletions[`${uid}_${cls.id}_${sid}`];
     return {
       completed: Boolean(session.completed || local?.completed),
       submission_url: local?.submission_url || session.submission_url || ''
@@ -139,7 +139,7 @@ export function MyClassDetailsPage() {
     const url = submissionDrafts[sid] ?? getSessionCompletion(session).submission_url ?? '';
     setSubmittingSessionId(sid);
     try {
-      await completeClassSession(cls.class_id, sid, url);
+      await completeClassSession(cls.id, sid, url);
       if (isLive) await loadLiveDetail();
       notify(url ? 'Session marked attended & assignment link saved!' : 'Session marked as attended!', 'success');
     } catch (err) {
@@ -178,7 +178,7 @@ export function MyClassDetailsPage() {
             </span>
           </div>
 
-          <h1 style={{ fontSize: '26px', fontWeight: 800, marginBottom: '8px' }}>{cls.full_title || cls.class_name}</h1>
+          <h1 style={{ fontSize: '26px', fontWeight: 800, marginBottom: '8px' }}>{cls.title}</h1>
           <p style={{ color: 'var(--text-muted)', marginBottom: '20px', fontSize: '14.5px' }}>{cls.description}</p>
 
           {/* Key Class Info Grid */}
@@ -435,19 +435,19 @@ export function MyClassDetailsPage() {
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
                 {includedCourses.map((c) => (
-                  <div key={c.course_id} className="card" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-                    <img src={c.thumbnail_url} alt={c.course_name} style={{ width: '100%', height: '165px', objectFit: 'cover' }} />
+                  <div key={c.id} className="card" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                    <img src={c.thumbnail_url} alt={c.title} style={{ width: '100%', height: '165px', objectFit: 'cover' }} />
                     <div style={{ padding: '18px', display: 'flex', flexDirection: 'column', flex: 1 }}>
                       <span className="badge-pill badge-active" style={{ alignSelf: 'flex-start', marginBottom: '8px' }}>
                         Included Free With Class
                       </span>
-                      <h3 style={{ fontSize: '17px', fontWeight: 700, marginBottom: '6px' }}>{c.course_name}</h3>
+                      <h3 style={{ fontSize: '17px', fontWeight: 700, marginBottom: '6px' }}>{c.title}</h3>
                       <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', marginBottom: '16px', flex: 1 }}>
                         {c.description}
                       </p>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>{c.durationHours} hrs video + quizzes</span>
-                        <Link to={`/learn/${c.course_id}`} className="btn btn-primary btn-sm">
+                        <Link to={`/learn/${c.id}`} className="btn btn-primary btn-sm">
                           <PlayCircle size={14} /> Start Learning
                         </Link>
                       </div>
@@ -541,7 +541,7 @@ export function MyClassDetailsPage() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   {classmates.map((stu, idx) => (
                     <div
-                      key={stu.user_id || idx}
+                      key={stu.id || idx}
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -552,7 +552,7 @@ export function MyClassDetailsPage() {
                       }}
                     >
                       <div>
-                        <div style={{ fontWeight: 600, fontSize: '14px' }}>{stu.fullname}</div>
+                        <div style={{ fontWeight: 600, fontSize: '14px' }}>{stu.fullName}</div>
                         {stu.email && <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{stu.email}</div>}
                       </div>
                       <span className={`badge-pill ${stu.status === 1 ? 'badge-active' : 'badge-inactive'}`}>

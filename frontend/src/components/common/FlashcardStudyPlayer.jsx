@@ -16,7 +16,7 @@ import { useApp } from '../../context/AppContext';
 
 export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) {
   const { currentUser, flashcardProgress, recordFlashcardStatus, resetFlashcardDeckProgress, notify } = useApp();
-  const uid = currentUser?.user_id || 'guest';
+  const uid = currentUser?.id || 'guest';
 
   const getCardStatus = useCallback(
     (card) => {

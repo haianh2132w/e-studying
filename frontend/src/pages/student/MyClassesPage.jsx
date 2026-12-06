@@ -17,8 +17,8 @@ export function MyClassesPage() {
   const items = isLive
     ? liveList
     : enrollments
-        .filter((e) => (!currentUser || e.user_id === currentUser.user_id) && e.type === 'class')
-        .map((enr) => classes.find((c) => Number(c.class_id) === Number(enr.item_id)) || classes[0]);
+        .filter((e) => (!currentUser || e.user_id === currentUser.id) && e.type === 'class')
+        .map((enr) => classes.find((c) => Number(c.id) === Number(enr.item_id)) || classes[0]);
 
   return (
     <PublicLayout>
@@ -32,19 +32,19 @@ export function MyClassesPage() {
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: '24px' }}>
             {items.map((cls) => (
-              <div key={cls.class_id} className="course-card">
-                <img src={cls.thumbnail_url} alt={cls.class_name} className="course-card-thumb" />
+              <div key={cls.id} className="course-card">
+                <img src={cls.thumbnail_url} alt={cls.title} className="course-card-thumb" />
                 <div className="course-card-body">
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                     <span className="badge-pill badge-active">{cls.memberStatus || 'Active'}</span>
                   </div>
-                  <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '6px' }}>{cls.full_title || cls.class_name}</h3>
+                  <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '6px' }}>{cls.title}</h3>
                   <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', marginBottom: '14px' }}>
                     📅 {cls.start_date} → {cls.end_date}
                     <br />
                     🕒 {cls.schedule || cls.syllabus?.days_of_week?.join(', ')}
                   </p>
-                  <Link to={`/my-class-details/${cls.class_id}`} className="btn btn-primary btn-block">
+                  <Link to={`/my-class-details/${cls.id}`} className="btn btn-primary btn-block">
                     View Class Details &amp; Syllabus
                   </Link>
                 </div>

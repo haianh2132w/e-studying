@@ -33,7 +33,7 @@ export function AdminPosterListPage() {
     if (!deleteTarget) return;
     if (isLive) {
       try {
-        await api.admin.deletePost(deleteTarget.post_id, deleteReason.trim());
+        await api.admin.deletePost(deleteTarget.id, deleteReason.trim());
         await loadLive();
         await refreshPublicData();
         notify(`Deleted post "${deleteTarget.title}" and recorded Audit Log.`, 'info');
@@ -44,7 +44,7 @@ export function AdminPosterListPage() {
       return;
     }
 
-    setPosters((prev) => prev.filter((p) => p.post_id !== deleteTarget.post_id));
+    setPosters((prev) => prev.filter((p) => p.id !== deleteTarget.id));
     addAuditLog('DELETE_POST', 'WARNING', `Deleted poster "${deleteTarget.title}" (${deleteReason})`);
     notify(`Deleted poster "${deleteTarget.title}".`, 'info');
     setDeleteTarget(null);
@@ -71,8 +71,8 @@ export function AdminPosterListPage() {
           </thead>
           <tbody>
             {list.map((p) => (
-              <tr key={p.post_id}>
-                <td>{p.post_id}</td>
+              <tr key={p.id}>
+                <td>{p.id}</td>
                 <td style={{ textAlign: 'left', fontWeight: 700 }}>{p.title}</td>
                 <td>{p.author_name}</td>
                 <td>{p.category_name}</td>

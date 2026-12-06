@@ -39,7 +39,7 @@ export function PublicCoursesPage() {
   const filtered = activeCourses
     .filter((c) => {
       const matchKeyword =
-        c.course_name.toLowerCase().includes(search.toLowerCase()) ||
+        c.title.toLowerCase().includes(search.toLowerCase()) ||
         (c.description || '').toLowerCase().includes(search.toLowerCase());
       const matchCat = selectedCategory === 'All' || c.category_name === selectedCategory;
       const matchInst = selectedInstructor === 'All' || c.instructor_name === selectedInstructor;
@@ -48,7 +48,7 @@ export function PublicCoursesPage() {
     .sort((a, b) => {
       if (priceSort === 'asc') return a.sale_price - b.sale_price;
       if (priceSort === 'desc') return b.sale_price - a.sale_price;
-      return a.course_id - b.course_id;
+      return a.id - b.id;
     });
 
   const perPage = 6;
@@ -127,13 +127,13 @@ export function PublicCoursesPage() {
           }}
         >
           {paginated.map((course) => {
-            const owned = currentUser?.role === 'Student' && isEnrolled('course', course.course_id);
+            const owned = currentUser?.role === 'Student' && isEnrolled('course', course.id);
             return (
-              <div key={course.course_id} className="course-card">
-                <img src={course.thumbnail_url} alt={course.course_name} className="course-card-thumb" />
+              <div key={course.id} className="course-card">
+                <img src={course.thumbnail_url} alt={course.title} className="course-card-thumb" />
                 <div className="course-card-body">
                   <h3 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '6px' }}>
-                    {course.course_name}
+                    {course.title}
                   </h3>
                   <div
                     style={{
@@ -174,7 +174,7 @@ export function PublicCoursesPage() {
                   )}
 
                   <Link
-                    to={owned ? `/learn/${course.course_id}` : `/public-course-details/${course.course_id}`}
+                    to={owned ? `/learn/${course.id}` : `/public-course-details/${course.id}`}
                     className={`btn ${owned ? 'btn-success' : 'btn-primary'} btn-block`}
                     style={{ padding: '11px', fontWeight: 700, letterSpacing: '0.4px' }}
                   >

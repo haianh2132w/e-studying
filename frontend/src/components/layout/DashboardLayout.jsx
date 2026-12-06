@@ -253,14 +253,14 @@ export default function DashboardLayout({ mode = 'admin', children }) {
               >
                 <img
                   src={
-                    currentUser?.avatar_url ||
+                    currentUser?.avatarUrl ||
                     'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&auto=format&fit=crop&q=80'
                   }
                   alt="Avatar"
                   style={{ width: '34px', height: '34px', borderRadius: '50%', objectFit: 'cover' }}
                 />
                 <span style={{ fontSize: '14px', fontWeight: 500 }}>
-                  {currentUser?.fullname || (mode === 'admin' ? 'Admin' : 'Instructor')}
+                  {currentUser?.fullName || (mode === 'admin' ? 'Admin' : 'Instructor')}
                 </span>
                 <ChevronDown size={14} color="#64748b" />
               </button>

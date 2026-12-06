@@ -37,7 +37,7 @@ export function InstructorClassStudentsPage() {
   const [selectedStudentDetail, setSelectedStudentDetail] = useState(null);
   const importFileRef = useRef(null);
 
-  const cls = classes.find((c) => Number(c.class_id) === Number(classId)) || classes[0];
+  const cls = classes.find((c) => Number(c.id) === Number(classId)) || classes[0];
 
   const loadLiveStudents = useCallback(async () => {
     if (!isLive || !classId) return;
@@ -50,9 +50,8 @@ export function InstructorClassStudentsPage() {
       });
       setLiveStudents(
         (res.items || []).map((s) => ({
-          enrollment_id: s.id,
-          user_id: s.id,
-          fullname: s.fullName,
+          id: s.id,
+          fullName: s.fullName,
           email: s.email,
           status: s.status === 'ACTIVE' ? 1 : 0,
           statusRaw: s.status
@@ -70,7 +69,7 @@ export function InstructorClassStudentsPage() {
   const students = isLive
     ? liveStudents
     : (cls.enrolled_students || []).filter((s) => {
-        const matchSearch = s.fullname.toLowerCase().includes(search.toLowerCase()) || s.email.toLowerCase().includes(search.toLowerCase());
+        const matchSearch = s.fullName.toLowerCase().includes(search.toLowerCase()) || s.email.toLowerCase().includes(search.toLowerCase());
         const matchStatus = statusFilter === 'All' || (statusFilter === 'Active' && s.status === 1) || (statusFilter === 'Inactive' && s.status === 0);
         return matchSearch && matchStatus;
       });
@@ -79,7 +78,7 @@ export function InstructorClassStudentsPage() {
     if (isLive) {
       try {
         const next = stu.status === 1 ? 'INACTIVE' : 'ACTIVE';
-        await api.instructor.updateClassStudent(Number(classId), stu.user_id, next);
+        await api.instructor.updateClassStudent(Number(classId), stu.id, next);
         await loadLiveStudents();
         notify(`Student status updated to ${next}`, 'info');
       } catch (err) {
@@ -90,12 +89,12 @@ export function InstructorClassStudentsPage() {
 
     setClasses((prev) =>
       prev.map((c) =>
-        c.class_id !== cls.class_id
+        c.id !== cls.id
           ? c
           : {
               ...c,
               enrolled_students: (c.enrolled_students || []).map((s) =>
-                s.enrollment_id === stu.enrollment_id ? { ...s, status: s.status === 1 ? 0 : 1 } : s
+                s.id === stu.id ? { ...s, status: s.status === 1 ? 0 : 1 } : s
               )
             }
       )
@@ -122,19 +121,19 @@ export function InstructorClassStudentsPage() {
     const existingUser = users.find((u) => u.username.toLowerCase() === q || u.email.toLowerCase() === q);
     const newEntry = {
       enrollment_id: Date.now(),
-      user_id: existingUser?.user_id || Date.now(),
-      fullname: existingUser?.fullname || studentIdentifier,
+      id: existingUser?.id || Date.now(),
+      fullName: existingUser?.fullName || studentIdentifier,
       email: existingUser?.email || `${q}@student.local`,
       status: 1,
       enrolled_at: new Date().toISOString().replace('T', ' ').substring(0, 19),
       payment_method: 'Instructor Enrolled'
     };
     setClasses((prev) =>
-      prev.map((c) => (c.class_id === cls.class_id ? { ...c, enrolled_students: [...(c.enrolled_students || []), newEntry] } : c))
+      prev.map((c) => (c.id === cls.id ? { ...c, enrolled_students: [...(c.enrolled_students || []), newEntry] } : c))
     );
     setStudentIdentifier('');
     setAddStudentModal(false);
-    notify(`Enrolled ${newEntry.fullname}!`, 'success');
+    notify(`Enrolled ${newEntry.fullName}!`, 'success');
   };
 
   const handleImportFile = async (e) => {
@@ -158,7 +157,7 @@ export function InstructorClassStudentsPage() {
       <input ref={importFileRef} type="file" accept=".xlsx" style={{ display: 'none' }} onChange={handleImportFile} />
 
       <h1 style={{ fontSize: '26px', fontWeight: 800, color: '#0066ff', marginBottom: '20px' }}>
-        Student List (Class: {cls?.class_name || `#${classId}`})
+        Student List (Class: {cls?.title || `#${classId}`})
       </h1>
 
       <div className="card" style={{ padding: '22px' }}>
@@ -230,9 +229,9 @@ export function InstructorClassStudentsPage() {
           </thead>
           <tbody>
             {students.map((stu, idx) => (
-              <tr key={stu.enrollment_id}>
+              <tr key={stu.id}>
                 <td>{idx + 1}</td>
-                <td style={{ fontWeight: 700 }}>{stu.fullname}</td>
+                <td style={{ fontWeight: 700 }}>{stu.fullName}</td>
                 <td>{stu.email}</td>
                 <td>
                   <span className={`badge-pill ${stu.status === 1 ? 'badge-active' : 'badge-inactive'}`}>
@@ -282,7 +281,7 @@ export function InstructorClassStudentsPage() {
               <button type="button" onClick={() => setSelectedStudentDetail(null)} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}><X size={18} /></button>
             </div>
             <div className="modal-body" style={{ fontSize: '14px', lineHeight: 1.8 }}>
-              <div><strong>Full Name:</strong> {selectedStudentDetail.fullname}</div>
+              <div><strong>Full Name:</strong> {selectedStudentDetail.fullName}</div>
               <div><strong>Email:</strong> {selectedStudentDetail.email}</div>
               <div><strong>Status:</strong> {selectedStudentDetail.status === 1 ? 'Active' : 'Inactive'}</div>
             </div>

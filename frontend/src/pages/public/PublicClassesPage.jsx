@@ -33,8 +33,7 @@ export function PublicClassesPage() {
   const filtered = classes.filter((cls) => {
     if (cls.status !== 1) return false;
     const matchSearch =
-      cls.class_name.toLowerCase().includes(search.toLowerCase()) ||
-      (cls.full_title || '').toLowerCase().includes(search.toLowerCase()) ||
+      (cls.title || '').toLowerCase().includes(search.toLowerCase()) ||
       (cls.description || '').toLowerCase().includes(search.toLowerCase());
     const matchCat = categoryFilter === 'All' || cls.category_name === categoryFilter;
     return matchSearch && matchCat;
@@ -76,10 +75,10 @@ export function PublicClassesPage() {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: '24px' }}>
           {filtered.map((cls) => {
-            const ownedClass = currentUser?.role === 'Student' && isEnrolled('class', cls.class_id);
+            const ownedClass = currentUser?.role === 'Student' && isEnrolled('class', cls.id);
             return (
-              <div key={cls.class_id} className="course-card">
-                <img src={cls.thumbnail_url} alt={cls.class_name} className="course-card-thumb" />
+              <div key={cls.id} className="course-card">
+                <img src={cls.thumbnail_url} alt={cls.title} className="course-card-thumb" />
                 <div className="course-card-body">
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                     <span className="badge-pill" style={{ background: '#eef5ff', color: '#0066ff' }}>
@@ -90,7 +89,7 @@ export function PublicClassesPage() {
                     </span>
                   </div>
                   <h3 style={{ fontSize: '19px', fontWeight: 700, marginBottom: '6px' }}>
-                    {cls.full_title || cls.class_name}
+                    {cls.title}
                   </h3>
                   <div style={{ fontSize: '13.5px', color: 'var(--text-muted)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <User size={14} color="#0066ff" /> Instructor: <strong>{cls.instructor_name}</strong>
@@ -122,7 +121,7 @@ export function PublicClassesPage() {
                     </div>
                   )}
                   <Link
-                    to={ownedClass ? `/my-class-details/${cls.class_id}` : `/public-class-details/${cls.class_id}`}
+                    to={ownedClass ? `/my-class-details/${cls.id}` : `/public-class-details/${cls.id}`}
                     className={`btn ${ownedClass ? 'btn-success' : 'btn-primary'} btn-block`}
                   >
                     {ownedClass ? 'LEARN' : 'VIEW CLASS SYLLABUS & DETAILS'}
