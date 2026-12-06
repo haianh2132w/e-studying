@@ -181,7 +181,15 @@ export function AppProvider({ children }) {
   );
 
   useEffect(() => {
-    localStorage.removeItem('programmize_users');
+    // Old demo builds stored app data in localStorage; keep only user prefs.
+    Object.keys(localStorage)
+      .filter(
+        (k) =>
+          k.startsWith('programmize_') &&
+          k !== LAST_ACCOUNT_KEY &&
+          k !== 'programmize_dark'
+      )
+      .forEach((k) => localStorage.removeItem(k));
     void checkBackendHealth(true);
   }, [checkBackendHealth]);
 
