@@ -1,9 +1,9 @@
-import {IsOptional, IsString, Length} from 'class-validator';
+import {IsOptional, IsString, Length, MaxLength} from 'class-validator';
 
 export class UpdateProfileDto{
     @IsOptional() @IsString() @Length(3, 32)
     fullName?:string;
 
-    @IsOptional() @IsString() @Length(1000)
+    @IsOptional() @IsString() @MaxLength(1000)
     bio?:string;
 }

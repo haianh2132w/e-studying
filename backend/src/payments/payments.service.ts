@@ -78,7 +78,7 @@ export class PaymentsService {
 
   // Chỉ dùng khi dev: giả lập "đã chuyển khoản"
   async devConfirm(userId: number, txnRef: string) {
-    if (process.env.NODE_ENV === 'production') throw new NotFoundException();
+    if (process.env.NODE_ENV !== 'development'||process.env.ENABLE_DEV_PAYMENT_BYPASS!=='true') throw new NotFoundException();
     const p = await this.findOwned(userId, txnRef);
     if (p.method !== 'QR') throw new BadRequestException('Giao dịch này không phải thanh toán QR');
     return this.settle(txnRef, true);

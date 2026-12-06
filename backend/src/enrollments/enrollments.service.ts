@@ -213,11 +213,21 @@ export class EnrollmentsService {
 
     //  Chi tiết lớp đã tham gia 
     async getMyClass(userId: number, classId: number) {
-        const member = await this.prisma.classStudent.findUnique({
-            where: { classId_userId: { classId, userId } },
-            select: { status: true },
-        });
-        if (!member || member.status !== 'ACTIVE') {
+        const [member,activeEnrollment]=await Promise.all([
+            this.prisma.classStudent.findUnique({
+                where:{
+                    classId_userId:{
+                        classId,userId
+                    }
+                },
+                select:{status:true},
+            }),
+            this.prisma.enrollment.findFirst({
+                where:{userId,classId,status:'ACTIVE'},
+                select:{id:true},
+            }),
+        ]);
+        if (!member || member.status !== 'ACTIVE'||!activeEnrollment) {
             throw new ForbiddenException('Bạn không phải học viên của lớp này');
         }
         const cls = await this.prisma.class.findFirst({

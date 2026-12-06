@@ -162,7 +162,7 @@ export class AdminUsersService {
         });
         if (dto.role && dto.role !== target.role.name) {
             await this.audit.log({
-                userId: user.id,
+                userId: actor.id,
                 action: 'USER_ROLE_CHANGED',
                 entity: 'User',
                 entityId: String(id),
