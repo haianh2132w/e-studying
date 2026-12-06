@@ -101,10 +101,9 @@ export default function AppRoutes() {
       />
 
       {/* Student LMS Routes */}
-      <Route path="/enrollment" element={<CheckoutPage />} />
-      <Route path="/vnpay-sandbox" element={<VNPaySandboxPage />} />
-      <Route path="/enrollment-success" element={<EnrollmentSuccessPage />} />
-      <Route path="/learn/:courseId" element={<LessonAndQuizPlayerPage />} />
+      <Route path="/enrollment" element={<RequireRole minRole="Student"><CheckoutPage /></RequireRole>} />
+      <Route path="/vnpay-sandbox" element={<RequireRole minRole="Student"><VNPaySandboxPage /></RequireRole>} />
+      <Route path="/enrollment-success" element={<RequireRole minRole="Student"><EnrollmentSuccessPage /></RequireRole>} />
       <Route
         path="/profile"
         element={

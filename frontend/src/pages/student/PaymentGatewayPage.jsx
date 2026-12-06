@@ -174,17 +174,17 @@ export function VNPaySandboxPage() {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <button
-                  type="button"
-                  disabled={confirming}
-                  onClick={handleSuccess}
-                  className="btn btn-success btn-block"
-                  style={{ padding: '11px' }}
-                >
-                  {confirming
-                    ? 'Confirming...'
-                    : '✓ Confirm Payment'}
-                </button>
+                {(!isLive || (import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEV_PAYMENT_BYPASS === 'true')) && (
+                  <button
+                    type="button"
+                    disabled={confirming}
+                    onClick={handleSuccess}
+                    className="btn btn-success btn-block"
+                    style={{ padding: '11px' }}
+                  >
+                    {confirming ? 'Confirming...' : '✓ Confirm Payment'}
+                  </button>
+                )}
                 <button type="button" onClick={handleCancel} className="btn btn-light btn-block">
                   Cancel Payment
                 </button>
