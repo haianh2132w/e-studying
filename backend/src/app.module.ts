@@ -31,6 +31,7 @@ import { UploadsModule } from './uploads/uploads.module.js';
 import { ImportsModule } from './imports/import.module.js';
 import { CloudinaryModule } from './cloudinary/cloudinary.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
+import { FlashcardsModule } from './flashcards/flashcards.module.js';
 
 
 @Module({
@@ -59,6 +60,7 @@ import { PaymentsModule } from './payments/payments.module.js';
     ImportsModule,
     CloudinaryModule,
     PaymentsModule,
+    FlashcardsModule,
     
   ],
   controllers: [AppController],

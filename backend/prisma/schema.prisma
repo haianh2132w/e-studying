@@ -82,8 +82,10 @@ model User {
   classStudents ClassStudent[]
   progress      LessonProgress[]
   attempts      QuizAttempt[]
-  posts         Post[]
-  auditLogs     AuditLog[]
+  posts             Post[]
+  auditLogs         AuditLog[]
+  flashcardDecks    FlashcardDeck[]
+  flashcardProgress FlashcardProgress[]
 }
 
 model AuthToken {
@@ -127,8 +129,9 @@ model Course {
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
   chapters      Chapter[]
-  enrollments   Enrollment[]
-  classCourses  ClassCourse[]
+  enrollments    Enrollment[]
+  classCourses   ClassCourse[]
+  flashcardDecks FlashcardDeck[]
   @@index([isActive, categoryId])
   @@index([instructorId])
   @@index([title])
@@ -142,8 +145,9 @@ model Chapter {
   description String?       @db.Text
   position    Int           @default(0)
   status      ContentStatus @default(DRAFT)
-  lessons     Lesson[]
-  quizzes     Quiz[]
+  lessons        Lesson[]
+  quizzes        Quiz[]
+  flashcardDecks FlashcardDeck[]
   @@index([courseId, position])
 }
 
@@ -233,8 +237,9 @@ model Class {
   instructor   User         @relation(fields: [instructorId], references: [id])
   syllabus     ClassSession[]
   courses      ClassCourse[]
-  students     ClassStudent[]
-  enrollments  Enrollment[]
+  students       ClassStudent[]
+  enrollments    Enrollment[]
+  flashcardDecks FlashcardDeck[]
   @@index([isActive, categoryId])
 }
 
@@ -319,4 +324,57 @@ model AuditLog {
   metadata  Json?
   createdAt DateTime @default(now())
   @@index([userId, createdAt])
+}
+
+enum FlashcardStatus {
+  AGAIN
+  HARD
+  MASTERED
+}
+
+model FlashcardDeck {
+  id          Int         @id @default(autoincrement())
+  title       String      @db.VarChar(200)
+  description String?     @db.Text
+  isPublic    Boolean     @default(false)
+  authorId    Int
+  author      User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  courseId    Int?
+  course      Course?     @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  chapterId   Int?
+  chapter     Chapter?    @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  classId     Int?
+  class       Class?      @relation(fields: [classId], references: [id], onDelete: SetNull)
+  cards       Flashcard[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  @@index([authorId])
+  @@index([courseId])
+  @@index([chapterId])
+  @@index([classId])
+}
+
+model Flashcard {
+  id       Int                 @id @default(autoincrement())
+  deckId   Int
+  deck     FlashcardDeck       @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  front    String              @db.Text
+  back     String              @db.Text
+  hint     String?             @db.VarChar(300)
+  tag      String?             @db.VarChar(80)
+  position Int                 @default(0)
+  progress FlashcardProgress[]
+  @@index([deckId, position])
+}
+
+model FlashcardProgress {
+  id         Int             @id @default(autoincrement())
+  userId     Int
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardId     Int
+  card       Flashcard       @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  status     FlashcardStatus
+  reviewedAt DateTime        @default(now())
+  @@unique([userId, cardId])
+  @@index([userId])
 }
