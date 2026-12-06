@@ -1,13 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
-  Clock,
   PlusCircle,
-  Folder,
-  List,
   FileEdit,
   Trash2,
-  ArrowLeft,
   CheckCircle2
 } from 'lucide-react';
 import PublicLayout from '../../components/layout/PublicLayout';
@@ -16,7 +12,7 @@ import { api } from '../../services/api';
 import { adaptPost } from '../../services/adapters';
 
 export function MyPostersPage({ defaultTab = 'published' }) {
-  const { isLive, posters, setPosters, settings, currentUser, notify, csrfToken, refreshPublicData } = useApp();
+  const { isLive, posters, setPosters, settings, currentUser, notify, refreshPublicData } = useApp();
   const [tab, setTab] = useState(defaultTab);
   const [editingPost, setEditingPost] = useState(null);
   const [showEditor, setShowEditor] = useState(defaultTab === 'create');
@@ -229,7 +225,6 @@ export function MyPostersPage({ defaultTab = 'published' }) {
             <h2 style={{ fontSize: '20px', fontWeight: 800, marginBottom: '18px' }}>
               {editingPost ? `Edit Poster: ${editingPost.title}` : 'Create New Blog Poster'}
             </h2>
-            <input type="hidden" name="csrfToken" value={csrfToken} />
 
             <div className="form-group">
               <label className="form-label">Poster Title</label>

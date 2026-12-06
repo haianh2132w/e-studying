@@ -14,8 +14,7 @@ import {
   Bell,
   Users,
   FileText,
-  Send,
-  Lock
+  Send
 } from 'lucide-react';
 import PublicLayout from '../../components/layout/PublicLayout';
 import FlashcardStudyPlayer from '../../components/common/FlashcardStudyPlayer';

@@ -1,32 +1,10 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom';
-import {
-  QrCode,
-  Landmark,
-  CreditCard,
-  Clock,
-  Award,
-  ArrowLeft,
-  Video,
-  Folder,
-  HelpCircle,
-  CheckCircle2,
-  Download,
-  UserCog,
-  Image,
-  Key,
-  X,
-  BookOpen,
-  PlayCircle,
-  ShieldCheck,
-  Trash2,
-  FileText,
-  ExternalLink
-} from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { PlayCircle } from 'lucide-react';
 import PublicLayout from '../../components/layout/PublicLayout';
-import { useApp, formatVND, validatePasswordComplexity } from '../../context/AppContext';
+import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
-import { adaptCourse, adaptClass, adaptEnrollment, adaptUser } from '../../services/adapters';
+import { adaptCourse, adaptClass } from '../../services/adapters';
 
 export function StudentDashboardPage() {
   const { isLive, currentUser, enrollments } = useApp();

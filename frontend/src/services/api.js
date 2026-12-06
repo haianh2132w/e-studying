@@ -4,9 +4,8 @@
 export const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '');
 
 export function getCookie(name) {
-  if (typeof document === 'undefined') return '';
-  const match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()[\]\\/+^])/g, '\\$1') + '=([^;]*)'));
-  return match ? decodeURIComponent(match[1]) : '';
+  const match = document.cookie.split('; ').find((c) => c.startsWith(`${name}=`));
+  return match ? decodeURIComponent(match.split('=').slice(1).join('=')) : '';
 }
 
 function extractErrorMessage(data, fallback) {
@@ -137,7 +136,6 @@ export const api = {
   },
 
   public: {
-    getHome: () => request('/home'),
     getCategories: () => request('/categories'),
     getCourses: (params) => request('/courses', { params }),
     getCourse: (id) => request(`/courses/${id}`),
@@ -191,13 +189,9 @@ export const api = {
       fd.append('file', file);
       return request(`/instructor/lessons/${lessonId}/file`, { method: 'POST', body: fd, isFormData: true });
     },
-    removeLessonFile: (lessonId) => request(`/instructor/lessons/${lessonId}/file`, { method: 'DELETE' }),
     createQuiz: (chapterId, payload) => request(`/instructor/chapters/${chapterId}/quizzes`, { method: 'POST', body: payload }),
-    getQuiz: (quizId) => request(`/instructor/quizzes/${quizId}`),
     updateQuiz: (quizId, payload) => request(`/instructor/quizzes/${quizId}`, { method: 'PATCH', body: payload }),
-    deleteQuiz: (quizId) => request(`/instructor/quizzes/${quizId}`, { method: 'DELETE' }),
     addQuestion: (quizId, payload) => request(`/instructor/quizzes/${quizId}/questions`, { method: 'POST', body: payload }),
-    deleteQuestion: (questionId) => request(`/instructor/questions/${questionId}`, { method: 'DELETE' }),
     importQuiz: (chapterId, title, instructions, file) => {
       const fd = new FormData();
       fd.append('title', title);
@@ -230,7 +224,6 @@ export const api = {
 
   flashcards: {
     list: (params) => request('/flashcards', { params }),
-    get: (id) => request(`/flashcards/${id}`),
     create: (payload) => request('/flashcards', { method: 'POST', body: payload }),
     update: (id, payload) => request(`/flashcards/${id}`, { method: 'PATCH', body: payload }),
     remove: (id) => request(`/flashcards/${id}`, { method: 'DELETE' }),
@@ -273,7 +266,6 @@ export const api = {
     updateSetting: (id, payload) => request(`/admin/settings/${id}`, { method: 'PATCH', body: payload }),
     setSettingStatus: (id, isActive) => request(`/admin/settings/${id}/status`, { method: 'PATCH', body: { isActive } }),
     listPosts: (params) => request('/admin/posts', { params }),
-    getPost: (id) => request(`/admin/posts/${id}`),
     deletePost: (id, reason) => request(`/admin/posts/${id}`, { method: 'DELETE', body: { reason } }),
     auditLogs: (params) => request('/admin/audit-logs', { params }),
   },

@@ -1,32 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
-  QrCode,
-  Landmark,
-  CreditCard,
-  Clock,
-  Award,
-  ArrowLeft,
-  Video,
-  Folder,
-  HelpCircle,
-  CheckCircle2,
-  Download,
   UserCog,
   Image,
   Key,
   X,
-  BookOpen,
-  PlayCircle,
-  ShieldCheck,
-  Trash2,
-  FileText,
-  ExternalLink
+  Trash2
 } from 'lucide-react';
 import PublicLayout from '../../components/layout/PublicLayout';
-import { useApp, formatVND, validatePasswordComplexity } from '../../context/AppContext';
+import { useApp, validatePasswordComplexity } from '../../context/AppContext';
 import { api } from '../../services/api';
-import { adaptCourse, adaptClass, adaptEnrollment, adaptUser } from '../../services/adapters';
+import { adaptUser } from '../../services/adapters';
 
 export function ProfileSettingsPage() {
   const { isLive, currentUser, setCurrentUser, updateProfile, expireSession, notify, addAuditLog } = useApp();

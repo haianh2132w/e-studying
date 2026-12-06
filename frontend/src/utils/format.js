@@ -1,4 +1,2 @@
-export const formatVND = (amount) => {
-  const num = Number(amount) || 0;
-  return '₫' + num.toLocaleString('en-US');
-};
+const vndFormatter = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
+export const formatVND = (amount) => vndFormatter.format(Number(amount || 0));

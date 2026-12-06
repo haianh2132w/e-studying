@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, AlertTriangle, Mail } from 'lucide-react';
 import { useApp, validatePasswordComplexity } from '../../context/AppContext';
 import { api } from '../../services/api';
 

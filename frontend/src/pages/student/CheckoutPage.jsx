@@ -1,39 +1,22 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import {
   QrCode,
   Landmark,
   CreditCard,
   Clock,
   Award,
-  ArrowLeft,
-  Video,
-  Folder,
-  HelpCircle,
-  CheckCircle2,
-  Download,
-  UserCog,
-  Image,
-  Key,
-  X,
-  BookOpen,
-  PlayCircle,
-  ShieldCheck,
-  Trash2,
-  FileText,
-  ExternalLink
+  ShieldCheck
 } from 'lucide-react';
 import PublicLayout from '../../components/layout/PublicLayout';
-import { useApp, formatVND, validatePasswordComplexity } from '../../context/AppContext';
-import { api } from '../../services/api';
-import { adaptCourse, adaptClass, adaptEnrollment, adaptUser } from '../../services/adapters';
+import { useApp, formatVND } from '../../context/AppContext';
 
 export function CheckoutPage() {
   const [searchParams] = useSearchParams();
   const type = searchParams.get('type') || 'course';
   const id = Number(searchParams.get('id')) || 1;
 
-  const { isLive, courses, classes, currentUser, csrfToken, initiateEnrollment, notify } = useApp();
+  const { isLive, courses, classes, currentUser, initiateEnrollment, notify } = useApp();
   const [paymentMethod, setPaymentMethod] = useState('VietQR');
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
@@ -76,8 +59,6 @@ export function CheckoutPage() {
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 350px', gap: '28px', alignItems: 'start' }}>
           <form onSubmit={handleCompleteEnrollment} className="card" style={{ padding: '28px' }}>
-            <input type="hidden" name="csrfToken" value={csrfToken} />
-
             <h3 style={{ fontSize: '16.5px', fontWeight: 700, marginBottom: '18px' }}>
               1. Select Payment Method {isLive ? '(VietQR + SePay Webhook)' : ''}
             </h3>

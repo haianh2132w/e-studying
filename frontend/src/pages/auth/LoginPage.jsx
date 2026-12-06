@@ -6,7 +6,6 @@ import { useApp } from '../../context/AppContext';
 export function LoginPage() {
   const {
     login,
-    csrfToken,
     failedLoginAttempts,
     lockoutUntil,
     savedAccount,
@@ -158,8 +157,6 @@ export function LoginPage() {
         )}
 
         <form onSubmit={handleSubmit}>
-          <input type="hidden" name="csrfToken" value={csrfToken} />
-
           <div className="form-group">
             <label className="form-label">Username or Email</label>
             <input

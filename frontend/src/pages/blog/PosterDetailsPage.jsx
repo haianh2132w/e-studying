@@ -1,15 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
-import {
-  Clock,
-  PlusCircle,
-  Folder,
-  List,
-  FileEdit,
-  Trash2,
-  ArrowLeft,
-  CheckCircle2
-} from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { List, ArrowLeft } from 'lucide-react';
 import PublicLayout from '../../components/layout/PublicLayout';
 import { useApp } from '../../context/AppContext';
 import { sanitizeHtml } from '../../utils/security';

@@ -1,19 +1,14 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Clock,
   PlusCircle,
   Folder,
   List,
-  FileEdit,
-  Trash2,
-  ArrowLeft,
-  CheckCircle2
+  FileEdit
 } from 'lucide-react';
 import PublicLayout from '../../components/layout/PublicLayout';
-import { useApp, sanitizeInput } from '../../context/AppContext';
-import { api } from '../../services/api';
-import { adaptPost } from '../../services/adapters';
+import { useApp } from '../../context/AppContext';
 
 export function BlogListPage() {
   const { posters, currentUser } = useApp();

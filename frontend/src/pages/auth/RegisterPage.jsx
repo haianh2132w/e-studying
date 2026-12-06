@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, AlertTriangle, Mail } from 'lucide-react';
 import { useApp, validatePasswordComplexity } from '../../context/AppContext';
-import { api } from '../../services/api';
 
 export function RegisterPage() {
-  const { startRegistration, csrfToken } = useApp();
+  const { startRegistration } = useApp();
   const [fullname, setFullname] = useState('');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -60,8 +58,6 @@ export function RegisterPage() {
         )}
 
         <form onSubmit={handleSubmit}>
-          <input type="hidden" name="csrfToken" value={csrfToken} />
-
           <div className="form-group">
             <label className="form-label">Full Name</label>
             <input

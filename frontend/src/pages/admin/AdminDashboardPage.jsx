@@ -1,27 +1,15 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Users,
   BookOpen,
   Monitor,
   TrendingUp,
   UserPlus,
-  Star,
-  Search,
-  Wrench,
-  PlusCircle,
-  Edit3,
-  Ban,
-  Trash2,
-  ChevronDown,
-  FileSpreadsheet,
-  X,
-  RefreshCw,
-  Download
+  Star
 } from 'lucide-react';
 import DashboardLayout from '../../components/layout/DashboardLayout';
-import { useApp, formatVND } from '../../context/AppContext';
+import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
-import { adaptUser, adaptCourse, adaptClass, adaptSetting, adaptPost, adaptAuditLog, toBackendRole } from '../../services/adapters';
 
 
 export function AdminDashboardPage() {
