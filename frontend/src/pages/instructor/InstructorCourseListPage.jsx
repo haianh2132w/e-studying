@@ -366,7 +366,7 @@ export function InstructorCourseListPage() {
 
       {chapterModal && (
         <div className="modal-backdrop">
-          <div className="modal-card" style={{ maxWidth: '480px' }}>
+          <div className="modal-card" role="dialog" aria-modal="true" style={{ maxWidth: '480px' }}>
             <div className="modal-header">
               <h3 style={{ fontSize: '18px', fontWeight: 700 }}>{chapterModal.mode === 'add' ? 'Add New Chapter' : 'Update Chapter Details'}</h3>
               <button type="button" onClick={() => setChapterModal(null)} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}><X size={18} /></button>
@@ -402,7 +402,7 @@ export function InstructorCourseListPage() {
 
       {courseStudentsModal && (
         <div className="modal-backdrop">
-          <div className="modal-card">
+          <div className="modal-card" role="dialog" aria-modal="true">
             <div className="modal-header">
               <h3 style={{ fontSize: '18px', fontWeight: 700 }}>Enrolled Students — {courseStudentsModal.label}</h3>
               <button type="button" onClick={() => setCourseStudentsModal(null)} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}><X size={18} /></button>

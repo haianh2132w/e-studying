@@ -39,7 +39,7 @@ export function AdminAccountListPage() {
     email: '',
     role: 'Student',
     status: 1,
-    password_plain: 'Student@12345'
+    password_plain: ''
   });
 
   const loadLiveUsers = useCallback(async () => {
@@ -90,7 +90,7 @@ export function AdminAccountListPage() {
   };
 
   const openAddModal = () => {
-    setForm({ fullname: '', username: '', email: '', role: 'Student', status: 1, password_plain: 'Student@12345' });
+    setForm({ fullname: '', username: '', email: '', role: 'Student', status: 1, password_plain: '' });
     setAccountModal({ mode: 'add' });
   };
 
@@ -292,7 +292,7 @@ export function AdminAccountListPage() {
 
       {accountModal && (
         <div className="modal-backdrop">
-          <div className="modal-card" style={{ maxWidth: '480px' }}>
+          <div className="modal-card" role="dialog" aria-modal="true" style={{ maxWidth: '480px' }}>
             <div className="modal-header">
               <h3 style={{ fontSize: '18px', fontWeight: 700 }}>
                 {accountModal.mode === 'add' ? 'Add New User Account' : `Update Account #${accountModal.user.id}`}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   Menu,
@@ -17,15 +17,45 @@ import {
   User
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { api } from '../../services/api';
+import { adaptAuditLog } from '../../services/adapters';
 import ThemeToggle from '../common/ThemeToggle';
 
 export default function DashboardLayout({ mode = 'admin', children }) {
-  const { currentUser, logout, auditLogs } = useApp();
+  const { isLive, currentUser, logout, auditLogs } = useApp();
   const [collapsed, setCollapsed] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [mailOpen, setMailOpen] = useState(false);
+  const [liveAlerts, setLiveAlerts] = useState([]);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isLive || currentUser?.role !== 'Admin') {
+      setLiveAlerts([]);
+      return;
+    }
+    api.admin
+      .auditLogs({ page: 1, limit: 15 })
+      .then((res) => {
+        const filtered = (res.items || [])
+          .filter((item) => item.entity !== '/api/auth/refresh')
+          .slice(0, 3)
+          .map((item) => {
+            const adapted = adaptAuditLog(item);
+            const outcome = item.metadata?.outcome ? ` (${item.metadata.outcome})` : '';
+            const target = item.entity ? `${item.entity}${item.entityId ? ` #${item.entityId}` : ''}` : '';
+            return {
+              ...adapted,
+              summary: `${adapted.actor}${target ? ` • ${target}` : ''}${outcome}`,
+            };
+          });
+        setLiveAlerts(filtered);
+      })
+      .catch(() => setLiveAlerts([]));
+  }, [isLive, currentUser?.role]);
+
+  const alerts = isLive && currentUser?.role === 'Admin' ? liveAlerts : auditLogs.slice(0, 3);
 
   const adminNavItems = [
     { to: '/admin/dashboard', label: 'Dashboard', icon: <TrendingUp size={17} /> },
@@ -61,6 +91,8 @@ export default function DashboardLayout({ mode = 'admin', children }) {
           <button
             type="button"
             onClick={() => setCollapsed(!collapsed)}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!collapsed}
             style={{
               background: 'transparent',
               border: 'none',
@@ -104,7 +136,7 @@ export default function DashboardLayout({ mode = 'admin', children }) {
               fontWeight: 600
             }}
           >
-            <Home size={16} /> Home Page
+            <Home size={16} aria-hidden="true" /> Home Page
           </Link>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
@@ -119,28 +151,32 @@ export default function DashboardLayout({ mode = 'admin', children }) {
                   setUserMenuOpen(false);
                 }}
                 style={{ background: 'transparent', border: 'none', position: 'relative', cursor: 'pointer' }}
-                title="3 System Notifications"
+                title={`${alerts.length} System Notifications`}
+                aria-label={`${alerts.length} system notifications`}
+                aria-expanded={bellOpen}
               >
                 <Bell size={18} color="var(--text-main)" fill="var(--text-main)" />
-                <span
-                  style={{
-                    position: 'absolute',
-                    top: '-7px',
-                    right: '-8px',
-                    background: '#dc3545',
-                    color: '#fff',
-                    fontSize: '10px',
-                    fontWeight: 700,
-                    width: '17px',
-                    height: '17px',
-                    borderRadius: '50%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}
-                >
-                  3
-                </span>
+                {alerts.length > 0 && (
+                  <span
+                    style={{
+                      position: 'absolute',
+                      top: '-7px',
+                      right: '-8px',
+                      background: '#dc3545',
+                      color: '#fff',
+                      fontSize: '10px',
+                      fontWeight: 700,
+                      width: '17px',
+                      height: '17px',
+                      borderRadius: '50%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                  >
+                    {alerts.length}
+                  </span>
+                )}
               </button>
 
               {bellOpen && (
@@ -159,21 +195,39 @@ export default function DashboardLayout({ mode = 'admin', children }) {
                   }}
                 >
                   <div style={{ fontWeight: 700, fontSize: '13.5px', marginBottom: '10px', paddingBottom: '8px', borderBottom: '1px solid var(--border-color)' }}>
-                    🔔 Recent System &amp; Security Alerts (3)
+                    🔔 Recent System &amp; Security Alerts ({alerts.length})
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '12.5px' }}>
-                    {auditLogs.slice(0, 3).map((log) => (
-                      <div key={log.id} style={{ padding: '8px', borderRadius: '6px', background: 'rgba(148,163,184,0.08)' }}>
-                        <div style={{ fontWeight: 700, color: '#0066ff' }}>{log.event}</div>
-                        <div style={{ color: 'var(--text-muted)', marginTop: '2px' }}>{log.details}</div>
-                      </div>
-                    ))}
+                    {alerts.length === 0 ? (
+                      <div style={{ color: 'var(--text-muted)', padding: '8px' }}>No recent alerts.</div>
+                    ) : (
+                      alerts.map((log) => (
+                        <div key={log.id} style={{ padding: '8px', borderRadius: '6px', background: 'rgba(148,163,184,0.08)' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                            <span
+                              style={{
+                                fontWeight: 700,
+                                color: log.severity === 'CRITICAL' ? '#dc3545' : log.severity === 'WARNING' ? '#d97706' : '#0066ff'
+                              }}
+                            >
+                              {log.event}
+                            </span>
+                            {log.timestamp && (
+                              <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{log.timestamp.slice(11, 16)}</span>
+                            )}
+                          </div>
+                          <div style={{ color: 'var(--text-muted)', marginTop: '2px', wordBreak: 'break-word' }}>
+                            {log.summary || log.details}
+                          </div>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Mail Icon with Yellow Badge 1 */}
+            {/* Mail Icon */}
             <div style={{ position: 'relative' }}>
               <button
                 type="button"
@@ -183,28 +237,11 @@ export default function DashboardLayout({ mode = 'admin', children }) {
                   setUserMenuOpen(false);
                 }}
                 style={{ background: 'transparent', border: 'none', position: 'relative', cursor: 'pointer' }}
-                title="1 Unread Message"
+                title="Messages"
+                aria-label="Messages"
+                aria-expanded={mailOpen}
               >
                 <Mail size={18} color="var(--text-main)" fill="var(--text-main)" />
-                <span
-                  style={{
-                    position: 'absolute',
-                    top: '-7px',
-                    right: '-8px',
-                    background: '#ffc107',
-                    color: '#000',
-                    fontSize: '10px',
-                    fontWeight: 700,
-                    width: '17px',
-                    height: '17px',
-                    borderRadius: '50%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}
-                >
-                  1
-                </span>
               </button>
 
               {mailOpen && (
@@ -223,10 +260,10 @@ export default function DashboardLayout({ mode = 'admin', children }) {
                   }}
                 >
                   <div style={{ fontWeight: 700, fontSize: '13.5px', marginBottom: '8px', paddingBottom: '6px', borderBottom: '1px solid var(--border-color)' }}>
-                    ✉️ Unread Messages (1)
+                    ✉️ Unread Messages (0)
                   </div>
-                  <div style={{ fontSize: '12.5px', padding: '8px', borderRadius: '6px', background: 'rgba(148,163,184,0.08)' }}>
-                    <strong>Liam Nguyen (Student):</strong> &quot;Hello instructor, I just submitted Quiz 1 in Python Programming!&quot;
+                  <div style={{ fontSize: '12.5px', padding: '8px', borderRadius: '6px', color: 'var(--text-muted)' }}>
+                    No unread messages.
                   </div>
                 </div>
               )}
@@ -241,6 +278,8 @@ export default function DashboardLayout({ mode = 'admin', children }) {
                   setBellOpen(false);
                   setMailOpen(false);
                 }}
+                aria-haspopup="menu"
+                aria-expanded={userMenuOpen}
                 style={{
                   background: 'transparent',
                   border: 'none',
@@ -256,7 +295,7 @@ export default function DashboardLayout({ mode = 'admin', children }) {
                     currentUser?.avatarUrl ||
                     'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&auto=format&fit=crop&q=80'
                   }
-                  alt="Avatar"
+                  alt=""
                   style={{ width: '34px', height: '34px', borderRadius: '50%', objectFit: 'cover' }}
                 />
                 <span style={{ fontSize: '14px', fontWeight: 500 }}>

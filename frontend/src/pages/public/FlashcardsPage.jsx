@@ -756,7 +756,7 @@ export function FlashcardsPage() {
         {/* Create / Edit Deck Modal */}
         {deckModal && (
           <div className="modal-backdrop">
-            <div className="modal-card" style={{ maxWidth: '720px', maxHeight: '90vh', overflowY: 'auto' }}>
+            <div className="modal-card" role="dialog" aria-modal="true" style={{ maxWidth: '720px', maxHeight: '90vh', overflowY: 'auto' }}>
               <div className="modal-header">
                 <h3 style={{ fontSize: '18px', fontWeight: 700 }}>
                   {deckModal.mode === 'add' ? 'Create Flashcard Deck' : 'Edit Flashcard Deck'}

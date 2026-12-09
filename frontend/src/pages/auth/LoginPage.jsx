@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, AlertTriangle, Info, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import PublicLayout from '../../components/layout/PublicLayout';
 
 export function LoginPage() {
   const {
@@ -57,7 +58,8 @@ export function LoginPage() {
   };
 
   return (
-    <div className="auth-bg">
+    <PublicLayout hideFooter>
+    <div className="auth-bg auth-bg-embedded">
       <div className="auth-card">
         <div style={{ textAlign: 'center', marginBottom: '22px' }}>
           <Link
@@ -269,5 +271,6 @@ export function LoginPage() {
         </div>
       </div>
     </div>
+    </PublicLayout>
   );
 }

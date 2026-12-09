@@ -438,7 +438,7 @@ export function InstructorChapterDetailsPage() {
 
       {lessonModal && (
         <div className="modal-backdrop">
-          <div className="modal-card">
+          <div className="modal-card" role="dialog" aria-modal="true">
             <div className="modal-header">
               <h3 style={{ fontSize: '18px', fontWeight: 700 }}>{lessonModal.mode === 'add' ? 'Add New Lesson' : 'Update Lesson Details'}</h3>
               <button type="button" onClick={() => setLessonModal(null)} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}><X size={18} /></button>
@@ -490,7 +490,7 @@ export function InstructorChapterDetailsPage() {
 
       {quizModal && (
         <div className="modal-backdrop">
-          <div className="modal-card" style={{ maxWidth: '680px' }}>
+          <div className="modal-card" role="dialog" aria-modal="true" style={{ maxWidth: '680px' }}>
             <div className="modal-header">
               <h3 style={{ fontSize: '18px', fontWeight: 700 }}>Create Quiz &amp; Dynamic Questions</h3>
               <button type="button" onClick={() => setQuizModal(false)} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}><X size={18} /></button>

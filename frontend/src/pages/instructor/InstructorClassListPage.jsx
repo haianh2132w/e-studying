@@ -366,7 +366,7 @@ export function InstructorClassListPage() {
       {/* Manage Syllabus, Sessions & Included Courses Modal */}
       {syllabusModal && (
         <div className="modal-backdrop">
-          <div className="modal-card" style={{ maxWidth: '780px', maxHeight: '90vh', overflowY: 'auto' }}>
+          <div className="modal-card" role="dialog" aria-modal="true" style={{ maxWidth: '780px', maxHeight: '90vh', overflowY: 'auto' }}>
             <div className="modal-header">
               <h3 style={{ fontSize: '18px', fontWeight: 700 }}>Manage Syllabus, Sessions &amp; Included Courses</h3>
               <button type="button" onClick={() => setSyllabusModal(null)} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}>
@@ -529,7 +529,7 @@ export function InstructorClassListPage() {
       {/* Class Announcements Modal */}
       {announceModal && (
         <div className="modal-backdrop">
-          <div className="modal-card" style={{ maxWidth: '620px', maxHeight: '85vh', overflowY: 'auto' }}>
+          <div className="modal-card" role="dialog" aria-modal="true" style={{ maxWidth: '620px', maxHeight: '85vh', overflowY: 'auto' }}>
             <div className="modal-header">
               <h3 style={{ fontSize: '18px', fontWeight: 700 }}>Class Announcements</h3>
               <button type="button" onClick={() => setAnnounceModal(null)} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}>

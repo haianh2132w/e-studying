@@ -266,7 +266,7 @@ export function AdminCourseListPage() {
 
       {courseModal && (
         <div className="modal-backdrop">
-          <div className="modal-card">
+          <div className="modal-card" role="dialog" aria-modal="true">
             <div className="modal-header">
               <h3 style={{ fontSize: '18px', fontWeight: 700 }}>{courseModal.mode === 'add' ? 'Create New Course' : 'Update Course Details'}</h3>
               <button type="button" onClick={() => setCourseModal(null)} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}><X size={18} /></button>

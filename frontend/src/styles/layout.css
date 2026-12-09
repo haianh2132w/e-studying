@@ -39,6 +39,14 @@
   position: relative;
 }
 
+.navbar-left,
+.navbar-right {
+  display: flex;
+  align-items: center;
+}
+.navbar-left { gap: 40px; min-width: 0; }
+.navbar-right { gap: 16px; }
+
 .nav-link-item:hover,
 .nav-link-item.active {
   color: var(--primary);
@@ -113,6 +121,11 @@
   padding: 32px 16px;
 }
 
+/* Khi nằm dưới navbar: trừ chiều cao navbar */
+.auth-bg-embedded {
+  min-height: calc(100vh - 70px);
+}
+
 .auth-card {
   background: #ffffff;
   color: #0f172a;
@@ -170,6 +183,10 @@
   border-left: 3px solid transparent;
 }
 
+.sidebar-link:focus-visible {
+  outline-offset: -2px;
+}
+
 .sidebar-link:hover,
 .sidebar-link.active {
   background: rgba(255, 255, 255, 0.1);
@@ -200,17 +217,79 @@
   animation: fadeIn 0.25s ease-out;
 }
 
+.footer-col li a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 1100px) {
+  .public-navbar { padding: 0 24px; }
+  .navbar-left { gap: 20px; }
+  .nav-links { gap: 16px; }
+  .search-trigger-label,
+  .search-trigger-kbd { display: none; }
+}
+
 @media (max-width: 900px) {
   .public-navbar {
-    padding: 0 16px;
+    padding: 8px 16px;
+    height: auto;
+    min-height: 64px;
+    flex-wrap: wrap;
+    row-gap: 8px;
   }
+  .navbar-left {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+  .navbar-right {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .nav-links {
+    width: 100%;
+    overflow-x: auto;
+    gap: 18px;
+    padding-bottom: 6px;
+    white-space: nowrap;
+    scrollbar-width: thin;
+  }
+  .nav-link-item { padding: 10px 4px; }
   .footer-grid {
     grid-template-columns: 1fr;
   }
   .dashboard-wrapper {
     flex-direction: column;
   }
+  /* width inline (collapse) được ghi đè trên mobile */
   .dashboard-sidebar {
-    width: 100%;
+    width: 100% !important;
+  }
+  .sidebar-header { height: 52px; }
+  .sidebar-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 6px 8px;
+    gap: 4px;
+  }
+  .sidebar-link {
+    white-space: nowrap;
+    padding: 10px 14px;
+    border-left: none;
+    border-bottom: 3px solid transparent;
+    border-radius: 6px;
+  }
+  .sidebar-link:hover,
+  .sidebar-link.active {
+    border-left-color: transparent;
+    border-bottom-color: var(--primary);
+  }
+  .dashboard-topbar {
+    padding: 0 16px;
+    height: auto;
+    min-height: 56px;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 }

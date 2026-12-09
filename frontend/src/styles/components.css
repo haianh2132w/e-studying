@@ -188,10 +188,11 @@ body.dark-mode .btn-light {
   border-color: #cbd5e1;
 }
 
+.form-control:focus-visible,
 .form-control:focus {
-  outline: none;
+  outline: 2px solid transparent; /* giữ ring trong Windows High Contrast */
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.15);
+  box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.3);
 }
 
 .form-control:disabled {
@@ -200,10 +201,26 @@ body.dark-mode .btn-light {
   cursor: not-allowed;
 }
 
+body.dark-mode .form-control:disabled {
+  background: #273449;
+  color: #94a3b8;
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
 /* Tables */
 .data-table {
   width: 100%;
   border-collapse: collapse;
+}
+
+/* Bọc bảng tự cuộn ngang, không cần sửa từng trang */
+:has(> .data-table) {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
 }
 
 .data-table th {
@@ -246,18 +263,18 @@ body.dark-mode .btn-light {
 }
 
 .badge-active {
-  background: #198754;
+  background: #15803d;
   color: #ffffff;
 }
 
 .badge-inactive {
-  background: #dc3545;
+  background: #b91c1c;
   color: #ffffff;
 }
 
 .badge-role-student,
 .badge-role-instructor {
-  background: #0dcaf0;
+  background: #0e7490;
   color: #ffffff;
 }
 
@@ -286,8 +303,8 @@ body.dark-mode .btn-light {
 }
 
 .action-icon-btn.edit {
-  color: #0d6efd;
-  border-color: #0d6efd;
+  color: #0b5ed7;
+  border-color: #0b5ed7;
   border-top-left-radius: 5px;
   border-bottom-left-radius: 5px;
 }
@@ -297,26 +314,26 @@ body.dark-mode .btn-light {
 }
 
 .action-icon-btn.toggle {
-  color: #ffc107;
-  border-color: #ffc107;
+  color: #a16207;
+  border-color: #ca8a04;
   border-left: none;
   border-top-right-radius: 5px;
   border-bottom-right-radius: 5px;
 }
 .action-icon-btn.toggle:hover {
-  background: #ffc107;
+  background: #facc15;
   color: #000000;
 }
 
 .action-icon-btn.delete {
-  color: #dc3545;
-  border-color: #dc3545;
+  color: #b91c1c;
+  border-color: #b91c1c;
   border-left: none;
   border-top-right-radius: 5px;
   border-bottom-right-radius: 5px;
 }
 .action-icon-btn.delete:hover {
-  background: #dc3545;
+  background: #b91c1c;
   color: #ffffff;
 }
 
@@ -382,4 +399,49 @@ body.dark-mode .btn-light {
   align-items: center;
   gap: 10px;
   animation: fadeIn 0.2s ease-out;
+}
+
+/* Toast: màu đủ tương phản chữ trắng (>= 4.5:1) */
+.toast-banner {
+  max-width: min(420px, calc(100vw - 32px));
+}
+
+/* Thiết bị cảm ứng: vùng chạm tối thiểu 44px */
+@media (pointer: coarse) {
+  .btn,
+  .btn-sm {
+    min-height: 44px;
+  }
+  .action-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .form-control {
+    min-height: 44px;
+    font-size: 16px; /* tránh iOS tự zoom khi focus */
+  }
+}
+
+@media (max-width: 600px) {
+  .modal-backdrop {
+    padding: 12px;
+  }
+  .modal-body,
+  .modal-header,
+  .modal-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .toast-banner {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    max-width: none;
+  }
+  .container-main {
+    padding: 20px 16px;
+  }
+  .dashboard-content {
+    padding: 16px;
+  }
 }

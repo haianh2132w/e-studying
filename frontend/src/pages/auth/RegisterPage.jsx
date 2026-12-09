@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp, validatePasswordComplexity } from '../../context/AppContext';
+import PublicLayout from '../../components/layout/PublicLayout';
 
 export function RegisterPage() {
   const { startRegistration } = useApp();
@@ -32,7 +33,8 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="auth-bg">
+    <PublicLayout hideFooter>
+    <div className="auth-bg auth-bg-embedded">
       <div className="auth-card" style={{ maxWidth: '450px' }}>
         <div style={{ textAlign: 'center', marginBottom: '20px' }}>
           <div style={{ fontSize: '25px', fontWeight: 800, color: '#0f172a', marginBottom: '4px' }}>
@@ -138,5 +140,6 @@ export function RegisterPage() {
         </div>
       </div>
     </div>
+    </PublicLayout>
   );
 }

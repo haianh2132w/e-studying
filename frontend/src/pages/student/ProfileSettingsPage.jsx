@@ -218,7 +218,7 @@ export function ProfileSettingsPage() {
 
         {showPassModal && (
           <div className="modal-backdrop">
-            <div className="modal-card" style={{ maxWidth: '420px' }}>
+            <div className="modal-card" role="dialog" aria-modal="true" style={{ maxWidth: '420px' }}>
               <div className="modal-header">
                 <h3 style={{ fontSize: '17px', fontWeight: 700 }}>Change Password (BCrypt)</h3>
                 <button type="button" onClick={() => setShowPassModal(false)} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}>

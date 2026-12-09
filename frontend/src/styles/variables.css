@@ -16,6 +16,11 @@
   --border-color: #e2e8f0;
   --card-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
   --card-shadow-hover: 0 12px 28px rgba(15, 23, 42, 0.12);
+  --focus-ring: #0066ff;
+  --toast-success: #15803d;
+  --toast-error: #b91c1c;
+  --toast-info: #0369a1;
+  --text-on-warning: #1f2937;
 }
 
 body.dark-mode {
@@ -26,4 +31,7 @@ body.dark-mode {
   --border-color: #334155;
   --primary-light: rgba(0, 102, 255, 0.18);
   --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  --focus-ring: #60a5fa;
+  --primary: #3b82f6;
+  --primary-dark: #2563eb;
 }

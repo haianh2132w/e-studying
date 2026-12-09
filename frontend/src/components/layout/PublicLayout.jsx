@@ -69,12 +69,12 @@ export default function PublicLayout({ children, hideFooter = false }) {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <header className="public-navbar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '40px' }}>
+        <div className="navbar-left">
           <Link to="/" className="brand-logo">
             Programmize
           </Link>
 
-          <nav className="nav-links">
+          <nav className="nav-links" aria-label="Main navigation">
             <NavLink
               to="/public-courses"
               className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}
@@ -125,7 +125,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
           </nav>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <div className="navbar-right">
           {/* Quick Search Trigger */}
           <button
             type="button"
@@ -143,10 +143,12 @@ export default function PublicLayout({ children, hideFooter = false }) {
               cursor: 'pointer'
             }}
             title="Quick Search Courses, Classes & Blogs (Ctrl+K)"
+            aria-label="Quick search (Ctrl+K)"
           >
-            <Search size={14} />
-            <span>Quick Search...</span>
+            <Search size={14} aria-hidden="true" />
+            <span className="search-trigger-label">Quick Search...</span>
             <kbd
+              className="search-trigger-kbd"
               style={{
                 background: 'var(--bg-card)',
                 border: '1px solid var(--border-color)',
@@ -176,6 +178,8 @@ export default function PublicLayout({ children, hideFooter = false }) {
               <button
                 type="button"
                 onClick={() => setDropdownOpen(!dropdownOpen)}
+                aria-haspopup="menu"
+                aria-expanded={dropdownOpen}
                 style={{
                   background: 'transparent',
                   border: 'none',
@@ -190,7 +194,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
               >
                 <img
                   src={currentUser.avatarUrl}
-                  alt={currentUser.fullName}
+                  alt=""
                   style={{
                     width: '36px',
                     height: '36px',
@@ -325,6 +329,9 @@ export default function PublicLayout({ children, hideFooter = false }) {
         <div className="modal-backdrop" onClick={() => setSearchModalOpen(false)}>
           <div
             className="modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Quick search"
             style={{ maxWidth: '580px' }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -333,6 +340,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
               <input
                 type="text"
                 autoFocus
+                aria-label="Search courses, classes and blog posts"
                 placeholder="Search courses, live classes, or blog articles..."
                 value={globalQuery}
                 onChange={(e) => setGlobalQuery(e.target.value)}

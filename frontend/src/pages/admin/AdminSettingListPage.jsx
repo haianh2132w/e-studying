@@ -131,7 +131,7 @@ export function AdminSettingListPage() {
 
       {modal && (
         <div className="modal-backdrop">
-          <div className="modal-card" style={{ maxWidth: '460px' }}>
+          <div className="modal-card" role="dialog" aria-modal="true" style={{ maxWidth: '460px' }}>
             <div className="modal-header">
               <h3 style={{ fontSize: '18px', fontWeight: 700 }}>{modal.mode === 'add' ? 'Add New Category' : 'Update Setting'}</h3>
               <button type="button" onClick={() => setModal(null)} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}><X size={18} /></button>

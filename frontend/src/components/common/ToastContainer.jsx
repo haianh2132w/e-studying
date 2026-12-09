@@ -8,19 +8,24 @@ export default function ToastContainer() {
 
   const bg =
     toast.type === 'error'
-      ? '#dc2626'
+      ? 'var(--toast-error)'
       : toast.type === 'info'
-      ? '#0284c7'
-      : '#16a34a';
+      ? 'var(--toast-info)'
+      : 'var(--toast-success)';
 
   return (
-    <div className="toast-banner" style={{ background: bg }}>
+    <div
+      className="toast-banner"
+      style={{ background: bg }}
+      role={toast.type === 'error' ? 'alert' : 'status'}
+      aria-live={toast.type === 'error' ? 'assertive' : 'polite'}
+    >
       {toast.type === 'error' ? (
-        <AlertCircle size={18} />
+        <AlertCircle size={18} aria-hidden="true" />
       ) : toast.type === 'info' ? (
-        <Info size={18} />
+        <Info size={18} aria-hidden="true" />
       ) : (
-        <CheckCircle2 size={18} />
+        <CheckCircle2 size={18} aria-hidden="true" />
       )}
       <span>{toast.message}</span>
     </div>

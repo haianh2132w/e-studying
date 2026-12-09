@@ -267,7 +267,7 @@ export function AdminClassListPage() {
 
       {classModal && (
         <div className="modal-backdrop">
-          <div className="modal-card">
+          <div className="modal-card" role="dialog" aria-modal="true">
             <div className="modal-header">
               <h3 style={{ fontSize: '18px', fontWeight: 700 }}>{classModal.mode === 'add' ? 'Create New Class' : 'Update Class Details'}</h3>
               <button type="button" onClick={() => setClassModal(null)} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}><X size={18} /></button>
