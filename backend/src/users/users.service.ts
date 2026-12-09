@@ -60,7 +60,7 @@ export class UsersService {
       url = await this.cloud.uploadAvatar(file!.buffer, userId);
     } catch (e) {
       if (e instanceof HttpException) throw e;
-      this.logger.error('Upload avatar thất bại', e instanceof Error ? e.stack : String(e));
+      this.logger.error('Upload avatar thất bại', e instanceof Error ? e.stack : JSON.stringify(e));
       throw new BadGatewayException('Không tải được ảnh lên, vui lòng thử lại');
     }
     await this.prisma.user.update({ where: { id: userId }, data: { avatarUrl: url } });
@@ -77,7 +77,7 @@ export class UsersService {
       await this.cloud.deleteAvatar(userId);
     } catch (e) {
       if (e instanceof HttpException) throw e;
-      this.logger.error('Xóa ảnh trên Cloudinary thất bại', e instanceof Error ? e.stack : String(e));
+      this.logger.error('Xóa ảnh trên Cloudinary thất bại', e instanceof Error ? e.stack : JSON.stringify(e));
     }
     await this.prisma.user.update({ where: { id: userId }, data: { avatarUrl: null } });
     return { message: 'Đã xóa ảnh đại diện' };

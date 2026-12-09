@@ -19,7 +19,11 @@ export class AdminDashboardService {
   }
 
   private async compute(): Promise<Record<string, unknown>> {
+    const now = new Date();
+    const startOfYear = new Date(now.getFullYear(), 0, 1);
+    const startOf30Days = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29);
     const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const paymentsSince = startOf30Days < startOfYear ? startOf30Days : startOfYear;
 
     const [
       totalUsers,
@@ -30,6 +34,7 @@ export class AdminDashboardService {
       activeClasses,
       revenueAll,
       revenue30,
+      monthlyPayments,
       perCourse,
       topClassRows,
     ] = await Promise.all([
@@ -46,6 +51,13 @@ export class AdminDashboardService {
       this.prisma.payment.aggregate({
         _sum: { amount: true },
         where: { status: 'SUCCESS', paidAt: { gte: since } },
+      }),
+      this.prisma.payment.findMany({
+        where: {
+          status: 'SUCCESS',
+          paidAt: { gte: paymentsSince },
+        },
+        select: { amount: true, paidAt: true },
       }),
       // Số đăng ký ACTIVE của từng khóa (số dòng = số khóa, nhỏ)
       this.prisma.enrollment.groupBy({
@@ -120,6 +132,29 @@ export class AdminDashboardService {
       enrollments: p._count._all,
     }));
 
+    const dayKey = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const monthTotals = new Array<number>(12).fill(0);
+    const dailyTotals = new Map<string, number>();
+    for (const p of monthlyPayments) {
+      if (!p.paidAt) continue;
+      const amt = Number(p.amount);
+      if (p.paidAt >= startOfYear) {
+        monthTotals[p.paidAt.getMonth()] += amt;
+      }
+      if (p.paidAt >= startOf30Days) {
+        const key = dayKey(p.paidAt);
+        dailyTotals.set(key, (dailyTotals.get(key) ?? 0) + amt);
+      }
+    }
+    const dailyRevenue = Array.from({ length: 30 }, (_, i) => {
+      const d = new Date(startOf30Days);
+      d.setDate(d.getDate() + i);
+      const date = dayKey(d);
+      return { date, amount: dailyTotals.get(date) ?? 0 };
+    });
+
     return {
       users: { total: totalUsers, students, instructors, admins },
       activeCourses,
@@ -129,6 +164,8 @@ export class AdminDashboardService {
         total: revenueAll._sum.amount?.toString() ?? '0',
         last30Days: revenue30._sum.amount?.toString() ?? '0',
       },
+      monthlyRevenue: monthNames.map((month, idx) => ({ month, amount: monthTotals[idx] })),
+      dailyRevenue,
       topCourses,
       topClasses,
       topInstructors,

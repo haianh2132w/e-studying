@@ -28,7 +28,10 @@ export class CloudinaryService {
                         transformation: [{ width: 400, height: 400, crop: 'fill', gravity: 'auto' }],
                     },
                     (error, result) => {
-                        if (error || !result) return reject(error ?? new Error('Cloudinary không trả kết quả'));
+                        if (error || !result) {
+                            const err = error instanceof Error ? error : new Error(error?.message || JSON.stringify(error) || 'Cloudinary không trả kết quả');
+                            return reject(err);
+                        }
                         resolve(result.secure_url);
                     },
                 )
