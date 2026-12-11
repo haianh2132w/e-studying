@@ -106,6 +106,8 @@ export const api = {
   auth: {
     login: (identifier, password) =>
       request('/auth/login', { method: 'POST', body: { identifier, password } }),
+    googleLogin: (credential) =>
+      request('/auth/google', { method: 'POST', body: { credential } }),
     register: (payload) =>
       request('/auth/register', { method: 'POST', body: payload }),
     verifyEmail: (email, code) =>

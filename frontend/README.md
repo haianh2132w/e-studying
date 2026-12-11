@@ -35,30 +35,30 @@ Khi frontend và backend khác origin, đặt `VITE_API_BASE_URL` thành URL đ�
 
 ```text
 src/
-  main.jsx                    điểm vào, mount App
-  App.jsx                     AppProvider, HashRouter, ToastContainer
-  routes/
-    AppRoutes.jsx             khai báo toàn bộ route
-    RequireRole.jsx           chặn route theo role
-  context/
-    AppContext.jsx            trạng thái dùng chung và các hàm gọi API
-  services/
-    api.js                    fetch wrapper, CSRF, refresh token
-    adapters.js               chuyển dữ liệu backend sang model của UI
-  pages/
-    auth/                     đăng nhập, đăng ký, xác thực email, quên mật khẩu
-    public/                   trang chủ, khóa học, lớp học, flashcards
-    blog/                     danh sách bài viết, chi tiết, bài của tôi
-    student/                  dashboard, khóa học của tôi, thanh toán, học bài
-    instructor/               quản lý khóa học, chương, lớp, học sinh
-    admin/                    dashboard, tài khoản, khóa học, lớp, cấu hình, audit
-  components/
-    layout/                   PublicLayout, DashboardLayout
-    common/                   ThemeToggle, ToastContainer, FlashcardStudyPlayer
-  styles/                     CSS chia theo variables, base, layout, components
-  utils/
-    format.js                 định dạng tiền VND
-    security.js               làm sạch HTML, kiểm tra mật khẩu, kiểm tra URL
+├── main.jsx                    điểm vào, mount App
+├── App.jsx                     AppProvider, HashRouter, ToastContainer
+├── routes/
+│   ├── AppRoutes.jsx           khai báo toàn bộ route
+│   └── RequireRole.jsx         chặn route theo role
+├── context/
+│   └── AppContext.jsx          trạng thái dùng chung và các hàm gọi API
+├── services/
+│   ├── api.js                  fetch wrapper, CSRF, refresh token
+│   └── adapters.js             chuyển dữ liệu backend sang model của UI
+├── pages/
+│   ├── auth/                   đăng nhập, đăng ký, xác thực email, quên mật khẩu
+│   ├── public/                 trang chủ, khóa học, lớp học, flashcards
+│   ├── blog/                   danh sách bài viết, chi tiết, bài của tôi
+│   ├── student/                dashboard, khóa học của tôi, thanh toán, học bài
+│   ├── instructor/             quản lý khóa học, chương, lớp, học sinh
+│   └── admin/                  dashboard, tài khoản, khóa học, lớp, cấu hình, audit
+├── components/
+│   ├── layout/                 PublicLayout, DashboardLayout
+│   └── common/                 ThemeToggle, ToastContainer, FlashcardStudyPlayer
+├── styles/                     CSS chia theo variables, base, layout, components
+└── utils/
+    ├── format.js               định dạng tiền VND
+    └── security.js             làm sạch HTML, kiểm tra mật khẩu, kiểm tra URL
 ```
 
 ## Định tuyến

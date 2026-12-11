@@ -59,7 +59,7 @@ export function FlashcardsPage() {
     course_id: '',
     chapter_id: '',
     class_id: '',
-    cards: [{ ...EMPTY_CARD }, { ...EMPTY_CARD }]
+    cards: [{ ...EMPTY_CARD }]
   });
   const [saving, setSaving] = useState(false);
 
@@ -234,7 +234,7 @@ export function FlashcardsPage() {
       course_id: preCourseId ? String(preCourseId) : '',
       chapter_id: '',
       class_id: '',
-      cards: [{ ...EMPTY_CARD }, { ...EMPTY_CARD }]
+      cards: [{ ...EMPTY_CARD }]
     });
     setDeckModal({ mode: 'add' });
   };
@@ -283,12 +283,9 @@ export function FlashcardsPage() {
     setSaving(true);
     try {
       if (isLive) {
-        const payload = {
+        const basePayload = {
           title: form.title.trim(),
           description: form.description.trim() || undefined,
-          ...(isStaff && form.course_id ? { courseId: Number(form.course_id) } : {}),
-          ...(isStaff && form.chapter_id ? { chapterId: Number(form.chapter_id) } : {}),
-          ...(isStaff && form.class_id ? { classId: Number(form.class_id) } : {}),
           cards: validCards.map((c) => ({
             front: c.front.trim(),
             back: c.back.trim(),
@@ -297,10 +294,16 @@ export function FlashcardsPage() {
           }))
         };
         if (deckModal.mode === 'add') {
-          await api.flashcards.create(payload);
+          const createPayload = {
+            ...basePayload,
+            ...(isStaff && form.course_id ? { courseId: Number(form.course_id) } : {}),
+            ...(isStaff && form.chapter_id ? { chapterId: Number(form.chapter_id) } : {}),
+            ...(isStaff && form.class_id ? { classId: Number(form.class_id) } : {})
+          };
+          await api.flashcards.create(createPayload);
           notify('Flashcard deck created!', 'success');
         } else {
-          await api.flashcards.update(deckModal.deck.deck_id, payload);
+          await api.flashcards.update(deckModal.deck.deck_id, basePayload);
           notify('Flashcard deck updated!', 'success');
         }
         await loadLiveDecks();
@@ -789,7 +792,7 @@ export function FlashcardsPage() {
                     />
                   </div>
 
-                  {isStaff && (
+                  {isStaff && deckModal.mode === 'add' && (
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginBottom: '14px' }}>
                       <div className="form-group" style={{ marginBottom: 0 }}>
                         <label className="form-label">Attach to Course</label>

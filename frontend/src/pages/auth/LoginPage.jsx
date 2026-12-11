@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, AlertTriangle, Info, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -7,6 +7,7 @@ import PublicLayout from '../../components/layout/PublicLayout';
 export function LoginPage() {
   const {
     login,
+    loginWithGoogle,
     failedLoginAttempts,
     lockoutUntil,
     savedAccount,
@@ -21,7 +22,76 @@ export function LoginPage() {
   const [showPass, setShowPass] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const googleBtnRef = useRef(null);
+  const rememberMeRef = useRef(rememberMe);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    rememberMeRef.current = rememberMe;
+  }, [rememberMe]);
+
+  useEffect(() => {
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
+    if (!clientId) return undefined;
+
+    let cancelled = false;
+    const renderGoogleButton = () => {
+      if (cancelled || !window.google?.accounts?.id || !googleBtnRef.current) return;
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        callback: async (response) => {
+          if (!response?.credential) return;
+          setSubmitting(true);
+          const res = await loginWithGoogle(response.credential, rememberMeRef.current);
+          setSubmitting(false);
+          if (!res.success) {
+            setErrorMsg(res.message);
+            return;
+          }
+          setErrorMsg('');
+          if (res.user.role === 'Admin') {
+            navigate('/admin/dashboard');
+          } else if (res.user.role === 'Instructor') {
+            navigate('/instructor/courses');
+          } else {
+            navigate('/');
+          }
+        },
+      });
+      googleBtnRef.current.innerHTML = '';
+      window.google.accounts.id.renderButton(googleBtnRef.current, {
+        theme: 'outline',
+        size: 'large',
+        width: 340,
+        text: 'continue_with',
+      });
+    };
+
+    if (window.google?.accounts?.id) {
+      renderGoogleButton();
+      return () => { cancelled = true; };
+    }
+
+    const existingScript = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+    if (existingScript) {
+      existingScript.addEventListener('load', renderGoogleButton);
+      return () => {
+        cancelled = true;
+        existingScript.removeEventListener('load', renderGoogleButton);
+      };
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = renderGoogleButton;
+    document.head.appendChild(script);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [loginWithGoogle, navigate]);
 
   useEffect(() => {
     if (savedAccount?.email && !userOrEmail) {
@@ -262,6 +332,22 @@ export function LoginPage() {
             {submitting ? 'Signing in...' : 'Login'}
           </button>
         </form>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '16px 0', color: '#94a3b8', fontSize: '12.5px' }}>
+          <div style={{ flex: 1, height: '1px', background: '#e2e8f0' }} />
+          <span>or</span>
+          <div style={{ flex: 1, height: '1px', background: '#e2e8f0' }} />
+        </div>
+
+        {import.meta.env.VITE_GOOGLE_CLIENT_ID ? (
+          <div ref={googleBtnRef} style={{ display: 'flex', justifyContent: 'center', minHeight: '40px' }} />
+        ) : (
+          import.meta.env.DEV && (
+            <div style={{ textAlign: 'center', fontSize: '12px', color: '#64748b' }}>
+              Configure <code>VITE_GOOGLE_CLIENT_ID</code> in <code>frontend/.env</code> to enable Google Sign-In
+            </div>
+          )
+        )}
 
         <div style={{ textAlign: 'center', marginTop: '18px', fontSize: '13.5px', color: '#334155' }}>
           Don&apos;t have an account?{' '}

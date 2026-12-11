@@ -104,6 +104,7 @@ export default function AppRoutes() {
       <Route path="/enrollment" element={<RequireRole minRole="Student"><CheckoutPage /></RequireRole>} />
       <Route path="/vnpay-sandbox" element={<RequireRole minRole="Student"><VNPaySandboxPage /></RequireRole>} />
       <Route path="/enrollment-success" element={<RequireRole minRole="Student"><EnrollmentSuccessPage /></RequireRole>} />
+      <Route path="/learn/:courseId" element={<LessonAndQuizPlayerPage />} />
       <Route
         path="/profile"
         element={

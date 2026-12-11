@@ -97,7 +97,7 @@ export function RegisterPage() {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Password (BCrypt cost 12)</label>
+            <label className="form-label">Password</label>
             <input
               type="password"
               className="form-control"

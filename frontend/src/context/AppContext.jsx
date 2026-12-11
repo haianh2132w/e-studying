@@ -278,6 +278,43 @@ export function AppProvider({ children }) {
     }
   };
 
+  const loginWithGoogle = async (credential, rememberMe = true) => {
+    try {
+      const res = await api.auth.googleLogin(credential);
+      syncCsrfFromCookie();
+      let adapted = adaptUser(res.user);
+      try {
+        const me = await api.users.getMe();
+        if (me) adapted = adaptUser(me);
+      } catch {
+        // keep res.user
+      }
+      setCurrentUser(adapted);
+      setReloginNotice('');
+      if (rememberMe) {
+        writeLastAccount(adapted);
+        setSavedAccount(readLastAccount());
+      } else {
+        clearSavedAccount();
+      }
+      setFailedLoginAttempts(0);
+      setLockoutUntil(null);
+      setSessionMeta((prev) => ({
+        ...prev,
+        sessionId: 'HttpOnly-JWT-Cookie',
+        lastRotatedAt: new Date().toLocaleTimeString()
+      }));
+      await refreshMyEnrollments();
+      notify(`Signed in with Google! Welcome, ${adapted.fullName}`, 'success');
+      return { success: true, user: adapted };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.message || 'Google sign-in failed.'
+      };
+    }
+  };
+
   const logout = async () => {
     if (currentUser) {
       writeLastAccount(currentUser);
@@ -572,6 +609,7 @@ export function AppProvider({ children }) {
         lockoutUntil,
         setLockoutUntil,
         login,
+        loginWithGoogle,
         logout,
         startRegistration,
         verifyRegistrationOtp,
