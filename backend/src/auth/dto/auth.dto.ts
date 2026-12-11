@@ -63,3 +63,9 @@ export class ResetPasswordDto {
   @Matches(PASSWORD_REGEX, { message: PASSWORD_MESSAGE })
   newPassword: string;
 }
+
+export class GoogleLoginDto {
+  @IsString()
+  @Length(20, 4096)
+  credential: string;
+}

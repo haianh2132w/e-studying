@@ -7,6 +7,7 @@ import { SkipCsrf } from '../common/decorators/skip-csrf.decorator.js';
 import { AuthService } from './auth.service.js';
 import {
   ForgotPasswordDto,
+  GoogleLoginDto,
   LoginDto,
   RegisterDto,
   ResendCodeDto,
@@ -64,6 +65,20 @@ export class AuthController {
     @Ip() ip: string,
   ) {
     const { access, refresh, user } = await this.auth.login(dto, ip);
+    this.setAuthCookies(res, access, refresh);
+    return { user };
+  }
+
+  @Public() @SkipCsrf()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @HttpCode(200)
+  @Post('google')
+  async googleLogin(
+    @Body() dto: GoogleLoginDto,
+    @Res({ passthrough: true }) res: Response,
+    @Ip() ip: string,
+  ) {
+    const { access, refresh, user } = await this.auth.googleLogin(dto.credential, ip);
     this.setAuthCookies(res, access, refresh);
     return { user };
   }

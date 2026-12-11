@@ -62,26 +62,40 @@ Thiếu `MAIL_HOST` ở production thì ứng dụng báo lỗi ngay lúc khởi
 ## Cấu trúc thư mục
 
 ```text
-src/
-  main.ts                 khởi động, helmet, cookie-parser, CORS, ValidationPipe, Swagger
-  common/                 guard, decorator, filter, interceptor và tiện ích dùng chung
-  prisma/                 PrismaService
-  auth/                   đăng ký, xác thực email, đăng nhập, refresh, quên mật khẩu
-  users/                  hồ sơ cá nhân và avatar
-  categories/ courses/ classes/ posts/ home/   dữ liệu công khai
-  lessons/ progress/ quizzes/                 nội dung học và tiến độ
-  enrollments/ payments/                      đăng ký khóa học và thanh toán
-  access/ ownership/                          kiểm tra quyền xem và quyền sở hữu
-  instructor/ admin/                          API cho giảng viên và quản trị
-  uploads/ imports/ cloudinary/               tải file, nhập Excel, ảnh đại diện
-  flashcards/                                 bộ thẻ ghi nhớ
-  audit/                                      ghi nhật ký thao tác
-prisma/
-  schema.prisma           lược đồ dữ liệu
-  migrations/             migration
-  seed.ts                 dữ liệu mẫu
-storage/lesson-files/     file bài học dạng DOCUMENT
-src/http/                 file .http để gọi thử API bằng REST Client
+
+├── src/
+│   ├── main.ts                 khởi động, helmet, cookie-parser, CORS, ValidationPipe,Swagger
+│   ├── app.module.ts           gom toàn bộ module
+│   ├── common/                 guard, decorator, filter, interceptor và tiện ích dùng chung
+│   ├── prisma/                 PrismaService
+│   ├── auth/                   đăng ký, xác thực email, đăng nhập, refresh, quên mật khẩu
+│   ├── users/                  hồ sơ cá nhân và avatar
+│   ├── categories/             danh mục
+│   ├── courses/                khóa học và chương
+│   ├── classes/                lớp học
+│   ├── posts/                  bài viết
+│   ├── home/                   dữ liệu trang chủ
+│   ├── lessons/                nội dung bài học và file đính kèm
+│   ├── progress/               tiến độ học
+│   ├── quizzes/                quiz và câu hỏi
+│   ├── enrollments/            đăng ký khóa học và lớp học
+│   ├── payments/               thanh toán, VietQR và webhook SePay
+│   ├── access/                 kiểm tra quyền xem khóa học
+│   ├── ownership/              kiểm tra quyền sở hữu nội dung
+│   ├── instructor/             API cho giảng viên
+│   ├── admin/                  API cho quản trị
+│   ├── uploads/                tải file bài học
+│   ├── imports/                nhập Excel
+│   ├── cloudinary/             cấu hình Cloudinary cho ảnh đại diện
+│   ├── mail/                   gửi email OTP
+│   ├── flashcards/             bộ thẻ ghi nhớ
+│   └── audit/                  ghi nhật ký thao tác  
+├── prisma/
+│   ├── schema.prisma           lược đồ dữ liệu
+│   ├── migrations/             migration
+│   └── seed.ts                 dữ liệu mẫu
+└── storage/
+    └── lesson-files/           file bài học dạng DOCUMENT
 ```
 
 ## Xác thực

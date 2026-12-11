@@ -3,6 +3,7 @@ import {
     ConflictException,
     ForbiddenException,
     Injectable,
+    ServiceUnavailableException,
     UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -10,6 +11,7 @@ import { JwtService } from '@nestjs/jwt';
 import { TokenType } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
+import { OAuth2Client } from 'google-auth-library';
 import { AuditService } from '../audit/audit.service.js';
 import { MailService } from '../mail/mail.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -178,6 +180,112 @@ export class AuthService {
         if (user.role.name !== 'STUDENT') {
             await this.audit.log({ userId: user.id, action: 'LOGIN_SUCCESS', entity: 'Auth', ip })
         }
+        return {
+            ...tokens,
+            user: {
+                id: user.id,
+                email: user.email,
+                username: user.username,
+                fullName: user.fullName,
+                role: user.role.name,
+            },
+        };
+    }
+
+    private async generateUniqueUsername(email: string): Promise<string> {
+        const raw = email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '').slice(0, 40);
+        const base = raw.length >= 3 ? raw : `user_${raw}`.padEnd(5, '0');
+        let candidate = base;
+        for (let i = 0; i < 5; i++) {
+            const exists = await this.prisma.user.findUnique({
+                where: { username: candidate },
+                select: { id: true },
+            });
+            if (!exists) return candidate;
+            candidate = `${base.slice(0, 40)}_${crypto.randomBytes(3).toString('hex')}`;
+        }
+        return `u_${crypto.randomBytes(6).toString('hex')}`;
+    }
+
+    async googleLogin(credential: string, ip?: string) {
+        const clientId = this.config.get<string>('GOOGLE_CLIENT_ID')?.trim();
+        if (!clientId) {
+            throw new ServiceUnavailableException('Đăng nhập Google chưa được cấu hình');
+        }
+
+        let payload: { email?: string; email_verified?: boolean; name?: string; picture?: string } | undefined;
+        try {
+            const client = new OAuth2Client(clientId);
+            const ticket = await client.verifyIdToken({ idToken: credential, audience: clientId });
+            payload = ticket.getPayload();
+        } catch {
+            throw new UnauthorizedException('Token Google không hợp lệ hoặc đã hết hạn');
+        }
+
+        if (!payload?.email || payload.email_verified !== true) {
+            throw new UnauthorizedException('Tài khoản Google chưa xác thực email');
+        }
+
+        const email = payload.email.toLowerCase().trim();
+        const safePicture = payload.picture?.startsWith('https://') ? payload.picture : null;
+
+        let user = await this.prisma.user.findUnique({
+            where: { email },
+            include: { role: true },
+        });
+
+        if (user) {
+            if (!user.isActive) {
+                await this.audit.log({
+                    userId: user.id,
+                    action: 'LOGIN_FAILED',
+                    entity: 'Auth',
+                    ip,
+                    metadata: { reason: 'INACTIVE', provider: 'GOOGLE' },
+                });
+                throw new ForbiddenException('Tài khoản đã bị vô hiệu hóa');
+            }
+            if (!user.emailVerified || (!user.avatarUrl && safePicture)) {
+                user = await this.prisma.user.update({
+                    where: { id: user.id },
+                    data: {
+                        ...(!user.emailVerified && { emailVerified: true }),
+                        ...(!user.avatarUrl && safePicture && { avatarUrl: safePicture }),
+                    },
+                    include: { role: true },
+                });
+            }
+        } else {
+            const role = await this.prisma.setting.findFirstOrThrow({
+                where: { type: 'ROLE', name: 'STUDENT' },
+            });
+            const username = await this.generateUniqueUsername(email);
+            user = await this.prisma.user.create({
+                data: {
+                    email,
+                    username,
+                    fullName: (payload.name || username).trim().slice(0, 100),
+                    avatarUrl: safePicture,
+                    passwordHash: await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12),
+                    roleId: role.id,
+                    isActive: true,
+                    emailVerified: true,
+                },
+                include: { role: true },
+            });
+        }
+
+        const tokens = await this.issueTokens(user);
+        if (user.role.name !== 'STUDENT') {
+            await this.audit.log({
+                userId: user.id,
+                action: 'LOGIN_SUCCESS',
+                entity: 'Auth',
+                ip,
+                metadata: { provider: 'GOOGLE' },
+            });
+        }
+
         return {
             ...tokens,
             user: {

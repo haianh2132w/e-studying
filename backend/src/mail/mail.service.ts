@@ -32,7 +32,5 @@ export class MailService {
       subject,
       text: `Mã của bạn là ${code}. Mã hết hạn sau 10 phút. Nếu không phải bạn yêu cầu, hãy bỏ qua email này.`,
     });
-
-
   }
 }
