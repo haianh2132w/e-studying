@@ -260,7 +260,7 @@ export function MyPostersPage({ defaultTab = 'published' }) {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Full Article Content (HTML Sanitized on Server)</label>
+              <label className="form-label">Full Article Content</label>
               <textarea
                 rows={7}
                 className="form-control"

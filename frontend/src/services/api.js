@@ -141,6 +141,7 @@ export const api = {
     getCategories: () => request('/categories'),
     getCourses: (params) => request('/courses', { params }),
     getCourse: (id) => request(`/courses/${id}`),
+    getCourseReviews: (courseId, params) => request(`/courses/${courseId}/reviews`, { params }),
     getClasses: (params) => request('/classes', { params }),
     getClass: (id) => request(`/classes/${id}`),
     getPosts: (params) => request('/posts', { params }),
@@ -164,6 +165,10 @@ export const api = {
     lessonFileUrl: (id) => `${API_BASE}/lessons/${id}/file`,
     completeLesson: (id) => request(`/lessons/${id}/complete`, { method: 'POST' }),
     courseProgress: (id) => request(`/courses/${id}/progress`),
+    upsertCourseReview: (courseId, payload) =>
+      request(`/courses/${courseId}/reviews`, { method: 'POST', body: payload }),
+    deleteMyCourseReview: (courseId) =>
+      request(`/courses/${courseId}/reviews/me`, { method: 'DELETE' }),
     getQuiz: (id) => request(`/quizzes/${id}`),
     submitQuiz: (id, answers) => request(`/quizzes/${id}/submit`, { method: 'POST', body: { answers } }),
     myPosts: (params) => request('/me/posts', { params }),

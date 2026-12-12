@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { PlayCircle } from 'lucide-react';
+import { PlayCircle, Star } from 'lucide-react';
 import PublicLayout from '../../components/layout/PublicLayout';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
@@ -95,13 +95,23 @@ export function MyCoursesPage() {
                   <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px' }}>
                     Instructor: <strong>{item.instructor_name}</strong>
                   </div>
-                  <Link
-                    to={`/learn/${item.item_id}`}
-                    className="btn btn-primary btn-block"
-                    style={{ marginTop: 'auto' }}
-                  >
-                    <PlayCircle size={16} /> Learn
-                  </Link>
+                  <div style={{ display: 'flex', gap: '8px', marginTop: 'auto' }}>
+                    <Link
+                      to={`/learn/${item.item_id}`}
+                      className="btn btn-primary"
+                      style={{ flex: 1 }}
+                    >
+                      <PlayCircle size={16} /> Learn
+                    </Link>
+                    <Link
+                      to={`/public-course-details/${item.item_id}#reviews`}
+                      className="btn"
+                      style={{ border: '1px solid var(--border-color)' }}
+                      title="Rate & Review"
+                    >
+                      <Star size={16} color="#f59e0b" /> Review
+                    </Link>
+                  </div>
                 </div>
               </div>
             ))}

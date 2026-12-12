@@ -10,25 +10,17 @@ export function LoginPage() {
     loginWithGoogle,
     failedLoginAttempts,
     lockoutUntil,
-    savedAccount,
-    clearSavedAccount,
     reloginNotice,
     setReloginNotice
   } = useApp();
 
-  const [userOrEmail, setUserOrEmail] = useState(savedAccount?.email || '');
+  const [userOrEmail, setUserOrEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(true);
   const [showPass, setShowPass] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const googleBtnRef = useRef(null);
-  const rememberMeRef = useRef(rememberMe);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    rememberMeRef.current = rememberMe;
-  }, [rememberMe]);
 
   useEffect(() => {
     const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
@@ -42,7 +34,7 @@ export function LoginPage() {
         callback: async (response) => {
           if (!response?.credential) return;
           setSubmitting(true);
-          const res = await loginWithGoogle(response.credential, rememberMeRef.current);
+          const res = await loginWithGoogle(response.credential);
           setSubmitting(false);
           if (!res.success) {
             setErrorMsg(res.message);
@@ -93,18 +85,12 @@ export function LoginPage() {
     };
   }, [loginWithGoogle, navigate]);
 
-  useEffect(() => {
-    if (savedAccount?.email && !userOrEmail) {
-      setUserOrEmail(savedAccount.email);
-    }
-  }, [savedAccount]);
-
   const attemptsRemaining = Math.max(0, 5 - failedLoginAttempts);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
-    const res = await login(userOrEmail, password, rememberMe);
+    const res = await login(userOrEmail, password);
     setSubmitting(false);
     if (!res.success) {
       setErrorMsg(res.message);
@@ -118,13 +104,6 @@ export function LoginPage() {
     } else {
       navigate('/');
     }
-  };
-
-  const handleSwitchAccount = () => {
-    clearSavedAccount();
-    setUserOrEmail('');
-    setPassword('');
-    setErrorMsg('');
   };
 
   return (
@@ -180,54 +159,6 @@ export function LoginPage() {
           </div>
         )}
 
-        {/* Saved Account Card (Remembered account requiring password re-entry) */}
-        {savedAccount && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '10px 12px',
-              borderRadius: '10px',
-              border: '1px solid #dbeafe',
-              background: '#f8fafc',
-              marginBottom: '16px'
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-              <img
-                src={savedAccount.avatarUrl || savedAccount.avatar_url}
-                alt={savedAccount.fullName || savedAccount.fullname}
-                style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #0066ff' }}
-              />
-              <div style={{ overflow: 'hidden' }}>
-                <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {savedAccount.fullName || savedAccount.fullname}
-                </div>
-                <div style={{ fontSize: '11.5px', color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {savedAccount.email} • {savedAccount.role}
-                </div>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={handleSwitchAccount}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: '#0066ff',
-                fontSize: '12px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                flexShrink: 0,
-                marginLeft: '8px'
-              }}
-            >
-              Switch account
-            </button>
-          </div>
-        )}
-
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label className="form-label">Username or Email</label>
@@ -257,7 +188,6 @@ export function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                autoFocus={Boolean(savedAccount)}
                 required
               />
               <button
@@ -285,20 +215,11 @@ export function LoginPage() {
             style={{
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'space-between',
+              justifyContent: 'flex-end',
               fontSize: '13.5px',
               marginBottom: '16px'
             }}
           >
-            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: '#334155' }}>
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                style={{ accentColor: '#0066ff', width: '15px', height: '15px' }}
-              />
-              Remember me
-            </label>
             <Link to="/forgot-password" style={{ color: '#0066ff', fontWeight: 500 }}>
               Forgot password?
             </Link>

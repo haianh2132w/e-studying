@@ -68,6 +68,8 @@ export function adaptCourse(c) {
     totalMinutes: c.totalMinutes ?? null,
     chaptersCount: c.chaptersCount ?? null,
     activeEnrollments: c.activeEnrollments ?? null,
+    averageRating: Number(c.averageRating ?? 0),
+    reviewCount: Number(c.reviewCount ?? 0),
   };
 }
 

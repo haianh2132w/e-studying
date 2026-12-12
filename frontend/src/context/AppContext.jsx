@@ -25,34 +25,7 @@ function clearStoredSession() {
     sessionStorage.removeItem(SESSION_KEY);
     localStorage.removeItem(SESSION_KEY);
     localStorage.removeItem('programmize_current_user');
-  } catch {
-    // ignore
-  }
-}
-
-function readLastAccount() {
-  try {
-    const raw = localStorage.getItem(LAST_ACCOUNT_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeLastAccount(user) {
-  if (!user) return;
-  try {
-    localStorage.setItem(
-      LAST_ACCOUNT_KEY,
-      JSON.stringify({
-        id: user.id,
-        fullName: user.fullName,
-        username: user.username,
-        email: user.email,
-        role: user.role,
-        avatarUrl: user.avatarUrl
-      })
-    );
+    localStorage.removeItem(LAST_ACCOUNT_KEY);
   } catch {
     // ignore
   }
@@ -78,7 +51,6 @@ export function AppProvider({ children }) {
   const [sessionCompletions, setSessionCompletions] = useState({});
   const [completedLessons, setCompletedLessons] = useState({});
 
-  const [savedAccount, setSavedAccount] = useState(() => readLastAccount());
   const [reloginNotice, setReloginNotice] = useState('');
   const [currentUser, setCurrentUser] = useState(null);
   const [csrfToken, setCsrfToken] = useState(() => getCookie('csrf_token') || generateToken());
@@ -181,14 +153,9 @@ export function AppProvider({ children }) {
   );
 
   useEffect(() => {
-    // Old demo builds stored app data in localStorage; keep only user prefs.
+    // Old demo builds stored app data in localStorage; keep only theme pref.
     Object.keys(localStorage)
-      .filter(
-        (k) =>
-          k.startsWith('programmize_') &&
-          k !== LAST_ACCOUNT_KEY &&
-          k !== 'programmize_dark'
-      )
+      .filter((k) => k.startsWith('programmize_') && k !== 'programmize_dark')
       .forEach((k) => localStorage.removeItem(k));
     void checkBackendHealth(true);
   }, [checkBackendHealth]);
@@ -199,11 +166,6 @@ export function AppProvider({ children }) {
     setAuditLogs((prev) => [{ id: Date.now(), timestamp, event, severity, actor, details }, ...prev]);
   }, [currentUser]);
 
-  const clearSavedAccount = useCallback(() => {
-    localStorage.removeItem(LAST_ACCOUNT_KEY);
-    setSavedAccount(null);
-  }, []);
-
   const expireSession = useCallback(
     async (reason = 'Your session has expired. Please log in again.') => {
       try {
@@ -211,16 +173,12 @@ export function AppProvider({ children }) {
       } catch {
         // ignore
       }
-      if (currentUser) {
-        writeLastAccount(currentUser);
-        setSavedAccount(readLastAccount());
-      }
       clearStoredSession();
       setCurrentUser(null);
       setReloginNotice(reason);
       notify(reason, 'info');
     },
-    [currentUser, notify]
+    [notify]
   );
 
   const rotateSession = async () => {
@@ -237,7 +195,7 @@ export function AppProvider({ children }) {
     }
   };
 
-  const login = async (userOrEmail, password, rememberMe = true) => {
+  const login = async (userOrEmail, password) => {
     try {
       const res = await api.auth.login(userOrEmail.trim(), password);
       syncCsrfFromCookie();
@@ -250,12 +208,6 @@ export function AppProvider({ children }) {
       }
       setCurrentUser(adapted);
       setReloginNotice('');
-      if (rememberMe) {
-        writeLastAccount(adapted);
-        setSavedAccount(readLastAccount());
-      } else {
-        clearSavedAccount();
-      }
       setFailedLoginAttempts(0);
       setLockoutUntil(null);
       setSessionMeta((prev) => ({
@@ -278,7 +230,7 @@ export function AppProvider({ children }) {
     }
   };
 
-  const loginWithGoogle = async (credential, rememberMe = true) => {
+  const loginWithGoogle = async (credential) => {
     try {
       const res = await api.auth.googleLogin(credential);
       syncCsrfFromCookie();
@@ -291,12 +243,6 @@ export function AppProvider({ children }) {
       }
       setCurrentUser(adapted);
       setReloginNotice('');
-      if (rememberMe) {
-        writeLastAccount(adapted);
-        setSavedAccount(readLastAccount());
-      } else {
-        clearSavedAccount();
-      }
       setFailedLoginAttempts(0);
       setLockoutUntil(null);
       setSessionMeta((prev) => ({
@@ -316,10 +262,6 @@ export function AppProvider({ children }) {
   };
 
   const logout = async () => {
-    if (currentUser) {
-      writeLastAccount(currentUser);
-      setSavedAccount(readLastAccount());
-    }
     clearStoredSession();
     try {
       await api.auth.logout();
@@ -595,8 +537,6 @@ export function AppProvider({ children }) {
         addAuditLog,
         currentUser,
         setCurrentUser,
-        savedAccount,
-        clearSavedAccount,
         reloginNotice,
         setReloginNotice,
         expireSession,

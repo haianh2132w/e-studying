@@ -20,6 +20,8 @@ import {
   ExternalLink
 } from 'lucide-react';
 import PublicLayout from '../../components/layout/PublicLayout';
+import CourseReviewsSection from '../../components/common/CourseReviewsSection';
+import { RatingBadge } from '../../components/common/RatingStars';
 import { useApp, formatVND } from '../../context/AppContext';
 import { api } from '../../services/api';
 import { adaptCourse, adaptClass } from '../../services/adapters';
@@ -29,6 +31,7 @@ export function PublicCourseDetailsPage() {
   const { isLive, courses, chapters, lessons, quizzes, currentUser, isEnrolled } = useApp();
   const [liveDetail, setLiveDetail] = useState(null);
   const [openChapterIds, setOpenChapterIds] = useState([]);
+  const [reviewSummary, setReviewSummary] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -72,7 +75,7 @@ export function PublicCourseDetailsPage() {
         }))
       }))
     : chapters
-        .filter((ch) => Number(ch.course_id) === Number(course.id) && ch.status === 1)
+        .filter((ch) => Number(ch.course_id) === Number(course?.id) && ch.status === 1)
         .sort((a, b) => a.order_index - b.order_index)
         .map((ch) => ({
           ...ch,
@@ -87,6 +90,24 @@ export function PublicCourseDetailsPage() {
       setOpenChapterIds([courseChapters[courseChapters.length > 1 ? 1 : 0].chapter_id]);
     }
   }, [isLive, courseChapters.length]);
+
+  useEffect(() => {
+    if (window.location.hash === '#reviews') {
+      document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [id]);
+
+  if (!course) {
+    return (
+      <PublicLayout>
+        <div className="container-main">
+          <div className="card" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
+            Loading course details...
+          </div>
+        </div>
+      </PublicLayout>
+    );
+  }
 
   const toggleChapter = (chapterId) => {
     setOpenChapterIds((prev) =>
@@ -130,7 +151,13 @@ export function PublicCourseDetailsPage() {
               <span className="badge-pill" style={{ background: '#eef5ff', color: '#0066ff', marginBottom: '10px' }}>
                 {course.category_name}
               </span>
-              <h1 style={{ fontSize: '26px', fontWeight: 800, marginBottom: '12px' }}>{course.title}</h1>
+              <h1 style={{ fontSize: '26px', fontWeight: 800, marginBottom: '10px' }}>{course.title}</h1>
+              <div style={{ marginBottom: '14px' }}>
+                <RatingBadge
+                  averageRating={reviewSummary?.averageRating ?? course.averageRating}
+                  reviewCount={reviewSummary?.totalReviews ?? course.reviewCount}
+                />
+              </div>
               <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#0066ff', marginBottom: '10px' }}>
                 Course Description
               </h2>
@@ -321,6 +348,10 @@ export function PublicCourseDetailsPage() {
                   );
                 })}
               </div>
+            </div>
+
+            <div id="reviews">
+              <CourseReviewsSection courseId={course.id} onSummaryChange={setReviewSummary} />
             </div>
           </div>
 

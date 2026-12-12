@@ -20,6 +20,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import PublicLayout from '../../components/layout/PublicLayout';
+import { RatingBadge } from '../../components/common/RatingStars';
 import { useApp, formatVND } from '../../context/AppContext';
 import { api } from '../../services/api';
 import { adaptCourse, adaptClass } from '../../services/adapters';
@@ -142,13 +143,16 @@ export function PublicCoursesPage() {
                       gap: '6px',
                       fontSize: '13.5px',
                       color: 'var(--text-muted)',
-                      marginBottom: '10px'
+                      marginBottom: '8px'
                     }}
                   >
                     <User size={15} color="#0066ff" fill="#0066ff" />
                     <span>{course.instructor_name}</span>
                     <span>•</span>
                     <span>{course.category_name}</span>
+                  </div>
+                  <div style={{ marginBottom: '10px' }}>
+                    <RatingBadge averageRating={course.averageRating} reviewCount={course.reviewCount} />
                   </div>
                   <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '18px', flex: 1 }}>
                     {course.description}

@@ -20,6 +20,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import PublicLayout from '../../components/layout/PublicLayout';
+import { RatingBadge } from '../../components/common/RatingStars';
 import { useApp, formatVND } from '../../context/AppContext';
 import { api } from '../../services/api';
 import { adaptCourse, adaptClass } from '../../services/adapters';
@@ -163,6 +164,13 @@ export function HomePage() {
                     <h3 style={{ fontSize: '17px', fontWeight: 700, marginBottom: '4px', color: '#fff' }}>
                       {course.title}
                     </h3>
+                    <div style={{ marginBottom: '6px' }}>
+                      <RatingBadge
+                        averageRating={course.averageRating}
+                        reviewCount={course.reviewCount}
+                        dark
+                      />
+                    </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px' }}>
                       {owned ? (
                         <span
