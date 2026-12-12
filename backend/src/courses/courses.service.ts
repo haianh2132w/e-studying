@@ -43,7 +43,33 @@ export class CoursesService {
       this.prisma.course.count({ where }),
     ]);
 
-    return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
+    const courseIds = items.map((c) => c.id);
+    const stats = courseIds.length
+      ? await this.prisma.courseReview.groupBy({
+          by: ['courseId'],
+          where: { courseId: { in: courseIds } },
+          _avg: { rating: true },
+          _count: { _all: true },
+        })
+      : [];
+
+    const statsMap = new Map(
+      stats.map((s) => [
+        s.courseId,
+        {
+          averageRating:
+            s._avg.rating != null ? Math.round(s._avg.rating * 10) / 10 : 0,
+          reviewCount: s._count._all,
+        },
+      ]),
+    );
+
+    const enriched = items.map((c) => ({
+      ...c,
+      ...(statsMap.get(c.id) ?? { averageRating: 0, reviewCount: 0 }),
+    }));
+
+    return { items: enriched, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
 
   async getById(id: number) {
@@ -85,11 +111,21 @@ export class CoursesService {
     });
     if (!course) throw new NotFoundException('Không tìm thấy khóa học');
 
-    const lessons = course.chapters.flatMap((c) => c.lessons);
+    const [lessons, agg] = await Promise.all([
+      Promise.resolve(course.chapters.flatMap((c) => c.lessons)),
+      this.prisma.courseReview.aggregate({
+        where: { courseId: id },
+        _avg: { rating: true },
+        _count: { _all: true },
+      }),
+    ]);
     return {
       ...course,
       totalLessons: lessons.length,
       totalMinutes: lessons.reduce((sum, l) => sum + l.durationMin, 0),
+      averageRating:
+        agg._avg.rating != null ? Math.round(agg._avg.rating * 10) / 10 : 0,
+      reviewCount: agg._count._all,
     };
   }
 }
