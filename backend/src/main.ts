@@ -21,7 +21,7 @@ async function bootstrap() {
   app.use(helmet({ contentSecurityPolicy: isProd ? undefined : false }));
   app.use(cookieParser());
   // Thiếu FRONTEND_URL thì báo lỗi ngay khi khởi động thay vì âm thầm dùng cấu hình mặc định
-  app.enableCors({ origin: process.env.FRONTEND_URL, credentials: true });
+  app.enableCors({ origin: config.getOrThrow<string>('FRONTEND_URL'), credentials: true });
   app.useGlobalPipes(
     new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
   );
@@ -30,8 +30,9 @@ async function bootstrap() {
   if (!isProd) {
     const doc = new DocumentBuilder()
       .setTitle('Programmize API')
-      .setDescription('Backend nền tảng khóa học trực tuyến.Đăng nhập bằng POST /api/auth/login (token nằm trong cookie).')
-      .setVersion('access_token')
+      .setDescription('Backend nền tảng khóa học trực tuyến. Đăng nhập bằng POST /api/auth/login (token nằm trong cookie).')
+      .setVersion('1.0')
+      .addCookieAuth('access_token')
       .build();
     SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, doc));
   }

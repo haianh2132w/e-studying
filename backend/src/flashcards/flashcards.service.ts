@@ -244,17 +244,33 @@ export class FlashcardsService {
       });
 
       if (dto.cards) {
-        await tx.flashcard.deleteMany({ where: { deckId } });
-        await tx.flashcard.createMany({
-          data: dto.cards.map((c, idx) => ({
-            deckId,
+        const existingCards = await tx.flashcard.findMany({
+          where: { deckId },
+          select: { id: true },
+        });
+        const existingIds = new Set(existingCards.map((c) => c.id));
+        const keptIds = new Set<number>();
+
+        for (const [idx, c] of dto.cards.entries()) {
+          const data = {
             position: idx + 1,
             front: c.front.trim(),
             back: c.back.trim(),
             hint: c.hint?.trim() || null,
             tag: c.tag?.trim() || null,
-          })),
-        });
+          };
+          if (c.id && existingIds.has(c.id) && !keptIds.has(c.id)) {
+            keptIds.add(c.id);
+            await tx.flashcard.update({ where: { id: c.id }, data });
+          } else {
+            await tx.flashcard.create({ data: { deckId, ...data } });
+          }
+        }
+
+        const removedIds = [...existingIds].filter((id) => !keptIds.has(id));
+        if (removedIds.length > 0) {
+          await tx.flashcard.deleteMany({ where: { deckId, id: { in: removedIds } } });
+        }
       }
     });
 

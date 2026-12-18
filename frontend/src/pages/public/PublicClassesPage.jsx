@@ -21,11 +21,13 @@ import {
 } from 'lucide-react';
 import PublicLayout from '../../components/layout/PublicLayout';
 import { useApp, formatVND } from '../../context/AppContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../services/api';
 import { adaptCourse, adaptClass } from '../../services/adapters';
 
 export function PublicClassesPage() {
   const { classes, settings, currentUser, isEnrolled } = useApp();
+  const { tr } = useLanguage();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
 
@@ -43,9 +45,12 @@ export function PublicClassesPage() {
     <PublicLayout>
       <div className="container-main">
         <div style={{ marginBottom: '24px' }}>
-          <h1 style={{ fontSize: '28px', fontWeight: 800 }}>Live &amp; Scheduled Classes</h1>
+          <h1 style={{ fontSize: '28px', fontWeight: 800 }}>{tr('Lớp học trực tiếp theo lộ trình', 'Live & Scheduled Classes')}</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '14.5px' }}>
-            Join structured instructor-led cohorts with weekly timetables, live Q&amp;A, and graded assessments.
+            {tr(
+              'Tham gia lớp học cùng giảng viên theo lịch cố định hàng tuần, giải đáp trực tiếp và làm đồ án thực tế.',
+              'Join structured instructor-led cohorts with weekly timetables, live Q&A, and graded assessments.'
+            )}
           </p>
         </div>
 
@@ -54,7 +59,7 @@ export function PublicClassesPage() {
             type="text"
             className="form-control"
             style={{ flex: 2, minWidth: '240px' }}
-            placeholder="Search classes by code or title..."
+            placeholder={tr('Tìm lớp học theo tên hoặc từ khóa...', 'Search classes by code or title...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -64,7 +69,7 @@ export function PublicClassesPage() {
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
           >
-            <option value="All">All Categories</option>
+            <option value="All">{tr('Tất cả danh mục', 'All Categories')}</option>
             {categories.map((c) => (
               <option key={c.setting_id} value={c.setting_name}>
                 {c.setting_name}
@@ -85,14 +90,14 @@ export function PublicClassesPage() {
                       {cls.category_name}
                     </span>
                     <span style={{ fontSize: '12.5px', color: 'var(--text-muted)', fontWeight: 600 }}>
-                      {cls.total_hours} hrs
+                      {cls.total_hours} {tr('giờ', 'hrs')}
                     </span>
                   </div>
                   <h3 style={{ fontSize: '19px', fontWeight: 700, marginBottom: '6px' }}>
                     {cls.title}
                   </h3>
                   <div style={{ fontSize: '13.5px', color: 'var(--text-muted)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <User size={14} color="#0066ff" /> Instructor: <strong>{cls.instructor_name}</strong>
+                    <User size={14} color="#0066ff" /> {tr('Giảng viên', 'Instructor')}: <strong>{cls.instructor_name}</strong>
                   </div>
                   <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '12px' }}>
                     📅 {cls.start_date} → {cls.end_date}
@@ -105,7 +110,7 @@ export function PublicClassesPage() {
                   {ownedClass ? (
                     <div style={{ marginBottom: '14px' }}>
                       <span className="badge-pill badge-active" style={{ fontSize: '13.5px', padding: '6px 14px' }}>
-                        ✓ Owned
+                        {tr('✓ Đã sở hữu', '✓ Owned')}
                       </span>
                     </div>
                   ) : (
@@ -116,7 +121,7 @@ export function PublicClassesPage() {
                         </span>
                       )}
                       <span style={{ color: '#16a34a', fontSize: '21px', fontWeight: 800 }}>
-                        {cls.sale_price === 0 ? 'FREE' : formatVND(cls.sale_price)}
+                        {cls.sale_price === 0 ? tr('MIỄN PHÍ', 'FREE') : formatVND(cls.sale_price)}
                       </span>
                     </div>
                   )}
@@ -124,7 +129,7 @@ export function PublicClassesPage() {
                     to={ownedClass ? `/my-class-details/${cls.id}` : `/public-class-details/${cls.id}`}
                     className={`btn ${ownedClass ? 'btn-success' : 'btn-primary'} btn-block`}
                   >
-                    {ownedClass ? 'LEARN' : 'VIEW CLASS SYLLABUS & DETAILS'}
+                    {ownedClass ? tr('VÀO HỌC', 'LEARN') : tr('XEM GIÁO TRÌNH & CHI TIẾT LỚP', 'VIEW CLASS SYLLABUS & DETAILS')}
                   </Link>
                 </div>
               </div>

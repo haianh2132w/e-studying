@@ -45,6 +45,7 @@ export function ProfileSettingsPage() {
 
   const handleAvatarUpload = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) {
       notify('Avatar image must not exceed 2MB!', 'error');
@@ -56,7 +57,7 @@ export function ProfileSettingsPage() {
         const res = await api.users.uploadAvatar(file);
         setAvatarUrl(res.avatarUrl);
         setCurrentUser((prev) => (prev ? { ...prev, avatarUrl: res.avatarUrl } : prev));
-        notify('Avatar uploaded to Cloudinary!', 'success');
+        notify('Avatar updated successfully!', 'success');
       } catch (err) {
         notify(err.message, 'error');
       }

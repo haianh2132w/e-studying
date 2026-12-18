@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -8,12 +8,21 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  IsUrl,
   Length,
   Max,
   MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
+
+function normalizeOptionalUrl(value: unknown) {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
 import { PaginationDto } from '../../common/dto/pagination.dto.js';
 
 export class AddClassStudentDto {
@@ -48,9 +57,37 @@ export class SetClassCoursesDto {
 }
 
 export class SessionInputDto {
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() || undefined : undefined))
+  @IsString()
+  @MaxLength(200)
+  title?: string;
+
   @IsString()
   @Length(1, 2000)
   objective: string;
+
+  @IsOptional()
+  @IsIn(['UPCOMING', 'COMPLETED'])
+  status?: 'UPCOMING' | 'COMPLETED';
+
+  @IsOptional()
+  @Transform(({ value }) => normalizeOptionalUrl(value))
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
+  @MaxLength(500)
+  recordUrl?: string;
+
+  @IsOptional()
+  @Transform(({ value }) => normalizeOptionalUrl(value))
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
+  @MaxLength(500)
+  materialUrl?: string;
+
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() || undefined : undefined))
+  @IsString()
+  @MaxLength(2000)
+  assignment?: string;
 }
 
 export class UpdateClassSyllabusDto {

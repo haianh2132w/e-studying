@@ -9,9 +9,11 @@ import {
 } from 'lucide-react';
 import PublicLayout from '../../components/layout/PublicLayout';
 import { useApp } from '../../context/AppContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 export function BlogListPage() {
   const { posters, currentUser } = useApp();
+  const { tr } = useLanguage();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const navigate = useNavigate();
@@ -53,7 +55,7 @@ export function BlogListPage() {
             type="text"
             className="form-control"
             style={{ flex: 2, minWidth: '240px' }}
-            placeholder="Search blog posts by keyword..."
+            placeholder={tr('Tìm kiếm bài viết theo từ khóa...', 'Search blog posts by keyword...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -63,7 +65,7 @@ export function BlogListPage() {
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
           >
-            <option value="All">All Categories</option>
+            <option value="All">{tr('Tất cả danh mục', 'All Categories')}</option>
             {categories.map((cat) => (
               <option key={cat} value={cat}>
                 {cat}
@@ -149,10 +151,10 @@ export function BlogListPage() {
               }}
             >
               <h3 style={{ fontSize: '19px', fontWeight: 800, marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <FileEdit size={20} /> Want to add new post?
+                <FileEdit size={20} /> {tr('Muốn viết bài mới?', 'Want to add new post?')}
               </h3>
               <p style={{ fontSize: '14px', color: '#e0e7ff', marginBottom: '20px', lineHeight: 1.5 }}>
-                Share your knowledge and experience with the community!
+                {tr('Chia sẻ kiến thức và kinh nghiệm lập trình cùng cộng đồng!', 'Share your knowledge and experience with the community!')}
               </p>
               <button
                 type="button"
@@ -173,33 +175,33 @@ export function BlogListPage() {
                   gap: '7px'
                 }}
               >
-                <PlusCircle size={17} /> Create New Post
+                <PlusCircle size={17} /> {tr('Tạo bài viết mới', 'Create New Post')}
               </button>
             </div>
 
             <div className="card" style={{ padding: '24px' }}>
-              <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '6px' }}>📄 My Drafts</h3>
-              <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', marginBottom: '18px' }}>Manage your draft posters</p>
+              <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '6px' }}>📄 {tr('Bản nháp của tôi', 'My Drafts')}</h3>
+              <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', marginBottom: '18px' }}>{tr('Quản lý các bài viết đang soạn thảo', 'Manage your draft posters')}</p>
               <button
                 type="button"
                 onClick={() => handleProtectedAction('/my-drafts')}
                 className="btn btn-outline-primary btn-block"
                 style={{ padding: '11px' }}
               >
-                <Folder size={16} /> View All Drafts
+                <Folder size={16} /> {tr('Xem tất cả bản nháp', 'View All Drafts')}
               </button>
             </div>
 
             <div className="card" style={{ padding: '24px' }}>
-              <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '6px' }}>📰 My Posters</h3>
-              <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', marginBottom: '18px' }}>Manage your published posters</p>
+              <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '6px' }}>📰 {tr('Bài viết của tôi', 'My Posters')}</h3>
+              <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', marginBottom: '18px' }}>{tr('Quản lý các bài viết đã xuất bản', 'Manage your published posters')}</p>
               <button
                 type="button"
                 onClick={() => handleProtectedAction('/my-posters')}
                 className="btn btn-outline-primary btn-block"
                 style={{ padding: '11px' }}
               >
-                <List size={16} /> View All Posters
+                <List size={16} /> {tr('Xem tất cả bài viết', 'View All Posters')}
               </button>
             </div>
           </div>

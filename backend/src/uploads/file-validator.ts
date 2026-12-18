@@ -22,6 +22,25 @@ export const DOC_TYPES: Record<string, AllowedType> = {
     pptx: { mimes: [PPTX], contentType: PPTX, hasMagic: isZip },
 };
 
+export const VIDEO_TYPES: Record<string, AllowedType> = {
+    mp4: {
+        mimes: ['video/mp4', 'application/mp4'],
+        contentType: 'video/mp4',
+        hasMagic: (b) => b.length > 8 && b.subarray(4, 8).toString('latin1') === 'ftyp',
+    },
+    webm: {
+        mimes: ['video/webm'],
+        contentType: 'video/webm',
+        hasMagic: (b) =>
+            b.length > 4 && b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3,
+    },
+};
+
+export const LESSON_FILE_TYPES: Record<string, AllowedType> = {
+    ...DOC_TYPES,
+    ...VIDEO_TYPES,
+};
+
 // Dùng ở Pha 9 cho ảnh đại diện và ảnh bìa
 export const IMAGE_TYPES: Record<string, AllowedType> = {
     jpg: {

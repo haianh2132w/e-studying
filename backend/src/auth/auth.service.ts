@@ -63,24 +63,70 @@ export class AuthService {
 
     async register(dto: RegisterDto) {
         const email = dto.email.toLowerCase().trim();
-        const existing = await this.prisma.user.findFirst({
-            where: { OR: [{ email }, { username: dto.username }] },
+        const username = dto.username.trim();
+        const existingUsers = await this.prisma.user.findMany({
+            where: { OR: [{ email }, { username }] },
+            select: {
+                id: true,
+                emailVerified: true,
+                _count: {
+                    select: {
+                        courses: true,
+                        classes: true,
+                        enrollments: true,
+                        classStudents: true,
+                        posts: true,
+                    },
+                },
+            },
         });
-        if (existing) throw new ConflictException('Email hoặc username đã được sử dụng');
+
+        const hasBlockingUser = existingUsers.some(
+            (u) =>
+                u.emailVerified ||
+                u._count.courses > 0 ||
+                u._count.classes > 0 ||
+                u._count.enrollments > 0 ||
+                u._count.classStudents > 0 ||
+                u._count.posts > 0,
+        );
+        if (hasBlockingUser) {
+            throw new ConflictException('Email hoặc username đã được sử dụng');
+        }
 
         const role = await this.prisma.setting.findFirstOrThrow({
             where: { type: 'ROLE', name: 'STUDENT' },
         });
-        const user = await this.prisma.user.create({
-            data: {
-                email,
-                username: dto.username,
-                fullName: dto.fullName,
-                passwordHash: await bcrypt.hash(dto.password, 12),
-                roleId: role.id,
-            },
+        const passwordHash = await bcrypt.hash(dto.password, 12);
+        const staleUnverifiedIds = existingUsers.map((u) => u.id);
+
+        const user = await this.prisma.$transaction(async (tx) => {
+            if (staleUnverifiedIds.length > 0) {
+                await tx.auditLog.updateMany({
+                    where: { userId: { in: staleUnverifiedIds } },
+                    data: { userId: null },
+                });
+                await tx.user.deleteMany({
+                    where: { id: { in: staleUnverifiedIds }, emailVerified: false },
+                });
+            }
+            return tx.user.create({
+                data: {
+                    email,
+                    username,
+                    fullName: dto.fullName.trim(),
+                    passwordHash,
+                    roleId: role.id,
+                },
+            });
         });
-        await this.issueCode(user.id, user.email, 'VERIFY_EMAIL');
+
+        try {
+            await this.issueCode(user.id, user.email, 'VERIFY_EMAIL');
+        } catch (err) {
+            await this.prisma.user.delete({ where: { id: user.id } }).catch(() => undefined);
+            throw err;
+        }
         return { message: 'Đăng ký thành công. Vui lòng kiểm tra email để lấy mã xác thực.' };
     }
 
@@ -246,14 +292,33 @@ export class AuthService {
                 throw new ForbiddenException('Tài khoản đã bị vô hiệu hóa');
             }
             if (!user.emailVerified || (!user.avatarUrl && safePicture)) {
+                const resetPasswordHash = !user.emailVerified
+                    ? await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12)
+                    : undefined;
                 user = await this.prisma.user.update({
                     where: { id: user.id },
                     data: {
-                        ...(!user.emailVerified && { emailVerified: true }),
+                        ...(!user.emailVerified && {
+                            emailVerified: true,
+                            passwordHash: resetPasswordHash,
+                        }),
                         ...(!user.avatarUrl && safePicture && { avatarUrl: safePicture }),
                     },
                     include: { role: true },
                 });
+                if (resetPasswordHash) {
+                    const now = new Date();
+                    await this.prisma.$transaction([
+                        this.prisma.authToken.updateMany({
+                            where: { userId: user.id, usedAt: null },
+                            data: { usedAt: now },
+                        }),
+                        this.prisma.refreshToken.updateMany({
+                            where: { userId: user.id, revokedAt: null },
+                            data: { revokedAt: now },
+                        }),
+                    ]);
+                }
             }
         } else {
             const role = await this.prisma.setting.findFirstOrThrow({

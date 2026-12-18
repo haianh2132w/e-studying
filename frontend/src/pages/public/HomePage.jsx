@@ -22,28 +22,35 @@ import {
 import PublicLayout from '../../components/layout/PublicLayout';
 import { RatingBadge } from '../../components/common/RatingStars';
 import { useApp, formatVND } from '../../context/AppContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../services/api';
 import { adaptCourse, adaptClass } from '../../services/adapters';
 
 const HERO_SLIDES = [
   {
     id: 1,
-    title: 'Python & Backend Engineering',
-    subtitle: 'Master modern APIs, databases, and clean architecture from scratch.',
+    titleVi: 'Kỹ thuật Backend & API Hiện đại',
+    titleEn: 'Python & Backend Engineering',
+    subtitleVi: 'Làm chủ thiết kế REST API, cơ sở dữ liệu và kiến trúc sạch từ con số 0.',
+    subtitleEn: 'Master modern APIs, databases, and clean architecture from scratch.',
     courseId: 1,
     image: 'https://images.unsplash.com/photo-1526379095098-d400fd0bf935?w=1400&auto=format&fit=crop&q=80'
   },
   {
     id: 2,
-    title: 'NestJS, React & Web Security',
-    subtitle: 'Build full-stack web applications with RBAC, JWT HttpOnly cookies, and CSRF protection.',
+    titleVi: 'NestJS, React & Bảo mật Web',
+    titleEn: 'NestJS, React & Web Security',
+    subtitleVi: 'Xây dựng ứng dụng web toàn diện với phân quyền RBAC, HttpOnly JWT Cookie và chống CSRF.',
+    subtitleEn: 'Build full-stack web applications with RBAC, JWT HttpOnly cookies, and CSRF protection.',
     courseId: 2,
     image: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1400&auto=format&fit=crop&q=80'
   },
   {
     id: 3,
-    title: 'Cyber Security & OWASP Defense',
-    subtitle: 'Hands-on defense-in-depth against SQLi, XSS, CSRF, IDOR, and Zip Bombs.',
+    titleVi: 'An toàn thông tin & Phòng thủ OWASP',
+    titleEn: 'Cyber Security & OWASP Defense',
+    subtitleVi: 'Thực hành phòng chống chuyên sâu SQLi, XSS, CSRF, IDOR và lỗ hổng tải tệp.',
+    subtitleEn: 'Hands-on defense-in-depth against SQLi, XSS, CSRF, IDOR, and Zip Bombs.',
     courseId: 3,
     image: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=1400&auto=format&fit=crop&q=80'
   }
@@ -51,6 +58,7 @@ const HERO_SLIDES = [
 
 export function HomePage() {
   const { isLive, courses, classes, currentUser, isEnrolled } = useApp();
+  const { tr } = useLanguage();
   const [slideIdx, setSlideIdx] = useState(0);
   const navigate = useNavigate();
 
@@ -85,7 +93,7 @@ export function HomePage() {
         >
           <img
             src={currentSlide.image}
-            alt={currentSlide.title}
+            alt={tr(currentSlide.titleVi, currentSlide.titleEn)}
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           />
           <div
@@ -105,10 +113,10 @@ export function HomePage() {
 
             <div style={{ flex: 1, maxWidth: '650px', padding: '0 28px', color: '#ffffff' }}>
               <h1 style={{ fontSize: '42px', fontWeight: 800, marginBottom: '12px', letterSpacing: '-0.5px' }}>
-                {currentSlide.title}
+                {tr(currentSlide.titleVi, currentSlide.titleEn)}
               </h1>
               <p style={{ fontSize: '16px', color: '#cbd5e1', marginBottom: '24px' }}>
-                {currentSlide.subtitle}
+                {tr(currentSlide.subtitleVi, currentSlide.subtitleEn)}
               </p>
               <button
                 type="button"
@@ -125,7 +133,7 @@ export function HomePage() {
                   cursor: 'pointer'
                 }}
               >
-                MORE
+                {tr('XEM THÊM', 'MORE')}
               </button>
             </div>
 
@@ -138,9 +146,9 @@ export function HomePage() {
         {/* Highlighted Courses */}
         <div style={{ marginBottom: '48px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
-            <h2 style={{ fontSize: '30px', fontWeight: 800 }}>Highlighted Courses</h2>
+            <h2 style={{ fontSize: '30px', fontWeight: 800 }}>{tr('Khóa học nổi bật', 'Highlighted Courses')}</h2>
             <Link to="/public-courses" style={{ color: '#0066ff', fontWeight: 600, fontSize: '14.5px' }}>
-              View All Courses →
+              {tr('Xem tất cả khóa học →', 'View All Courses →')}
             </Link>
           </div>
 
@@ -177,10 +185,10 @@ export function HomePage() {
                           className="badge-pill"
                           style={{ background: 'rgba(22, 163, 74, 0.92)', color: '#ffffff', fontSize: '12px' }}
                         >
-                          ✓ Owned • Learn
+                          {tr('✓ Đã sở hữu • Vào học', '✓ Owned • Learn')}
                         </span>
                       ) : course.sale_price === 0 ? (
-                        <span style={{ color: '#86efac', fontWeight: 800 }}>FREE</span>
+                        <span style={{ color: '#86efac', fontWeight: 800 }}>{tr('MIỄN PHÍ', 'FREE')}</span>
                       ) : course.listed_price > course.sale_price ? (
                         <>
                           <span style={{ textDecoration: 'line-through', color: '#cbd5e1', fontWeight: 600 }}>
@@ -206,9 +214,9 @@ export function HomePage() {
         {/* Public Classes Section */}
         <div style={{ marginBottom: '48px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-            <h2 style={{ fontSize: '26px', fontWeight: 800 }}>Featured Live Classes</h2>
+            <h2 style={{ fontSize: '26px', fontWeight: 800 }}>{tr('Lớp học nổi bật', 'Featured Live Classes')}</h2>
             <Link to="/public-classes" style={{ color: '#0066ff', fontWeight: 600, fontSize: '14.5px' }}>
-              Explore All Classes →
+              {tr('Khám phá tất cả lớp học →', 'Explore All Classes →')}
             </Link>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '24px' }}>
@@ -223,14 +231,14 @@ export function HomePage() {
                         {cls.category_name}
                       </span>
                       <span style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>
-                        Starts: {cls.start_date}
+                        {tr('Khai giảng', 'Starts')}: {cls.start_date}
                       </span>
                     </div>
                     <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '6px' }}>
                       {cls.title}
                     </h3>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13.5px', color: 'var(--text-muted)', marginBottom: '10px' }}>
-                      <User size={14} color="#0066ff" /> {cls.instructor_name} • {cls.total_hours} hrs
+                      <User size={14} color="#0066ff" /> {cls.instructor_name} • {cls.total_hours} {tr('giờ', 'hrs')}
                     </div>
                     <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', marginBottom: '16px', flex: 1 }}>
                       {cls.description || cls.schedule}
@@ -238,7 +246,7 @@ export function HomePage() {
                     {ownedClass ? (
                       <div style={{ marginBottom: '14px' }}>
                         <span className="badge-pill badge-active" style={{ fontSize: '13px', padding: '6px 12px' }}>
-                          ✓ Owned
+                          {tr('✓ Đã sở hữu', '✓ Owned')}
                         </span>
                       </div>
                     ) : (
@@ -249,7 +257,7 @@ export function HomePage() {
                           </span>
                         )}
                         <span style={{ color: '#16a34a', fontSize: '20px', fontWeight: 800 }}>
-                          {cls.sale_price === 0 ? 'FREE' : formatVND(cls.sale_price)}
+                          {cls.sale_price === 0 ? tr('MIỄN PHÍ', 'FREE') : formatVND(cls.sale_price)}
                         </span>
                       </div>
                     )}
@@ -257,7 +265,7 @@ export function HomePage() {
                       to={ownedClass ? `/my-class-details/${cls.id}` : `/public-class-details/${cls.id}`}
                       className={`btn ${ownedClass ? 'btn-success' : 'btn-primary'} btn-block`}
                     >
-                      {ownedClass ? 'LEARN' : 'VIEW CLASS DETAILS'}
+                      {ownedClass ? tr('VÀO HỌC', 'LEARN') : tr('XEM CHI TIẾT LỚP HỌC', 'VIEW CLASS DETAILS')}
                     </Link>
                   </div>
                 </div>

@@ -15,13 +15,16 @@ import {
 } from 'lucide-react';
 import FlashcardStudyPlayer from '../../components/common/FlashcardStudyPlayer';
 import { useApp } from '../../context/AppContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { sanitizeHtml, safeHttpUrl } from '../../utils/security';
+import { getVideoEmbedInfo, isVideoFileName } from '../../utils/videoEmbed';
 import { api } from '../../services/api';
 import { adaptCourse, adaptFlashcardDeck } from '../../services/adapters';
 
 export function LessonAndQuizPlayerPage() {
   const { courseId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { tr, localizeCourse, localizeText, localizeDeck } = useLanguage();
   const {
     isLive,
     currentUser,
@@ -61,10 +64,11 @@ export function LessonAndQuizPlayerPage() {
   }, [isLive, courseId]);
 
   const fallbackCourse = courses.find((c) => Number(c.id) === Number(courseId)) || courses[0];
-  const course = isLive && liveCourse ? liveCourse : fallbackCourse;
+  const localizedLiveCourse = liveCourse ? localizeCourse(liveCourse) : null;
+  const course = isLive && localizedLiveCourse ? localizedLiveCourse : fallbackCourse;
 
-  const courseChapters = isLive && liveCourse?.chapters
-    ? liveCourse.chapters.map((ch) => ({
+  const courseChapters = isLive && localizedLiveCourse?.chapters
+    ? localizedLiveCourse.chapters.map((ch) => ({
         chapter_id: ch.id,
         chapter_name: ch.title,
         lessons: (ch.lessons || []).map((l) => ({
@@ -81,14 +85,16 @@ export function LessonAndQuizPlayerPage() {
           title: q.title
         }))
       }))
-    : chapters
+    : course
+    ? chapters
         .filter((ch) => Number(ch.course_id) === Number(course.id))
         .sort((a, b) => a.order_index - b.order_index)
         .map((ch) => ({
           ...ch,
           lessons: lessons.filter((l) => l.chapter_id === ch.chapter_id).sort((a, b) => a.order_index - b.order_index),
           quizzes: quizzes.filter((q) => q.chapter_id === ch.chapter_id)
-        }));
+        }))
+    : [];
 
   const courseLessons = courseChapters.flatMap((ch) => ch.lessons || []);
   const courseQuizzes = courseChapters.flatMap((ch) => ch.quizzes || []);
@@ -128,9 +134,9 @@ export function LessonAndQuizPlayerPage() {
       ? {
           lesson_id: liveLesson.id,
           chapter_id: liveLesson.chapter?.id,
-          lesson_name: liveLesson.title,
+          lesson_name: localizeText(liveLesson.title),
           lesson_type: liveLesson.type,
-          content: liveLesson.content || '',
+          content: localizeText(liveLesson.content || ''),
           video_url: liveLesson.resourceUrl || '',
           fileName: liveLesson.fileName || null,
           duration: liveLesson.durationMin
@@ -292,6 +298,19 @@ export function LessonAndQuizPlayerPage() {
     notify('Quiz submitted! Review your score and explanations below.', 'success');
   };
 
+  if (!course) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-card)', padding: '24px' }}>
+        <div className="card" style={{ padding: '36px 44px', textAlign: 'center', color: 'var(--text-muted)' }}>
+          <div style={{ marginBottom: '14px' }}>Loading course player...</div>
+          <Link to="/public-courses" className="btn btn-primary btn-sm">
+            Back to Courses
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg-card)' }}>
       <div
@@ -366,30 +385,62 @@ export function LessonAndQuizPlayerPage() {
                 </button>
               </div>
 
-              {safeHttpUrl(activeLesson.video_url) && activeLesson.lesson_type !== 'DOCUMENT' && (
-                <div
-                  style={{
-                    background: '#000000',
-                    borderRadius: '12px',
-                    overflow: 'hidden',
-                    boxShadow: '0 10px 30px rgba(0,0,0,0.18)',
-                    marginBottom: '28px'
-                  }}
-                >
-                  {safeHttpUrl(activeLesson.video_url).endsWith('.mp4') ? (
-                    <video key={activeLesson.lesson_id} controls style={{ width: '100%', maxHeight: '480px', display: 'block' }} poster={course.thumbnail_url}>
-                      <source src={safeHttpUrl(activeLesson.video_url)} type="video/mp4" />
-                    </video>
-                  ) : (
-                    <div style={{ padding: '42px', textAlign: 'center', color: '#ffffff' }}>
-                      <p style={{ marginBottom: '12px', color: '#cbd5e1' }}>External Video / Resource Link:</p>
-                      <a href={safeHttpUrl(activeLesson.video_url)} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-                        <ExternalLink size={16} /> Open {safeHttpUrl(activeLesson.video_url)}
-                      </a>
-                    </div>
-                  )}
-                </div>
-              )}
+              {(() => {
+                const hasUploadedVideo = isLive && activeLesson.fileName && isVideoFileName(activeLesson.fileName);
+                const embedInfo = activeLesson.video_url ? getVideoEmbedInfo(activeLesson.video_url) : null;
+                if (activeLesson.lesson_type === 'DOCUMENT' && !hasUploadedVideo) return null;
+                if (!hasUploadedVideo && !embedInfo) return null;
+
+                return (
+                  <div
+                    style={{
+                      background: '#000000',
+                      borderRadius: '12px',
+                      overflow: 'hidden',
+                      boxShadow: '0 10px 30px rgba(0,0,0,0.18)',
+                      marginBottom: '28px'
+                    }}
+                  >
+                    {hasUploadedVideo ? (
+                      <video
+                        key={`upload-${activeLesson.lesson_id}`}
+                        controls
+                        style={{ width: '100%', maxHeight: '480px', display: 'block' }}
+                        poster={course.thumbnail_url}
+                        src={api.student.lessonFileUrl(activeLesson.lesson_id)}
+                      />
+                    ) : embedInfo?.kind === 'iframe' ? (
+                      <div style={{ position: 'relative', paddingTop: '56.25%', width: '100%' }}>
+                        <iframe
+                          key={`iframe-${activeLesson.lesson_id}`}
+                          src={embedInfo.embedUrl}
+                          title={activeLesson.lesson_name}
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                          allowFullScreen
+                          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
+                        />
+                      </div>
+                    ) : embedInfo?.kind === 'video' ? (
+                      <video
+                        key={`url-${activeLesson.lesson_id}`}
+                        controls
+                        style={{ width: '100%', maxHeight: '480px', display: 'block' }}
+                        poster={course.thumbnail_url}
+                        src={embedInfo.src}
+                      />
+                    ) : (
+                      <div style={{ padding: '42px', textAlign: 'center', color: '#ffffff' }}>
+                        <p style={{ marginBottom: '12px', color: '#cbd5e1' }}>
+                          {tr('Liên kết bài giảng / tài nguyên ngoài:', 'External Video / Resource Link:')}
+                        </p>
+                        <a href={embedInfo.href} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                          <ExternalLink size={16} /> {tr('Mở liên kết', 'Open')} {embedInfo.href}
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               <div className="card" style={{ padding: '24px', marginBottom: '24px' }}>
                 <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#0066ff', marginBottom: '12px' }}>

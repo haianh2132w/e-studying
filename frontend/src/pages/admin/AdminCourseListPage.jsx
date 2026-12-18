@@ -15,12 +15,14 @@ import {
 } from 'lucide-react';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import { useApp, formatVND } from '../../context/AppContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../services/api';
 import { adaptUser, adaptCourse, adaptSetting } from '../../services/adapters';
 
 
 export function AdminCourseListPage() {
   const { isLive, courses, setCourses, users, settings, notify, refreshPublicData } = useApp();
+  const { tr, localizeCourse } = useLanguage();
   const [liveCourses, setLiveCourses] = useState([]);
   const [liveInstructors, setLiveInstructors] = useState([]);
   const [liveCategories, setLiveCategories] = useState([]);
@@ -62,7 +64,7 @@ export function AdminCourseListPage() {
 
   const instructors = isLive ? liveInstructors : users.filter((u) => u.role === 'Instructor');
   const categories = isLive ? liveCategories : settings.filter((s) => s.type_name === 'Course Category' && s.status === 1);
-  const list = isLive ? liveCourses : courses.filter((c) => c.title.toLowerCase().includes(search.toLowerCase()));
+  const list = (isLive ? liveCourses.map(localizeCourse) : courses.filter((c) => c.title.toLowerCase().includes(search.toLowerCase())));
 
   const openAdd = () => {
     setForm({
@@ -81,7 +83,7 @@ export function AdminCourseListPage() {
 
   const openEdit = (c) => {
     setForm({
-      course_name: c.title,
+      course_name: c.rawTitle || c.title,
       category_id: c.category_id || categories[0]?.setting_id || '',
       category_name: c.category_name,
       listed_price: c.listed_price,
@@ -208,38 +210,38 @@ export function AdminCourseListPage() {
     <DashboardLayout mode="admin">
       <input ref={fileRef} type="file" accept=".xlsx" style={{ display: 'none' }} onChange={handleImportCoursesFile} />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
-        <h1 style={{ fontSize: '28px', fontWeight: 800, color: '#0066ff' }}>📓 Course List Management</h1>
+        <h1 style={{ fontSize: '28px', fontWeight: 800, color: '#0066ff' }}>📓 {tr('Quản lý Danh sách Khóa học', 'Course List Management')}</h1>
         <div style={{ display: 'flex', gap: '10px' }}>
           {isLive && (
             <a href={api.instructor.templateUrl('courses')} className="btn btn-light btn-sm">
-              <Download size={14} /> Template .xlsx
+              <Download size={14} /> {tr('Tệp mẫu .xlsx', 'Template .xlsx')}
             </a>
           )}
           <button type="button" className="btn btn-light btn-sm" onClick={() => (isLive ? fileRef.current?.click() : notify('Imported demo courses!', 'success'))}>
-            <FileSpreadsheet size={15} color="#16a34a" /> Import Courses (.xlsx)
+            <FileSpreadsheet size={15} color="#16a34a" /> {tr('Nhập Excel (.xlsx)', 'Import Courses (.xlsx)')}
           </button>
           <button type="button" className="btn btn-success btn-sm" onClick={openAdd}>
-            <PlusCircle size={15} /> Add New Course
+            <PlusCircle size={15} /> {tr('Thêm khóa học mới', 'Add New Course')}
           </button>
         </div>
       </div>
 
       <div className="card" style={{ padding: '22px' }}>
         <div style={{ marginBottom: '16px', maxWidth: '360px' }}>
-          <input type="text" className="form-control" placeholder="Search courses by title..." value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input type="text" className="form-control" placeholder={tr('Tìm khóa học theo tên...', 'Search courses by title...')} value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
 
         <table className="data-table">
           <thead>
             <tr>
               <th>ID</th>
-              <th style={{ textAlign: 'left' }}>COURSE TITLE</th>
-              <th>CATEGORY</th>
-              <th>ASSIGNED INSTRUCTOR</th>
-              <th>PRICE</th>
-              <th>SALE PRICE</th>
-              <th>STATUS</th>
-              <th>ACTIONS</th>
+              <th style={{ textAlign: 'left' }}>{tr('TÊN KHÓA HỌC', 'COURSE TITLE')}</th>
+              <th>{tr('DANH MỤC', 'CATEGORY')}</th>
+              <th>{tr('GIẢNG VIÊN PHỤ TRÁCH', 'ASSIGNED INSTRUCTOR')}</th>
+              <th>{tr('GIÁ GỐC', 'PRICE')}</th>
+              <th>{tr('GIÁ ƯU ĐÃI', 'SALE PRICE')}</th>
+              <th>{tr('TRẠNG THÁI', 'STATUS')}</th>
+              <th>{tr('THAO TÁC', 'ACTIONS')}</th>
             </tr>
           </thead>
           <tbody>

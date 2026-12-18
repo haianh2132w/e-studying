@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp, validatePasswordComplexity } from '../../context/AppContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../services/api';
 
 export function ForgotPasswordPage() {
   const { isLive, users, setUsers, notify, addAuditLog } = useApp();
+  const { tr } = useLanguage();
   const [step, setStep] = useState(1); // 1: Email, 2: OTP + New Password (Live) or OTP -> New Password (Demo)
   const [email, setEmail] = useState('');
   const [generatedOtp, setGeneratedOtp] = useState('');
@@ -88,7 +90,7 @@ export function ForgotPasswordPage() {
             <span style={{ color: '#0066ff' }}>&lt;/&gt;</span> Programmize
           </div>
           <div style={{ fontSize: '16px', color: '#475569', marginTop: '4px' }}>
-            {step === 1 ? 'Forgot Password' : 'Verify OTP & Set New Password'}
+            {step === 1 ? tr('Quên mật khẩu', 'Forgot Password') : tr('Xác thực OTP & Đặt mật khẩu mới', 'Verify OTP & Set New Password')}
           </div>
         </div>
 
@@ -101,7 +103,7 @@ export function ForgotPasswordPage() {
         {step === 1 ? (
           <form onSubmit={handleRequestCode}>
             <div className="form-group">
-              <label className="form-label">Registered Email Address</label>
+              <label className="form-label">{tr('Email đã đăng ký', 'Registered Email Address')}</label>
               <input
                 type="email"
                 className="form-control"
@@ -112,7 +114,7 @@ export function ForgotPasswordPage() {
               />
             </div>
             <button type="submit" disabled={submitting} className="btn btn-primary btn-block">
-              {submitting ? 'Sending...' : 'Send Reset Code'}
+              {submitting ? tr('Đang gửi...', 'Sending...') : tr('Gửi mã đặt lại', 'Send Reset Code')}
             </button>
           </form>
         ) : (
@@ -133,7 +135,7 @@ export function ForgotPasswordPage() {
               </div>
             )}
             <div className="form-group">
-              <label className="form-label">6-Digit Reset Code</label>
+              <label className="form-label">{tr('Mã xác thực 6 chữ số', '6-Digit Reset Code')}</label>
               <input
                 type="text"
                 maxLength={6}
@@ -144,25 +146,25 @@ export function ForgotPasswordPage() {
               />
             </div>
             <div className="form-group">
-              <label className="form-label">New Password</label>
+              <label className="form-label">{tr('Mật khẩu mới', 'New Password')}</label>
               <input
                 type="password"
                 className="form-control"
-                placeholder="Min 8 chars, Upper, Lower, Digit & Special"
+                placeholder={tr('Tối thiểu 8 ký tự, chữ hoa, thường, số & ký tự đặc biệt', 'Min 8 chars, Upper, Lower, Digit & Special')}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 required
               />
             </div>
             <button type="submit" disabled={submitting} className="btn btn-primary btn-block">
-              {submitting ? 'Updating...' : 'Reset Password'}
+              {submitting ? tr('Đang cập nhật...', 'Updating...') : tr('Đặt lại mật khẩu', 'Reset Password')}
             </button>
           </form>
         )}
 
         <div style={{ textAlign: 'center', marginTop: '16px', fontSize: '13.5px' }}>
           <Link to="/login" style={{ color: '#0066ff', fontWeight: 600 }}>
-            ← Back to Login
+            {tr('← Quay lại đăng nhập', '← Back to Login')}
           </Link>
         </div>
       </div>

@@ -24,7 +24,19 @@ const CLASS_DETAIL_SELECT = {
     startDate: true,
     endDate: true,
     instructor: { select: { id: true, fullName: true, avatarUrl: true, bio: true } },
-    syllabus: { orderBy: { sessionNo: 'asc' }, select: { sessionNo: true, objective: true } },
+    syllabus: {
+        orderBy: { sessionNo: 'asc' },
+        select: {
+            id: true,
+            sessionNo: true,
+            title: true,
+            objective: true,
+            status: true,
+            recordUrl: true,
+            materialUrl: true,
+            assignment: true,
+        },
+    },
     courses: { select: { course: { select: { id: true, title: true, thumbnailUrl: true } } } },
 } satisfies Prisma.ClassSelect;
 
@@ -66,13 +78,67 @@ export class EnrollmentsService {
 
         const existing = await this.prisma.enrollment.findFirst({
             where: { userId: user.id, ...(courseId ? { courseId } : { classId }) },
+            include: { payment: true },
         });
         if (existing?.status === 'ACTIVE') throw new ConflictException('Bạn đã đăng ký rồi');
 
         const isFree = price.lte(0);
+        const requestedMethod = dto.method === 'PAYPAL' ? 'PAYPAL' : 'QR';
+        const now = new Date();
+        const ppConfig = this.payments.getPayPalConfig();
+
+        // Nếu đơn có phí đang PENDING và mã QR cũ vẫn còn hiệu lực (hoặc đã nhận 1 phần tiền),
+        // tái sử dụng nguyên txnRef cũ để không vô hiệu hóa QR học viên đã mở/quét trước đó.
+        if (
+            !isFree &&
+            existing?.status === 'PENDING' &&
+            existing.payment?.status === 'PENDING'
+        ) {
+            const existingPayment = existing.payment;
+            const hasPartialPayment = existingPayment.receivedAmount.gt(0);
+            const notExpired = !existingPayment.expiresAt || existingPayment.expiresAt > now;
+            const samePrice = existingPayment.amount.equals(price);
+            const sameMethod = existingPayment.method === requestedMethod;
+
+            if (hasPartialPayment || (notExpired && samePrice && sameMethod)) {
+                const effectiveMethod = hasPartialPayment ? existingPayment.method : requestedMethod;
+                const expiresAt = existingPayment.expiresAt ?? this.payments.getExpireAt();
+                if (!existingPayment.expiresAt) {
+                    await this.prisma.payment.update({
+                        where: { id: existingPayment.id },
+                        data: { expiresAt },
+                    });
+                }
+                const remaining = existingPayment.amount.gt(existingPayment.receivedAmount)
+                    ? existingPayment.amount.sub(existingPayment.receivedAmount)
+                    : new Prisma.Decimal(0);
+                const usd = effectiveMethod === 'PAYPAL' ? this.payments.vndToUsd(remaining) : null;
+                return {
+                    enrollmentId: existing.id,
+                    status: existing.status,
+                    requiresPayment: true,
+                    method: effectiveMethod,
+                    amount: remaining,
+                    totalAmount: existingPayment.amount,
+                    receivedAmount: existingPayment.receivedAmount,
+                    txnRef: existingPayment.txnRef,
+                    expiresAt,
+                    qrUrl: effectiveMethod === 'QR' ? this.payments.buildQrUrl(remaining, existingPayment.txnRef) : null,
+                    bankInfo: effectiveMethod === 'QR' ? this.payments.getBankInfo() : null,
+                    paypal: effectiveMethod === 'PAYPAL'
+                        ? {
+                            configured: ppConfig.configured,
+                            mode: ppConfig.mode,
+                            usdAmount: usd!.usdAmount,
+                            exchangeRate: usd!.exchangeRate,
+                        }
+                        : null,
+                };
+            }
+        }
 
         return this.prisma.$transaction(async (tx) => {
-            // Dùng lại dòng cũ (PENDING/CANCELLED) vì @@unique không cho tạo dòng thứ hai
+            // Dùng lại dòng cũ (PENDING đã hết hạn/đổi giá/đổi phương thức hoặc CANCELLED) vì @@unique không cho tạo dòng thứ hai
             const enrollment = existing
                 ? await tx.enrollment.update({
                     where: { id: existing.id },
@@ -87,15 +153,34 @@ export class EnrollmentsService {
                     },
                 });
 
-            // Mỗi lần đăng ký (hoặc thử thanh toán lại) có mã giao dịch mới
+            // Sinh mã giao dịch mới khi tạo đơn mới hoặc tạo lại đơn đã hết hạn / bị hủy / đổi phương thức
             const txnRef = this.newTxnRef();
-            const method = isFree ? 'FREE' : 'QR';
+            const method = isFree ? 'FREE' : requestedMethod;
             const status = isFree ? 'SUCCESS' : 'PENDING';
-            const paidAt = isFree ? new Date() : null;
+            const paidAt = isFree ? now : null;
+            const expiresAt = isFree ? null : this.payments.getExpireAt();
             await tx.payment.upsert({
                 where: { enrollmentId: enrollment.id },
-                update: { method, amount: price, status, txnRef, paidAt },
-                create: { enrollmentId: enrollment.id, method, amount: price, status, txnRef, paidAt },
+                update: {
+                    method,
+                    amount: price,
+                    receivedAmount: isFree ? price : 0,
+                    status,
+                    txnRef,
+                    gatewayTxnNo: null,
+                    paidAt,
+                    expiresAt,
+                },
+                create: {
+                    enrollmentId: enrollment.id,
+                    method,
+                    amount: price,
+                    receivedAmount: isFree ? price : 0,
+                    status,
+                    txnRef,
+                    paidAt,
+                    expiresAt,
+                },
             });
 
             // Lớp miễn phí: vào danh sách học viên ngay
@@ -107,19 +192,34 @@ export class EnrollmentsService {
                 });
             }
 
+            const usd = !isFree && method === 'PAYPAL' ? this.payments.vndToUsd(price) : null;
             return {
                 enrollmentId: enrollment.id,
                 status: enrollment.status,
                 requiresPayment: !isFree,
+                method,
                 amount: price,
+                totalAmount: price,
+                receivedAmount: isFree ? price : new Prisma.Decimal(0),
                 txnRef,
-                qrUrl:isFree?null:this.payments.buildQrUrl(price,txnRef)
+                expiresAt,
+                qrUrl: !isFree && method === 'QR' ? this.payments.buildQrUrl(price, txnRef) : null,
+                bankInfo: !isFree && method === 'QR' ? this.payments.getBankInfo() : null,
+                paypal: !isFree && method === 'PAYPAL'
+                    ? {
+                        configured: ppConfig.configured,
+                        mode: ppConfig.mode,
+                        usdAmount: usd!.usdAmount,
+                        exchangeRate: usd!.exchangeRate,
+                    }
+                    : null,
             };
         });
     }
 
     // Lịch sử đăng ký 
     async listEnrollments(userId: number, { page, limit }: PaginationDto) {
+        await this.payments.expireStalePayments(userId);
         const where = { userId };
         const [items, total] = await this.prisma.$transaction([
             this.prisma.enrollment.findMany({
@@ -134,7 +234,17 @@ export class EnrollmentsService {
                     enrolledAt: true,
                     course: { select: { id: true, title: true, thumbnailUrl: true } },
                     class: { select: { id: true, title: true, thumbnailUrl: true, startDate: true, endDate: true } },
-                    payment: { select: { method: true, status: true, paidAt: true } },
+                    payment: {
+                        select: {
+                            method: true,
+                            status: true,
+                            txnRef: true,
+                            amount: true,
+                            receivedAmount: true,
+                            expiresAt: true,
+                            paidAt: true,
+                        },
+                    },
                 },
             }),
             this.prisma.enrollment.count({ where }),
@@ -183,7 +293,14 @@ export class EnrollmentsService {
 
     //  Lớp học của tôi
     async listMyClasses(userId: number, { page, limit }: PaginationDto) {
-        const where = { userId, class: { isActive: true } };
+        const where: Prisma.ClassStudentWhereInput = {
+            userId,
+            status: 'ACTIVE',
+            class: {
+                isActive: true,
+                enrollments: { some: { userId, status: 'ACTIVE' } },
+            },
+        };
         const [rows, total] = await this.prisma.$transaction([
             this.prisma.classStudent.findMany({
                 where,

@@ -19,12 +19,15 @@ import {
 import PublicLayout from '../../components/layout/PublicLayout';
 import FlashcardStudyPlayer from '../../components/common/FlashcardStudyPlayer';
 import { useApp } from '../../context/AppContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../services/api';
 import { adaptClass, adaptFlashcardDeck } from '../../services/adapters';
 import { safeHttpUrl } from '../../utils/security';
+import { getVideoEmbedInfo } from '../../utils/videoEmbed';
 
 export function MyClassDetailsPage() {
   const { id } = useParams();
+  const { tr, localizeClass, localizeDeck } = useLanguage();
   const {
     isLive,
     classes,
@@ -39,6 +42,8 @@ export function MyClassDetailsPage() {
 
   const [liveCls, setLiveCls] = useState(null);
   const [liveDecks, setLiveDecks] = useState([]);
+  const [loadingLive, setLoadingLive] = useState(false);
+  const [accessError, setAccessError] = useState('');
   const [activeTab, setActiveTab] = useState('sessions'); // 'sessions' | 'courses' | 'flashcards' | 'community'
   const [openRecordingId, setOpenRecordingId] = useState(null);
   const [submissionDrafts, setSubmissionDrafts] = useState({});
@@ -47,6 +52,8 @@ export function MyClassDetailsPage() {
 
   const loadLiveDetail = async () => {
     if (!isLive || !id) return;
+    setLoadingLive(true);
+    setAccessError('');
     try {
       const [clsRes, decksRes] = await Promise.all([
         api.student.myClassDetail(Number(id)),
@@ -54,8 +61,11 @@ export function MyClassDetailsPage() {
       ]);
       setLiveCls(adaptClass(clsRes));
       setLiveDecks((decksRes.items || []).map(adaptFlashcardDeck));
-    } catch {
-      // fallback to local class if needed
+    } catch (err) {
+      setLiveCls(null);
+      setAccessError(err?.message || 'You do not have access to this class.');
+    } finally {
+      setLoadingLive(false);
     }
   };
 
@@ -63,7 +73,10 @@ export function MyClassDetailsPage() {
     void loadLiveDetail();
   }, [isLive, id]);
 
-  const cls = (isLive && liveCls) || classes.find((c) => Number(c.id) === Number(id)) || classes[0];
+  const cls = useMemo(
+    () => (isLive ? (liveCls ? localizeClass(liveCls) : null) : classes.find((c) => Number(c.id) === Number(id)) || classes[0]),
+    [isLive, liveCls, classes, id, localizeClass]
+  );
   const syl = cls?.syllabus || {};
   const sessions = syl.lessons || [];
   const uid = currentUser?.id || 'guest';
@@ -98,19 +111,50 @@ export function MyClassDetailsPage() {
   // Flashcards attached to this class OR its included courses
   const classDecks = useMemo(() => {
     if (!cls) return [];
-    if (isLive) return liveDecks;
+    if (isLive) return liveDecks.map(localizeDeck);
     const includedIds = includedCourses.map((c) => Number(c.id));
     return flashcardDecks.filter(
       (d) =>
         Number(d.class_id) === Number(cls.id) ||
         (d.course_id && includedIds.includes(Number(d.course_id)))
     );
-  }, [cls, isLive, liveDecks, flashcardDecks, includedCourses]);
+  }, [cls, isLive, liveDecks, flashcardDecks, includedCourses, localizeDeck]);
 
   const activeDeck = useMemo(
     () => classDecks.find((d) => Number(d.deck_id ?? d.id) === Number(activeDeckId)) || null,
     [classDecks, activeDeckId]
   );
+
+  if (isLive && loadingLive && !cls) {
+    return (
+      <PublicLayout>
+        <div className="container-main">
+          <div className="card" style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted)' }}>
+            Loading class details...
+          </div>
+        </div>
+      </PublicLayout>
+    );
+  }
+
+  if (isLive && accessError) {
+    return (
+      <PublicLayout>
+        <div className="container-main" style={{ maxWidth: '640px' }}>
+          <div className="card" style={{ padding: '36px', textAlign: 'center' }}>
+            <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#dc2626', marginBottom: '10px' }}>
+              Access Restricted
+            </h2>
+            <p style={{ color: 'var(--text-muted)', marginBottom: '20px' }}>{accessError}</p>
+            <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <Link to="/my-classes" className="btn btn-light">Back to My Classes</Link>
+              <Link to={`/public-class-details/${id}`} className="btn btn-primary">View Class Info</Link>
+            </div>
+          </div>
+        </div>
+      </PublicLayout>
+    );
+  }
 
   if (!cls) {
     return (
@@ -333,11 +377,11 @@ export function MyClassDetailsPage() {
                             <PlayCircle size={14} /> {showingVideo ? 'Hide Recording' : 'Watch Recording'}
                           </button>
                         )}
-                        {session.material_url && (
+                        {safeHttpUrl(session.material_url) && (
                           <a
-                            href={session.material_url}
+                            href={safeHttpUrl(session.material_url)}
                             target="_blank"
-                            rel="noreferrer"
+                            rel="noopener noreferrer"
                             className="btn btn-light btn-sm"
                           >
                             <Download size={14} /> Slides / PDF
@@ -369,21 +413,33 @@ export function MyClassDetailsPage() {
                     )}
 
                     {/* Inline Recording Video Player */}
-                    {showingVideo && safeHttpUrl(recordingUrl) && (
-                      <div style={{ background: '#000', borderRadius: '10px', overflow: 'hidden', marginBottom: '14px' }}>
-                        {safeHttpUrl(recordingUrl).endsWith('.mp4') ? (
-                          <video controls style={{ width: '100%', maxHeight: '420px', display: 'block' }} poster={cls.thumbnail_url}>
-                            <source src={safeHttpUrl(recordingUrl)} type="video/mp4" />
-                          </video>
-                        ) : (
-                          <div style={{ padding: '28px', textAlign: 'center', color: '#fff' }}>
-                            <a href={safeHttpUrl(recordingUrl)} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
-                              <ExternalLink size={14} /> Open Recording Video
-                            </a>
-                          </div>
-                        )}
-                      </div>
-                    )}
+                    {showingVideo && safeHttpUrl(recordingUrl) && (() => {
+                      const recEmbed = getVideoEmbedInfo(recordingUrl);
+                      if (!recEmbed) return null;
+                      return (
+                        <div style={{ background: '#000', borderRadius: '10px', overflow: 'hidden', marginBottom: '14px' }}>
+                          {recEmbed.kind === 'iframe' ? (
+                            <div style={{ position: 'relative', paddingTop: '56.25%', width: '100%' }}>
+                              <iframe
+                                src={recEmbed.embedUrl}
+                                title={session.title}
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                                allowFullScreen
+                                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
+                              />
+                            </div>
+                          ) : recEmbed.kind === 'video' ? (
+                            <video controls style={{ width: '100%', maxHeight: '420px', display: 'block' }} poster={cls.thumbnail_url} src={recEmbed.src} />
+                          ) : (
+                            <div style={{ padding: '28px', textAlign: 'center', color: '#fff' }}>
+                              <a href={recEmbed.href} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
+                                <ExternalLink size={14} /> {tr('Mở video bài giảng', 'Open Recording Video')}
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
 
                     {/* Attendance + Assignment Submission Row */}
                     <div

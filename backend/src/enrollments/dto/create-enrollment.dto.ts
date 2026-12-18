@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { IsInt, IsOptional, Min } from "class-validator";
+import { IsIn, IsInt, IsOptional, Min } from "class-validator";
 
 export class CreateEnrollmentDto {
     @IsOptional()
@@ -13,4 +13,8 @@ export class CreateEnrollmentDto {
     @IsInt()
     @Min(1)
     classId?: number;
+
+    @IsOptional()
+    @IsIn(['QR', 'PAYPAL'])
+    method?: 'QR' | 'PAYPAL';
 }

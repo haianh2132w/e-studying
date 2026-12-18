@@ -23,10 +23,12 @@ import {
 } from 'lucide-react';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import { useApp } from '../../context/AppContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../services/api';
 
 export function InstructorCourseListPage() {
   const { isLive, courses, chapters, setChapters, users, currentUser, notify, addAuditLog } = useApp();
+  const { tr, localizeText } = useLanguage();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -50,7 +52,8 @@ export function InstructorCourseListPage() {
       const res = await api.instructor.myCourses({ page: 1, limit: 50 });
       const list = (res.items || []).map((c) => ({
         id: c.id,
-        label: `Course ${c.id}: ${c.title}`,
+        rawTitle: c.title,
+        label: c.title,
         instructor: currentUser?.fullName || 'Instructor',
         category: c.category?.name || 'General',
         status: c.isActive ? 1 : 0,
@@ -197,7 +200,10 @@ export function InstructorCourseListPage() {
       };
     });
 
-  const sourceCourses = isLive ? liveCourses : demoCourses;
+  const sourceCourses = (isLive ? liveCourses : demoCourses).map((c) => ({
+    ...c,
+    label: `${tr('Khóa học', 'Course')} ${c.id}: ${localizeText(c.rawTitle || c.label)}`
+  }));
 
   useEffect(() => {
     if (!isLive && demoCourses.length > 0 && !didInitExpandRef.current) {
@@ -216,25 +222,25 @@ export function InstructorCourseListPage() {
   return (
     <DashboardLayout mode="instructor">
       <h1 style={{ fontSize: '28px', fontWeight: 800, color: '#0066ff', display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
-        <BookOpen size={28} /> Course List
+        <BookOpen size={28} /> {tr('Danh sách Khóa học', 'Course List')}
       </h1>
 
       <div className="card" style={{ padding: '18px 22px', marginBottom: '22px', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
         <select className="form-control" style={{ width: '190px' }} value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
-          <option value="All">All Categories</option>
+          <option value="All">{tr('Tất cả danh mục', 'All Categories')}</option>
           {Array.from(new Set(sourceCourses.map((c) => c.category))).map((cat) => (
             <option key={cat} value={cat}>{cat}</option>
           ))}
         </select>
 
         <select className="form-control" style={{ width: '165px' }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-          <option value="All">All Statuses</option>
-          <option value="Active">Active</option>
-          <option value="Inactive">Inactive</option>
+          <option value="All">{tr('Tất cả trạng thái', 'All Statuses')}</option>
+          <option value="Active">{tr('Đang hoạt động', 'Active')}</option>
+          <option value="Inactive">{tr('Đang ẩn', 'Inactive')}</option>
         </select>
 
         <div style={{ display: 'flex', gap: '6px', flex: 1, maxWidth: '420px' }}>
-          <input type="text" className="form-control" placeholder="Search course..." value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input type="text" className="form-control" placeholder={tr('Tìm khóa học...', 'Search course...')} value={search} onChange={(e) => setSearch(e.target.value)} />
           <button type="button" style={{ background: '#6c757d', color: '#fff', border: 'none', borderRadius: '6px', padding: '0 14px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
             <Search size={16} />
           </button>
@@ -252,14 +258,14 @@ export function InstructorCourseListPage() {
             }
           }}
         >
-          {expandedIds.length > 0 ? 'Collapse All' : 'Expand All'}
+          {expandedIds.length > 0 ? tr('Thu gọn tất cả', 'Collapse All') : tr('Mở rộng tất cả', 'Expand All')}
         </button>
       </div>
 
       <div className="card" style={{ overflow: 'hidden' }}>
         {filteredCourses.length === 0 ? (
           <div style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted)' }}>
-            No assigned courses found.
+            {tr('Chưa có khóa học nào được phân công.', 'No assigned courses found.')}
           </div>
         ) : (
           filteredCourses.map((course) => {
@@ -268,7 +274,7 @@ export function InstructorCourseListPage() {
               ? (liveChaptersMap[course.id] || []).map((ch) => ({
                   ...ch,
                   chapter_id: ch.id,
-                  chapter_name: `${ch.position}. ${ch.title}`
+                  chapter_name: `${ch.position}. ${localizeText(ch.title)}`
                 }))
               : chapters
                   .filter((ch) => Number(ch.course_id) === Number(course.id))
@@ -289,7 +295,7 @@ export function InstructorCourseListPage() {
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <span className={`badge-pill ${course.status === 1 ? 'badge-active' : 'badge-inactive'}`}>
-                      {course.status === 1 ? 'Active' : 'Hidden'}
+                      {course.status === 1 ? tr('Đang mở', 'Active') : tr('Đã ẩn', 'Hidden')}
                     </span>
                     <span style={{ fontSize: '15.5px', fontWeight: 500 }}>{course.label}</span>
                   </div>
@@ -311,14 +317,14 @@ export function InstructorCourseListPage() {
                           onClick={() => openCourseStudents(course)}
                           style={{ background: 'transparent', color: '#198754', border: '1px solid #198754', borderRadius: '5px', padding: '6px 12px', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                         >
-                          <Users size={14} /> Student List
+                          <Users size={14} /> {tr('Danh sách học viên', 'Student List')}
                         </button>
                         <button
                           type="button"
                           onClick={() => openAddChapter(course.id)}
                           style={{ background: '#0d6efd', color: '#fff', border: 'none', borderRadius: '5px', padding: '6px 12px', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                         >
-                          <Plus size={14} /> Add Chapter
+                          <Plus size={14} /> {tr('Thêm chương mới', 'Add Chapter')}
                         </button>
                       </div>
                     </div>
@@ -345,13 +351,22 @@ export function InstructorCourseListPage() {
                             )}
                           </div>
 
-                          <div className="action-btn-group">
-                            <button type="button" className="action-icon-btn edit" onClick={() => openEditChapter(ch)} title="Edit Chapter">
-                              <Edit3 size={14} />
-                            </button>
-                            <button type="button" className="action-icon-btn delete" onClick={() => handleDeleteChapter(course.id, ch.chapter_id)} title="Delete Chapter">
-                              <Trash2 size={14} />
-                            </button>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <Link
+                              to={`/instructor/chapter/${ch.chapter_id}`}
+                              className="btn btn-outline-primary btn-sm"
+                              style={{ fontSize: '12.5px', padding: '5px 11px' }}
+                            >
+                              📹 {tr('Bài giảng & Video', 'Lessons & Videos')}
+                            </Link>
+                            <div className="action-btn-group">
+                              <button type="button" className="action-icon-btn edit" onClick={() => openEditChapter(ch)} title={tr('Sửa chương', 'Edit Chapter')}>
+                                <Edit3 size={14} />
+                              </button>
+                              <button type="button" className="action-icon-btn delete" onClick={() => handleDeleteChapter(course.id, ch.chapter_id)} title={tr('Xóa chương', 'Delete Chapter')}>
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
                           </div>
                         </div>
                       ))}

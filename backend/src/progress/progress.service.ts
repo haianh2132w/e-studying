@@ -50,14 +50,20 @@ export class ProgressService {
       status: 'PUBLISHED',
       chapter: { status: 'PUBLISHED', courseId },
     };
-    const [total, completed] = await this.prisma.$transaction([
+    const [total, completedRows] = await this.prisma.$transaction([
       this.prisma.lesson.count({ where: lessonWhere }),
-      this.prisma.lessonProgress.count({ where: { userId: user.id, lesson: lessonWhere } }),
+      this.prisma.lessonProgress.findMany({
+        where: { userId: user.id, lesson: lessonWhere },
+        select: { lessonId: true },
+      }),
     ]);
+    const completedLessonIds = completedRows.map((r) => r.lessonId);
+    const completed = completedLessonIds.length;
     return {
       courseId,
       totalLessons: total,
       completedLessons: completed,
+      completedLessonIds,
       percent: total === 0 ? 0 : Math.round((completed / total) * 100),
     };
   }
