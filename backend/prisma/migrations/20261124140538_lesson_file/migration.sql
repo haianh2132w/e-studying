@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE `Lesson` ADD COLUMN `fileKey` VARCHAR(100) NULL,
+    ADD COLUMN `fileName` VARCHAR(255) NULL;

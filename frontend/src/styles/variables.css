@@ -1,0 +1,86 @@
+:root {
+  --primary: #0066ff;
+  --primary-dark: #0052cc;
+  --primary-light: #eef5ff;
+  --success: #16a34a;
+  --success-dark: #15803d;
+  --warning: #f59e0b;
+  --danger: #dc2626;
+  --info: #0dcaf0;
+  --navy-footer: #0b2259;
+  --sidebar-dark: #0f0f0f;
+  --bg-page: #f5f7fb;
+  --bg-card: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --card-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  --card-shadow-hover: 0 12px 28px rgba(15, 23, 42, 0.12);
+  --focus-ring: #0066ff;
+  --toast-success: #15803d;
+  --toast-error: #b91c1c;
+  --toast-info: #0369a1;
+  --text-on-warning: #1f2937;
+
+  /* Harmonious Cobalt/Navy-Blue identity for Classes (matches primary #0066ff family) */
+  --class-accent: #1d4ed8;
+  --class-solid: #1d4ed8;
+  --class-soft: rgba(29, 78, 216, 0.10);
+  --class-border: rgba(29, 78, 216, 0.24);
+
+  /* Adaptive semantic status & Flashcard tokens (Light Mode) */
+  --bg-subtle: #f8fafc;
+  --badge-green-bg: rgba(22, 163, 74, 0.12);
+  --badge-green-text: #15803d;
+  --badge-green-border: rgba(22, 163, 74, 0.30);
+  --badge-amber-bg: rgba(217, 119, 6, 0.12);
+  --badge-amber-text: #b45309;
+  --badge-amber-border: rgba(217, 119, 6, 0.32);
+  --badge-red-bg: rgba(220, 38, 38, 0.10);
+  --badge-red-text: #b91c1c;
+  --badge-red-border: rgba(220, 38, 38, 0.28);
+  --badge-blue-bg: rgba(0, 102, 255, 0.10);
+  --badge-blue-text: #1d4ed8;
+
+  /* Flashcard Answer Face — soft ice-blue harmonious with primary #0066ff */
+  --fc-answer-bg: #f0f6ff;
+  --fc-answer-border: #bfdbfe;
+  --fc-answer-text: #0f172a;
+  --fc-answer-accent: #1d4ed8;
+}
+
+body.dark-mode {
+  --bg-page: #0b1120;
+  --bg-card: #1e293b;
+  --bg-subtle: rgba(148, 163, 184, 0.08);
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-color: #334155;
+  --primary-light: rgba(59, 130, 246, 0.18);
+  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  --focus-ring: #60a5fa;
+  --primary: #3b82f6;
+  --primary-dark: #2563eb;
+
+  --class-accent: #60a5fa;
+  --class-solid: #2563eb;
+  --class-soft: rgba(59, 130, 246, 0.16);
+  --class-border: rgba(96, 165, 250, 0.30);
+
+  --badge-green-bg: rgba(34, 197, 94, 0.16);
+  --badge-green-text: #4ade80;
+  --badge-green-border: rgba(34, 197, 94, 0.35);
+  --badge-amber-bg: rgba(245, 158, 11, 0.16);
+  --badge-amber-text: #fbbf24;
+  --badge-amber-border: rgba(245, 158, 11, 0.35);
+  --badge-red-bg: rgba(248, 113, 113, 0.16);
+  --badge-red-text: #f87171;
+  --badge-red-border: rgba(248, 113, 113, 0.35);
+  --badge-blue-bg: rgba(59, 130, 246, 0.18);
+  --badge-blue-text: #60a5fa;
+
+  --fc-answer-bg: #172554;
+  --fc-answer-border: #1e40af;
+  --fc-answer-text: #f1f5f9;
+  --fc-answer-accent: #93c5fd;
+}
