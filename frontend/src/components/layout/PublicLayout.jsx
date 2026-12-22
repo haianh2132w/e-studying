@@ -15,7 +15,8 @@ import {
   Shield,
   Search,
   Menu,
-  X
+  X,
+  LifeBuoy
 } from 'lucide-react';
 import { useApp, formatVND } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -64,7 +65,8 @@ export default function PublicLayout({ children, hideFooter = false }) {
     { to: '/public-courses', label: tr('Khóa học', 'Course') },
     { to: '/public-classes', label: tr('Lớp học', 'Class') },
     { to: '/flashcards', label: 'Flashcard' },
-    { to: '/blog', label: 'Blog' }
+    { to: '/blog', label: 'Blog' },
+    { to: '/support', label: tr('Hỗ trợ', 'Support') }
   ];
 
   const personalNavItems = currentUser
@@ -340,6 +342,14 @@ export default function PublicLayout({ children, hideFooter = false }) {
                     <FileText size={16} /> {tr('Bài viết & Bản nháp', 'My Posters & Drafts')}
                   </Link>
 
+                  <Link
+                    to="/support"
+                    onClick={() => setDropdownOpen(false)}
+                    style={dropdownItemStyle}
+                  >
+                    <LifeBuoy size={16} /> {tr('Hỗ trợ & Ticket', 'Support Tickets')}
+                  </Link>
+
                   <div style={{ borderTop: '1px solid var(--border-color)', marginTop: '4px', paddingTop: '4px' }}>
                     <button
                       type="button"
@@ -520,6 +530,12 @@ export default function PublicLayout({ children, hideFooter = false }) {
                 </li>
                 <li>
                   <MapPin size={15} color="#f43f5e" /> {tr('18 Hoàng Quốc Việt, Hà Nội', '18 Hoang Quoc Viet, Ha Noi')}
+                </li>
+                <li>
+                  <LifeBuoy size={15} color="#38bdf8" />{' '}
+                  <Link to="/support" style={{ color: 'inherit', textDecoration: 'underline' }}>
+                    {tr('Gửi Ticket hỗ trợ', 'Submit Support Ticket')}
+                  </Link>
                 </li>
               </ul>
             </div>

@@ -34,7 +34,8 @@ import {
   MyCoursesPage,
   MyClassesPage,
   MyClassDetailsPage,
-  MyEnrollmentsPage
+  MyEnrollmentsPage,
+  SupportTicketsPage
 } from '../pages/student';
 
 import {
@@ -51,7 +52,8 @@ import {
   AdminClassListPage,
   AdminSettingListPage,
   AdminPosterListPage,
-  AdminSecurityAuditPage
+  AdminSecurityAuditPage,
+  AdminTicketListPage
 } from '../pages/admin';
 
 export default function AppRoutes() {
@@ -71,6 +73,7 @@ export default function AppRoutes() {
       <Route path="/public-classes" element={<PublicClassesPage />} />
       <Route path="/public-class-details/:id" element={<PublicClassDetailsPage />} />
       <Route path="/flashcards" element={<FlashcardsPage />} />
+      <Route path="/support" element={<SupportTicketsPage />} />
 
       {/* Blog Routes */}
       <Route path="/blog" element={<BlogListPage />} />
@@ -242,6 +245,14 @@ export default function AppRoutes() {
         element={
           <RequireRole minRole="Admin">
             <AdminSecurityAuditPage />
+          </RequireRole>
+        }
+      />
+      <Route
+        path="/admin/tickets"
+        element={
+          <RequireRole minRole="Admin">
+            <AdminTicketListPage />
           </RequireRole>
         }
       />

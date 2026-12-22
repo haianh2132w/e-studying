@@ -14,7 +14,8 @@ import {
   FileText,
   ShieldAlert,
   LogOut,
-  User
+  User,
+  LifeBuoy
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -67,12 +68,14 @@ export default function DashboardLayout({ mode = 'admin', children }) {
     { to: '/admin/classes', label: tr('Lớp học', 'Classes'), icon: <Monitor size={17} /> },
     { to: '/admin/settings', label: tr('Cài đặt', 'Settings'), icon: <Tag size={17} /> },
     { to: '/admin/posters', label: tr('Bài viết', 'Posters'), icon: <FileText size={17} /> },
+    { to: '/admin/tickets', label: tr('Hỗ trợ (Ticket)', 'Support Tickets'), icon: <LifeBuoy size={17} /> },
     { to: '/admin/security', label: tr('Bảo mật & Nhật ký', 'Security & Audit'), icon: <ShieldAlert size={17} /> }
   ];
 
   const instructorNavItems = [
     { to: '/instructor/classes', label: tr('Danh sách lớp', 'Class List'), icon: <Monitor size={17} /> },
-    { to: '/instructor/courses', label: tr('Danh sách khóa học', 'Course List'), icon: <BookOpen size={17} /> }
+    { to: '/instructor/courses', label: tr('Danh sách khóa học', 'Course List'), icon: <BookOpen size={17} /> },
+    { to: '/support', label: tr('Gửi Ticket hỗ trợ', 'Support Tickets'), icon: <LifeBuoy size={17} /> }
   ];
 
   const navItems = mode === 'admin' ? adminNavItems : instructorNavItems;
