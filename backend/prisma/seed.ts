@@ -1441,6 +1441,46 @@ async function main() {
     }
   }
 
+  // ─── 9. Ticket hỗ trợ mẫu (idempotent, không xóa dữ liệu hiện có) ────────────
+  const adminUser = await prisma.user.findUnique({ where: { email: 'admin@programmize.local' } });
+  const sampleTicketSubject = 'Không truy cập được video bài học sau khi thanh toán';
+  if (adminUser && studentIds[0]) {
+    const existingTicket = await prisma.supportTicket.findFirst({
+      where: { subject: sampleTicketSubject },
+      select: { id: true },
+    });
+    if (!existingTicket) {
+      const resolvedTime = new Date();
+      await prisma.supportTicket.create({
+        data: {
+          userId: studentIds[0],
+          subject: sampleTicketSubject,
+          category: 'PAYMENT',
+          priority: 'HIGH',
+          status: 'RESOLVED',
+          description: 'Mình đã thanh toán khóa học qua QR nhưng tải lại trang vẫn chưa vào được bài học.',
+          resolutionNote: 'Đã kiểm tra giao dịch QR thành công và kích hoạt trạng thái Enrollment ACTIVE cho học viên.',
+          resolvedById: adminUser.id,
+          resolvedAt: resolvedTime,
+          messages: {
+            create: [
+              {
+                senderId: studentIds[0],
+                isAdmin: false,
+                content: 'Nhờ Admin kiểm tra giúp mình giao dịch vừa chuyển khoản ạ.',
+              },
+              {
+                senderId: adminUser.id,
+                isAdmin: true,
+                content: 'Admin đã xác nhận giao dịch thành công và mở quyền học cho bạn. Bạn tải lại trang để vào học nhé!',
+              },
+            ],
+          },
+        },
+      });
+    }
+  }
+
   console.log('✅ Seed hoàn tất:');
   console.log('   - 3 giảng viên');
   console.log('   - 12 khóa học (mỗi khóa có chapter, bài học và quiz)');
@@ -1448,6 +1488,7 @@ async function main() {
   console.log('   - 4 bộ flashcard mẫu');
   console.log('   - 2 bài viết mẫu');
   console.log('   - 5 học sinh (kèm enrollment và payment mẫu)');
+  console.log('   - 1 ticket hỗ trợ đã giải quyết mẫu (không ghi đè ticket hiện có)');
 }
 
 main().finally(() => prisma.$disconnect());

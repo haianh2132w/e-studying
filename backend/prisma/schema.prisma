@@ -44,6 +44,25 @@ enum TokenType {
   VERIFY_EMAIL 
   RESET_PASSWORD 
 }
+enum TicketCategory {
+  TECHNICAL
+  PAYMENT
+  COURSE
+  ACCOUNT
+  OTHER
+}
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
 
 
 
@@ -88,6 +107,9 @@ model User {
   flashcardDecks    FlashcardDeck[]
   flashcardProgress FlashcardProgress[]
   courseReviews     CourseReview[]
+  tickets           SupportTicket[] @relation("UserTickets")
+  resolvedTickets   SupportTicket[] @relation("AdminResolvedTickets")
+  ticketMessages    TicketMessage[] @relation("UserTicketMessages")
 }
 
 model AuthToken {
@@ -413,4 +435,38 @@ model CourseReview {
   updatedAt DateTime @updatedAt
   @@unique([courseId, userId])
   @@index([courseId, createdAt])
+}
+
+model SupportTicket {
+  id           Int             @id @default(autoincrement())
+  userId       Int
+  user         User            @relation("UserTickets", fields: [userId], references: [id], onDelete: Cascade)
+  subject      String          @db.VarChar(200)
+  category     TicketCategory  @default(OTHER)
+  priority     TicketPriority  @default(MEDIUM)
+  status       TicketStatus    @default(OPEN)
+  description    String          @db.Text
+  resolutionNote String?         @db.Text
+  archivedAt     DateTime?
+  resolvedById   Int?
+  resolvedBy     User?           @relation("AdminResolvedTickets", fields: [resolvedById], references: [id], onDelete: SetNull)
+  resolvedAt     DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  messages       TicketMessage[]
+  @@index([userId, createdAt])
+  @@index([status, priority, createdAt])
+  @@index([archivedAt, status, updatedAt])
+}
+
+model TicketMessage {
+  id        Int           @id @default(autoincrement())
+  ticketId  Int
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  senderId  Int
+  sender    User          @relation("UserTicketMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  isAdmin   Boolean       @default(false)
+  content   String        @db.Text
+  createdAt DateTime      @default(now())
+  @@index([ticketId, createdAt])
 }

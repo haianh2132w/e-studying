@@ -33,6 +33,7 @@ import { CloudinaryModule } from './cloudinary/cloudinary.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { FlashcardsModule } from './flashcards/flashcards.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
+import { TicketsModule } from './tickets/tickets.module.js';
 
 
 @Module({
@@ -63,6 +64,7 @@ import { ReviewsModule } from './reviews/reviews.module.js';
     PaymentsModule,
     FlashcardsModule,
     ReviewsModule,
+    TicketsModule,
     
   ],
   controllers: [AppController],
