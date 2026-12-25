@@ -15,7 +15,8 @@ import {
   PublicCourseDetailsPage,
   PublicClassesPage,
   PublicClassDetailsPage,
-  FlashcardsPage
+  FlashcardsPage,
+  SupportPage
 } from '../pages/public';
 
 import {
@@ -54,7 +55,8 @@ import {
   AdminClassListPage,
   AdminSettingListPage,
   AdminPosterListPage,
-  AdminSecurityAuditPage
+  AdminSecurityAuditPage,
+  AdminSupportListPage
 } from '../pages/admin';
 
 export default function AppRoutes() {
@@ -74,6 +76,7 @@ export default function AppRoutes() {
       <Route path="/public-classes" element={<PublicClassesPage />} />
       <Route path="/public-class-details/:id" element={<PublicClassDetailsPage />} />
       <Route path="/flashcards" element={<FlashcardsPage />} />
+      <Route path="/support" element={<SupportPage />} />
 
       {/* Blog Routes */}
       <Route path="/blog" element={<BlogListPage />} />
@@ -269,6 +272,14 @@ export default function AppRoutes() {
         element={
           <RequireRole minRole="Admin">
             <AdminSecurityAuditPage />
+          </RequireRole>
+        }
+      />
+      <Route
+        path="/admin/support"
+        element={
+          <RequireRole minRole="Admin">
+            <AdminSupportListPage />
           </RequireRole>
         }
       />

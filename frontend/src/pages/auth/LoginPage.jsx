@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, AlertTriangle, Info, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -26,6 +26,30 @@ export function LoginPage() {
   const [lockSecondsLeft, setLockSecondsLeft] = useState(0);
   const googleBtnRef = useRef(null);
   const navigate = useNavigate();
+  const location = useLocation();
+  const rawFrom = location.state?.from;
+  const redirectTo =
+    typeof rawFrom === 'string' && rawFrom.startsWith('/') && !rawFrom.startsWith('//')
+      ? rawFrom
+      : null;
+
+  const navigateAfterLogin = (role) => {
+    if (redirectTo) {
+      if (role === 'Admin' && redirectTo === '/support') {
+        navigate('/admin/support');
+        return;
+      }
+      navigate(redirectTo);
+      return;
+    }
+    if (role === 'Admin') {
+      navigate('/admin/dashboard');
+    } else if (role === 'Instructor') {
+      navigate('/instructor/dashboard');
+    } else {
+      navigate('/');
+    }
+  };
 
   useEffect(() => {
     if (!lockoutUntil) {
@@ -66,13 +90,7 @@ export function LoginPage() {
             return;
           }
           setErrorMsg('');
-          if (res.user.role === 'Admin') {
-            navigate('/admin/dashboard');
-          } else if (res.user.role === 'Instructor') {
-            navigate('/instructor/dashboard');
-          } else {
-            navigate('/');
-          }
+          navigateAfterLogin(res.user.role);
         },
       });
       googleBtnRef.current.innerHTML = '';
@@ -124,13 +142,7 @@ export function LoginPage() {
       return;
     }
     setErrorMsg('');
-    if (res.user.role === 'Admin') {
-      navigate('/admin/dashboard');
-    } else if (res.user.role === 'Instructor') {
-      navigate('/instructor/dashboard');
-    } else {
-      navigate('/');
-    }
+    navigateAfterLogin(res.user.role);
   };
 
   return (

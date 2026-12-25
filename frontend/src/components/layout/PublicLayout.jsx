@@ -15,7 +15,8 @@ import {
   Shield,
   Search,
   Menu,
-  X
+  X,
+  LifeBuoy
 } from 'lucide-react';
 import { useApp, formatVND } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -64,7 +65,8 @@ export default function PublicLayout({ children, hideFooter = false }) {
     { to: '/public-courses', label: tr('Khóa học', 'Course') },
     { to: '/public-classes', label: tr('Lớp học', 'Class') },
     { to: '/flashcards', label: 'Flashcard' },
-    { to: '/blog', label: 'Blog' }
+    { to: '/blog', label: 'Blog' },
+    { to: '/support', label: tr('Hỗ trợ', 'Support') }
   ];
 
   const personalNavItems = !currentUser
@@ -371,6 +373,16 @@ export default function PublicLayout({ children, hideFooter = false }) {
                     <FileText size={16} /> {tr('Bài viết & Bản nháp', 'My Posters & Drafts')}
                   </Link>
 
+                  {(currentUser.role === 'Student' || currentUser.role === 'Instructor') && (
+                    <Link
+                      to="/support"
+                      onClick={() => setDropdownOpen(false)}
+                      style={dropdownItemStyle}
+                    >
+                      <LifeBuoy size={16} /> {tr('Hỗ trợ người dùng', 'User Support')}
+                    </Link>
+                  )}
+
                   <div style={{ borderTop: '1px solid var(--border-color)', marginTop: '4px', paddingTop: '4px' }}>
                     <button
                       type="button"
@@ -551,6 +563,11 @@ export default function PublicLayout({ children, hideFooter = false }) {
                 </li>
                 <li>
                   <MapPin size={15} color="#f43f5e" /> {tr('18 Hoàng Quốc Việt, Hà Nội', '18 Hoang Quoc Viet, Ha Noi')}
+                </li>
+                <li>
+                  <Link to="/support" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'inherit' }}>
+                    <LifeBuoy size={15} color="#38bdf8" /> {tr('Trung tâm hỗ trợ', 'Support Center')}
+                  </Link>
                 </li>
               </ul>
             </div>

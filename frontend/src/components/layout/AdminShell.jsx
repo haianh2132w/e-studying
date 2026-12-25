@@ -7,7 +7,8 @@ import {
   Layers,
   Tag,
   FileText,
-  ShieldAlert
+  ShieldAlert,
+  LifeBuoy
 } from 'lucide-react';
 import PublicLayout from './PublicLayout';
 import { useLanguage } from '../../context/LanguageContext';
@@ -35,6 +36,7 @@ export default function AdminShell({ children }) {
       label: tr('Hệ thống', 'System'),
       items: [
         { to: '/admin/accounts', label: tr('Tài khoản', 'Accounts'), icon: <Users size={16} /> },
+        { to: '/admin/support', label: tr('Hỗ trợ người dùng', 'Support Requests'), icon: <LifeBuoy size={16} /> },
         { to: '/admin/security', label: tr('Bảo mật & Nhật ký', 'Security & Audit'), icon: <ShieldAlert size={16} /> }
       ]
     }

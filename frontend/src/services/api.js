@@ -243,6 +243,11 @@ export const api = {
     resetProgress: (deckId) => request(`/flashcards/${deckId}/reset`, { method: 'POST' }),
   },
 
+  support: {
+    create: (payload) => request('/support-requests', { method: 'POST', body: payload }),
+    listMine: (params) => request('/support-requests/me', { params }),
+  },
+
   admin: {
     dashboard: () => request('/admin/dashboard'),
     listUsers: (params) => request('/admin/users', { params }),
@@ -279,5 +284,8 @@ export const api = {
     listPosts: (params) => request('/admin/posts', { params }),
     deletePost: (id, reason) => request(`/admin/posts/${id}`, { method: 'DELETE', body: { reason } }),
     auditLogs: (params) => request('/admin/audit-logs', { params }),
+    listSupportRequests: (params) => request('/admin/support-requests', { params }),
+    getSupportRequest: (id) => request(`/admin/support-requests/${id}`),
+    handleSupportRequest: (id, payload) => request(`/admin/support-requests/${id}`, { method: 'PATCH', body: payload }),
   },
 };
