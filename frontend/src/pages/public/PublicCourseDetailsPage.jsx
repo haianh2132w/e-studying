@@ -23,20 +23,14 @@ import PublicLayout from '../../components/layout/PublicLayout';
 import CourseReviewsSection from '../../components/common/CourseReviewsSection';
 import { RatingBadge } from '../../components/common/RatingStars';
 import { useApp, formatVND } from '../../context/AppContext';
-<<<<<<< HEAD
 import { useLanguage } from '../../context/LanguageContext';
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import { api } from '../../services/api';
 import { adaptCourse, adaptClass } from '../../services/adapters';
 
 export function PublicCourseDetailsPage() {
   const { id } = useParams();
   const { isLive, courses, chapters, lessons, quizzes, currentUser, isEnrolled } = useApp();
-<<<<<<< HEAD
   const { tr, localizeCourse } = useLanguage();
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const [liveDetail, setLiveDetail] = useState(null);
   const [openChapterIds, setOpenChapterIds] = useState([]);
   const [reviewSummary, setReviewSummary] = useState(null);
@@ -63,18 +57,11 @@ export function PublicCourseDetailsPage() {
   }, [isLive, id]);
 
   const fallbackCourse = courses.find((c) => Number(c.id) === Number(id)) || courses[0];
-<<<<<<< HEAD
   const localizedLiveDetail = liveDetail ? localizeCourse(liveDetail) : null;
   const course = isLive && localizedLiveDetail ? localizedLiveDetail : fallbackCourse;
 
   const courseChapters = isLive && localizedLiveDetail?.chapters
     ? localizedLiveDetail.chapters.map((ch) => ({
-=======
-  const course = isLive && liveDetail ? liveDetail : fallbackCourse;
-
-  const courseChapters = isLive && liveDetail?.chapters
-    ? liveDetail.chapters.map((ch) => ({
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         chapter_id: ch.id,
         chapter_name: ch.title,
         description: ch.description,
@@ -118,11 +105,7 @@ export function PublicCourseDetailsPage() {
       <PublicLayout>
         <div className="container-main">
           <div className="card" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
-<<<<<<< HEAD
             {tr('Đang tải chi tiết khóa học...', 'Loading course details...')}
-=======
-            Loading course details...
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           </div>
         </div>
       </PublicLayout>
@@ -179,38 +162,22 @@ export function PublicCourseDetailsPage() {
                 />
               </div>
               <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#0066ff', marginBottom: '10px' }}>
-<<<<<<< HEAD
                 {tr('Mô tả khóa học', 'Course Description')}
-=======
-                Course Description
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               </h2>
               <p style={{ fontSize: '15px', lineHeight: 1.6 }}>{course.description}</p>
               {course.objectives && (
                 <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginTop: '10px' }}>
-<<<<<<< HEAD
                   <strong>{tr('Mục tiêu khóa học', 'Objectives')}:</strong> {course.objectives}
                 </p>
               )}
               <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px solid var(--border-color)', fontSize: '13.5px', color: 'var(--text-muted)' }}>
                 <strong>{tr('Giảng viên', 'Instructor')}:</strong> {course.instructor_name} {course.instructor_bio ? `— ${course.instructor_bio}` : ''}
-=======
-                  <strong>Objectives:</strong> {course.objectives}
-                </p>
-              )}
-              <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px solid var(--border-color)', fontSize: '13.5px', color: 'var(--text-muted)' }}>
-                <strong>Instructor:</strong> {course.instructor_name} {course.instructor_bio ? `— ${course.instructor_bio}` : ''}
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               </div>
             </div>
 
             <div>
               <h2 style={{ fontSize: '24px', fontWeight: 800, color: '#0066ff', marginBottom: '10px' }}>
-<<<<<<< HEAD
                 {tr('Nội dung khóa học (Giáo trình)', 'Course Content (Syllabus)')}
-=======
-                Course Content (Syllabus)
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               </h2>
 
               <div
@@ -224,7 +191,6 @@ export function PublicCourseDetailsPage() {
                 }}
               >
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-<<<<<<< HEAD
                   <Folder size={15} /> {courseChapters.length} {tr('Chương', 'Chapters')}
                 </span>
                 <span>•</span>
@@ -234,17 +200,6 @@ export function PublicCourseDetailsPage() {
                 <span>•</span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                   <Clock size={15} /> {totalMinutes} {tr('phút tổng cộng', 'min total')}
-=======
-                  <Folder size={15} /> {courseChapters.length} Chapters
-                </span>
-                <span>•</span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <PlayCircle size={15} /> {allCourseLessons.length} Lessons
-                </span>
-                <span>•</span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <Clock size={15} /> {totalMinutes} min total
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 </span>
               </div>
 
@@ -294,11 +249,7 @@ export function PublicCourseDetailsPage() {
                               borderRadius: '12px'
                             }}
                           >
-<<<<<<< HEAD
                             {chLessons.length} {tr('Bài học', 'Lessons')}
-=======
-                            {chLessons.length} Lessons
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                           </span>
                         </div>
                         {isOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
@@ -354,11 +305,7 @@ export function PublicCourseDetailsPage() {
                                   <span style={{ fontSize: '14.5px', fontWeight: 500 }}>{lesson.lesson_name}</span>
                                   {lesson.is_preview === 1 && !enrolled && (
                                     <span className="badge-pill" style={{ background: '#e0f2fe', color: '#0284c7', fontSize: '11px' }}>
-<<<<<<< HEAD
                                       {tr('Học thử miễn phí', 'Free Preview')}
-=======
-                                      Free Preview
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                                     </span>
                                   )}
                                 </div>
@@ -366,11 +313,7 @@ export function PublicCourseDetailsPage() {
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--text-muted)', fontSize: '13.5px' }}>
                                   {!canAccess && <Lock size={14} color="#94a3b8" />}
                                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-<<<<<<< HEAD
                                     <Clock size={14} /> {lesson.duration} {tr('phút', 'min')}
-=======
-                                    <Clock size={14} /> {lesson.duration} min
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                                   </span>
                                 </div>
                               </div>
@@ -439,11 +382,7 @@ export function PublicCourseDetailsPage() {
                     gap: '8px'
                   }}
                 >
-<<<<<<< HEAD
                   <CheckCircle2 size={18} /> {tr('Đã sở hữu', 'Owned')}
-=======
-                  <CheckCircle2 size={18} /> Owned
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 </div>
               ) : (
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', marginBottom: '18px' }}>
@@ -453,11 +392,7 @@ export function PublicCourseDetailsPage() {
                     </span>
                   )}
                   <span style={{ color: '#198754', fontSize: '34px', fontWeight: 800, textDecoration: 'underline' }}>
-<<<<<<< HEAD
                     {course.sale_price === 0 ? tr('MIỄN PHÍ', 'FREE') : formatVND(course.sale_price)}
-=======
-                    {course.sale_price === 0 ? 'FREE' : formatVND(course.sale_price)}
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                   </span>
                 </div>
               )}
@@ -470,7 +405,6 @@ export function PublicCourseDetailsPage() {
               >
                 {enrolled ? (
                   <>
-<<<<<<< HEAD
                     <PlayCircle size={20} /> {tr('Vào học ngay', 'Learn')}
                   </>
                 ) : course.sale_price === 0 ? (
@@ -480,22 +414,10 @@ export function PublicCourseDetailsPage() {
                 ) : (
                   <>
                     <ShoppingCart size={20} /> {tr('Mua khóa học ngay', 'Buy Course Now')}
-=======
-                    <PlayCircle size={20} /> Learn
-                  </>
-                ) : course.sale_price === 0 ? (
-                  <>
-                    <CheckCircle2 size={20} /> Enroll for Free
-                  </>
-                ) : (
-                  <>
-                    <ShoppingCart size={20} /> Buy Course Now
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                   </>
                 )}
               </button>
 
-<<<<<<< HEAD
               <h4 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '14px' }}>{tr('Khóa học này bao gồm:', 'This course includes:')}</h4>
               <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '11px', fontSize: '14px' }}>
                 <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -517,29 +439,6 @@ export function PublicCourseDetailsPage() {
                 <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <CheckCircle2 size={17} color="#198754" fill="#dcfce7" />
                   <span>{tr('Bài kiểm tra trắc nghiệm tương tác', 'Interactive Quizzes')}</span>
-=======
-              <h4 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '14px' }}>This course includes:</h4>
-              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '11px', fontSize: '14px' }}>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <CheckCircle2 size={17} color="#198754" fill="#dcfce7" />
-                  <span>{totalMinutes} min of Content</span>
-                </li>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <CheckCircle2 size={17} color="#198754" fill="#dcfce7" />
-                  <span>{courseChapters.length} Chapters</span>
-                </li>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <CheckCircle2 size={17} color="#198754" fill="#dcfce7" />
-                  <span>{allCourseLessons.length} Lessons</span>
-                </li>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <CheckCircle2 size={17} color="#198754" fill="#dcfce7" />
-                  <span>Video Lectures &amp; Downloadable Docs</span>
-                </li>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <CheckCircle2 size={17} color="#198754" fill="#dcfce7" />
-                  <span>Interactive Quizzes</span>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 </li>
               </ul>
             </div>

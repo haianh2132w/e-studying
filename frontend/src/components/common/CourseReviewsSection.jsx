@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { MessageSquare, Trash2, Star } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-<<<<<<< HEAD
 import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../services/api';
 import { StarRating } from './RatingStars';
@@ -16,12 +15,6 @@ const RATING_LABELS_VI = {
 };
 
 const RATING_LABELS_EN = {
-=======
-import { api } from '../../services/api';
-import { StarRating } from './RatingStars';
-
-const RATING_LABELS = {
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   1: 'Poor',
   2: 'Fair',
   3: 'Good',
@@ -34,11 +27,8 @@ const DEFAULT_AVATAR =
 
 export default function CourseReviewsSection({ courseId, onSummaryChange }) {
   const { isLive, currentUser, notify } = useApp();
-<<<<<<< HEAD
   const { tr, isVi } = useLanguage();
   const RATING_LABELS = isVi ? RATING_LABELS_VI : RATING_LABELS_EN;
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const [reviews, setReviews] = useState([]);
   const [summary, setSummary] = useState({
     averageRating: 0,
@@ -161,11 +151,7 @@ export default function CourseReviewsSection({ courseId, onSummaryChange }) {
           gap: '10px',
         }}
       >
-<<<<<<< HEAD
         <MessageSquare size={22} /> {tr('Đánh giá của học viên', 'Student Reviews')} ({summary.totalReviews})
-=======
-        <MessageSquare size={22} /> Student Reviews ({summary.totalReviews})
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       </h2>
 
       {/* Summary Card */}
@@ -188,11 +174,7 @@ export default function CourseReviewsSection({ courseId, onSummaryChange }) {
             <StarRating value={summary.averageRating} size={18} />
           </div>
           <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-<<<<<<< HEAD
             {summary.totalReviews} {tr('đánh giá', summary.totalReviews === 1 ? 'review' : 'reviews')}
-=======
-            {summary.totalReviews} {summary.totalReviews === 1 ? 'review' : 'reviews'}
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           </div>
         </div>
 
@@ -244,36 +226,21 @@ export default function CourseReviewsSection({ courseId, onSummaryChange }) {
         {!currentUser ? (
           <div style={{ fontSize: '14.5px', color: 'var(--text-muted)' }}>
             <Link to="/login" style={{ color: '#0066ff', fontWeight: 600 }}>
-<<<<<<< HEAD
               {tr('Đăng nhập', 'Sign in')}
             </Link>{' '}
             {tr('để viết đánh giá cho khóa học này.', 'to write a review for this course.')}
-=======
-              Sign in
-            </Link>{' '}
-            to write a review for this course.
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           </div>
         ) : !canReview ? (
           <div style={{ fontSize: '14.5px', color: 'var(--text-muted)' }}>
             {currentUser.role !== 'Student'
-<<<<<<< HEAD
               ? tr('Chỉ học viên đã đăng ký mới có thể gửi đánh giá.', 'Only enrolled students can submit course reviews.')
               : tr('Hãy đăng ký khóa học này để chia sẻ đánh giá của bạn.', 'Enroll in this course to share your rating and comment.')}
-=======
-              ? 'Only enrolled students can submit course reviews.'
-              : 'Enroll in this course to share your rating and comment.'}
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           </div>
         ) : (
           <form onSubmit={handleSubmit}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
               <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>
-<<<<<<< HEAD
                 {myReview ? tr('Đánh giá của bạn', 'Your Review') : tr('Viết đánh giá', 'Write a Review')}
-=======
-                {myReview ? 'Your Review' : 'Write a Review'}
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               </h3>
               {myReview && (
                 <button
@@ -290,11 +257,7 @@ export default function CourseReviewsSection({ courseId, onSummaryChange }) {
                     gap: '6px',
                   }}
                 >
-<<<<<<< HEAD
                   <Trash2 size={14} /> {tr('Xóa', 'Delete')}
-=======
-                  <Trash2 size={14} /> Delete
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 </button>
               )}
             </div>
@@ -311,22 +274,14 @@ export default function CourseReviewsSection({ courseId, onSummaryChange }) {
               rows={3}
               required
               maxLength={2000}
-<<<<<<< HEAD
               placeholder={tr('Chia sẻ cảm nhận của bạn về khóa học này...', 'Write your comment about this course...')}
-=======
-              placeholder="Write your comment about this course..."
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               style={{ marginBottom: '12px', resize: 'vertical' }}
             />
 
             <button type="submit" className="btn btn-primary" disabled={submitting}>
-<<<<<<< HEAD
               {submitting ? tr('Đang lưu...', 'Saving...') : myReview ? tr('Cập nhật đánh giá', 'Update Review') : tr('Gửi đánh giá', 'Submit Review')}
-=======
-              {submitting ? 'Saving...' : myReview ? 'Update Review' : 'Submit Review'}
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             </button>
           </form>
         )}
@@ -335,19 +290,11 @@ export default function CourseReviewsSection({ courseId, onSummaryChange }) {
       {/* Review List */}
       {loading && reviews.length === 0 ? (
         <div className="card" style={{ padding: '24px', color: 'var(--text-muted)' }}>
-<<<<<<< HEAD
           {tr('Đang tải đánh giá...', 'Loading reviews...')}
         </div>
       ) : reviews.length === 0 ? (
         <div className="card" style={{ padding: '24px', color: 'var(--text-muted)', textAlign: 'center' }}>
           {tr('Chưa có đánh giá nào. Hãy là người đầu tiên đánh giá khóa học này!', 'No reviews yet. Be the first to review this course!')}
-=======
-          Loading reviews...
-        </div>
-      ) : reviews.length === 0 ? (
-        <div className="card" style={{ padding: '24px', color: 'var(--text-muted)', textAlign: 'center' }}>
-          No reviews yet. Be the first to review this course!
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>

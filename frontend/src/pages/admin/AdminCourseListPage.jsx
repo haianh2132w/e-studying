@@ -4,10 +4,7 @@ import React, {
   useCallback,
   useRef
 } from 'react';
-<<<<<<< HEAD
 import { Link } from 'react-router-dom';
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import {
   Search,
   PlusCircle,
@@ -15,7 +12,6 @@ import {
   Ban,
   FileSpreadsheet,
   X,
-<<<<<<< HEAD
   Download,
   BookOpen,
   Video
@@ -23,30 +19,18 @@ import {
 import AdminShell from '../../components/layout/AdminShell';
 import { useApp, formatVND } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
-=======
-  Download
-} from 'lucide-react';
-import DashboardLayout from '../../components/layout/DashboardLayout';
-import { useApp, formatVND } from '../../context/AppContext';
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import { api } from '../../services/api';
 import { adaptUser, adaptCourse, adaptSetting } from '../../services/adapters';
 
 
 export function AdminCourseListPage() {
   const { isLive, courses, setCourses, users, settings, notify, refreshPublicData } = useApp();
-<<<<<<< HEAD
   const { tr, localizeCourse } = useLanguage();
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const [liveCourses, setLiveCourses] = useState([]);
   const [liveInstructors, setLiveInstructors] = useState([]);
   const [liveCategories, setLiveCategories] = useState([]);
   const [search, setSearch] = useState('');
-<<<<<<< HEAD
   const [categoryFilter, setCategoryFilter] = useState('All');
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const [courseModal, setCourseModal] = useState(null);
   const fileRef = useRef(null);
 
@@ -84,12 +68,8 @@ export function AdminCourseListPage() {
 
   const instructors = isLive ? liveInstructors : users.filter((u) => u.role === 'Instructor');
   const categories = isLive ? liveCategories : settings.filter((s) => s.type_name === 'Course Category' && s.status === 1);
-<<<<<<< HEAD
   const rawList = isLive ? liveCourses.map(localizeCourse) : courses.filter((c) => c.title.toLowerCase().includes(search.toLowerCase()));
   const list = rawList.filter((c) => categoryFilter === 'All' || c.category_name === categoryFilter);
-=======
-  const list = isLive ? liveCourses : courses.filter((c) => c.title.toLowerCase().includes(search.toLowerCase()));
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 
   const openAdd = () => {
     setForm({
@@ -108,11 +88,7 @@ export function AdminCourseListPage() {
 
   const openEdit = (c) => {
     setForm({
-<<<<<<< HEAD
       course_name: c.rawTitle || c.title,
-=======
-      course_name: c.title,
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       category_id: c.category_id || categories[0]?.setting_id || '',
       category_name: c.category_name,
       listed_price: c.listed_price,
@@ -235,7 +211,6 @@ export function AdminCourseListPage() {
     }
   };
 
-<<<<<<< HEAD
   const activeCount = list.filter((c) => c.status === 1).length;
 
   return (
@@ -264,29 +239,10 @@ export function AdminCourseListPage() {
           </button>
           <button type="button" className="btn btn-primary btn-sm" onClick={openAdd}>
             <PlusCircle size={15} /> {tr('Thêm khóa học mới', 'Add New Course')}
-=======
-  return (
-    <DashboardLayout mode="admin">
-      <input ref={fileRef} type="file" accept=".xlsx" style={{ display: 'none' }} onChange={handleImportCoursesFile} />
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
-        <h1 style={{ fontSize: '28px', fontWeight: 800, color: '#0066ff' }}>📓 Course List Management</h1>
-        <div style={{ display: 'flex', gap: '10px' }}>
-          {isLive && (
-            <a href={api.instructor.templateUrl('courses')} className="btn btn-light btn-sm">
-              <Download size={14} /> Template .xlsx
-            </a>
-          )}
-          <button type="button" className="btn btn-light btn-sm" onClick={() => (isLive ? fileRef.current?.click() : notify('Imported demo courses!', 'success'))}>
-            <FileSpreadsheet size={15} color="#16a34a" /> Import Courses (.xlsx)
-          </button>
-          <button type="button" className="btn btn-success btn-sm" onClick={openAdd}>
-            <PlusCircle size={15} /> Add New Course
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           </button>
         </div>
       </div>
 
-<<<<<<< HEAD
       {/* Compact Overview Strip */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px', marginBottom: '20px' }}>
         <div className="card" style={{ padding: '15px 18px', borderTop: '3px solid var(--primary)' }}>
@@ -340,31 +296,12 @@ export function AdminCourseListPage() {
               <th>{tr('HỌC PHÍ', 'PRICE')}</th>
               <th>{tr('TRẠNG THÁI', 'STATUS')}</th>
               <th>{tr('THAO TÁC', 'ACTIONS')}</th>
-=======
-      <div className="card" style={{ padding: '22px' }}>
-        <div style={{ marginBottom: '16px', maxWidth: '360px' }}>
-          <input type="text" className="form-control" placeholder="Search courses by title..." value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
-
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th style={{ textAlign: 'left' }}>COURSE TITLE</th>
-              <th>CATEGORY</th>
-              <th>ASSIGNED INSTRUCTOR</th>
-              <th>PRICE</th>
-              <th>SALE PRICE</th>
-              <th>STATUS</th>
-              <th>ACTIONS</th>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             </tr>
           </thead>
           <tbody>
             {list.map((c) => (
               <tr key={c.id}>
                 <td>{c.id}</td>
-<<<<<<< HEAD
                 <td style={{ textAlign: 'left', fontWeight: 700 }}>
                   <Link to={`/instructor/course/${c.id}`} style={{ color: 'var(--text-main)' }}>
                     {c.title}
@@ -399,28 +336,13 @@ export function AdminCourseListPage() {
                     </Link>
                     <button type="button" className="action-icon-btn edit" onClick={() => openEdit(c)} title={tr('Sửa thông tin khóa học', 'Edit course')}><Edit3 size={14} /></button>
                     <button type="button" className="action-icon-btn toggle" onClick={() => handleToggleStatus(c)} title={tr('Bật / Ẩn khóa học', 'Toggle visibility')}><Ban size={14} /></button>
-=======
-                <td style={{ textAlign: 'left', fontWeight: 700 }}>{c.title}</td>
-                <td>{c.category_name}</td>
-                <td>{c.instructor_name}</td>
-                <td style={{ color: '#94a3b8' }}>{formatVND(c.listed_price)}</td>
-                <td style={{ fontWeight: 700, color: '#16a34a' }}>{c.sale_price === 0 ? 'FREE' : formatVND(c.sale_price)}</td>
-                <td><span className={`badge-pill ${c.status === 1 ? 'badge-active' : 'badge-inactive'}`}>{c.status === 1 ? 'Active' : 'Inactive'}</span></td>
-                <td>
-                  <div className="action-btn-group">
-                    <button type="button" className="action-icon-btn edit" onClick={() => openEdit(c)}><Edit3 size={14} /></button>
-                    <button type="button" className="action-icon-btn toggle" onClick={() => handleToggleStatus(c)}><Ban size={14} /></button>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                   </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-<<<<<<< HEAD
         </div>
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       </div>
 
       {courseModal && (
@@ -495,11 +417,7 @@ export function AdminCourseListPage() {
           </div>
         </div>
       )}
-<<<<<<< HEAD
     </AdminShell>
-=======
-    </DashboardLayout>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   );
 }
 

@@ -65,7 +65,6 @@ export class InstructorChaptersService {
         ...CHAPTER_SELECT,
         lessons: {
           orderBy: { position: 'asc' },
-<<<<<<< HEAD
           select: {
             id: true,
             title: true,
@@ -77,9 +76,6 @@ export class InstructorChaptersService {
             isPreview: true,
             status: true,
           },
-=======
-          select: { id: true, title: true, type: true, durationMin: true, position: true, isPreview: true, status: true },
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         },
         quizzes: {
           orderBy: { id: 'asc' },

@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 import {
   Body,
   Controller,
@@ -17,11 +17,6 @@ import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { Public } from '../common/decorators/public.decorator.js';
-=======
-import { Body, Controller, Get, HttpCode, Patch,Delete,Post,UploadedFile,UseInterceptors } from '@nestjs/common';
-import { Throttle } from '@nestjs/throttler';
-import { CurrentUser } from '../common/decorators/current-user.decorator.js';
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import { UsersService } from './users.service.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
@@ -30,7 +25,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 export class UsersController {
   constructor(private readonly users: UsersService) { }
 
-<<<<<<< HEAD
+
   @Public()
   @Get('avatars/:key')
   async getAvatar(@Param('key') key: string, @Res({ passthrough: true }) res: Response) {
@@ -43,8 +38,7 @@ export class UsersController {
     return new StreamableFile(file.stream);
   }
 
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
+
   @Get('me')
   getMe(@CurrentUser() user: { id: number }) {
     return this.users.getMe(user.id);

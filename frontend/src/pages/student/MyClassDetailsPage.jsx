@@ -19,7 +19,6 @@ import {
 import PublicLayout from '../../components/layout/PublicLayout';
 import FlashcardStudyPlayer from '../../components/common/FlashcardStudyPlayer';
 import { useApp } from '../../context/AppContext';
-<<<<<<< HEAD
 import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../services/api';
 import { adaptClass, adaptFlashcardDeck } from '../../services/adapters';
@@ -29,14 +28,6 @@ import { getVideoEmbedInfo } from '../../utils/videoEmbed';
 export function MyClassDetailsPage() {
   const { id } = useParams();
   const { tr, localizeClass, localizeDeck } = useLanguage();
-=======
-import { api } from '../../services/api';
-import { adaptClass, adaptFlashcardDeck } from '../../services/adapters';
-import { safeHttpUrl } from '../../utils/security';
-
-export function MyClassDetailsPage() {
-  const { id } = useParams();
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const {
     isLive,
     classes,
@@ -51,11 +42,8 @@ export function MyClassDetailsPage() {
 
   const [liveCls, setLiveCls] = useState(null);
   const [liveDecks, setLiveDecks] = useState([]);
-<<<<<<< HEAD
   const [loadingLive, setLoadingLive] = useState(false);
   const [accessError, setAccessError] = useState('');
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const [activeTab, setActiveTab] = useState('sessions'); // 'sessions' | 'courses' | 'flashcards' | 'community'
   const [openRecordingId, setOpenRecordingId] = useState(null);
   const [submissionDrafts, setSubmissionDrafts] = useState({});
@@ -64,11 +52,8 @@ export function MyClassDetailsPage() {
 
   const loadLiveDetail = async () => {
     if (!isLive || !id) return;
-<<<<<<< HEAD
     setLoadingLive(true);
     setAccessError('');
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     try {
       const [clsRes, decksRes] = await Promise.all([
         api.student.myClassDetail(Number(id)),
@@ -76,16 +61,11 @@ export function MyClassDetailsPage() {
       ]);
       setLiveCls(adaptClass(clsRes));
       setLiveDecks((decksRes.items || []).map(adaptFlashcardDeck));
-<<<<<<< HEAD
     } catch (err) {
       setLiveCls(null);
       setAccessError(err?.message || 'You do not have access to this class.');
     } finally {
       setLoadingLive(false);
-=======
-    } catch {
-      // fallback to local class if needed
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     }
   };
 
@@ -93,14 +73,10 @@ export function MyClassDetailsPage() {
     void loadLiveDetail();
   }, [isLive, id]);
 
-<<<<<<< HEAD
   const cls = useMemo(
     () => (isLive ? (liveCls ? localizeClass(liveCls) : null) : classes.find((c) => Number(c.id) === Number(id)) || classes[0]),
     [isLive, liveCls, classes, id, localizeClass]
   );
-=======
-  const cls = (isLive && liveCls) || classes.find((c) => Number(c.id) === Number(id)) || classes[0];
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const syl = cls?.syllabus || {};
   const sessions = syl.lessons || [];
   const uid = currentUser?.id || 'guest';
@@ -117,11 +93,7 @@ export function MyClassDetailsPage() {
           c.thumbnail_url ||
           'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&auto=format&fit=crop&q=80',
         durationHours: c.durationHours ?? Math.round((c.duration || 600) / 60),
-<<<<<<< HEAD
         description: c.description || 'Khóa học video & bài kiểm tra thuộc lộ trình lớp.'
-=======
-        description: c.description || 'Included self-paced video course & quizzes.'
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       }));
     }
     const ids = (cls.included_course_ids || []).map(Number);
@@ -139,29 +111,20 @@ export function MyClassDetailsPage() {
   // Flashcards attached to this class OR its included courses
   const classDecks = useMemo(() => {
     if (!cls) return [];
-<<<<<<< HEAD
     if (isLive) return liveDecks.map(localizeDeck);
-=======
-    if (isLive) return liveDecks;
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     const includedIds = includedCourses.map((c) => Number(c.id));
     return flashcardDecks.filter(
       (d) =>
         Number(d.class_id) === Number(cls.id) ||
         (d.course_id && includedIds.includes(Number(d.course_id)))
     );
-<<<<<<< HEAD
   }, [cls, isLive, liveDecks, flashcardDecks, includedCourses, localizeDeck]);
-=======
-  }, [cls, isLive, liveDecks, flashcardDecks, includedCourses]);
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 
   const activeDeck = useMemo(
     () => classDecks.find((d) => Number(d.deck_id ?? d.id) === Number(activeDeckId)) || null,
     [classDecks, activeDeckId]
   );
 
-<<<<<<< HEAD
   if (isLive && loadingLive && !cls) {
     return (
       <PublicLayout>
@@ -193,8 +156,6 @@ export function MyClassDetailsPage() {
     );
   }
 
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   if (!cls) {
     return (
       <PublicLayout>
@@ -416,19 +377,11 @@ export function MyClassDetailsPage() {
                             <PlayCircle size={14} /> {showingVideo ? 'Hide Recording' : 'Watch Recording'}
                           </button>
                         )}
-<<<<<<< HEAD
                         {safeHttpUrl(session.material_url) && (
                           <a
                             href={safeHttpUrl(session.material_url)}
                             target="_blank"
                             rel="noopener noreferrer"
-=======
-                        {session.material_url && (
-                          <a
-                            href={session.material_url}
-                            target="_blank"
-                            rel="noreferrer"
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                             className="btn btn-light btn-sm"
                           >
                             <Download size={14} /> Slides / PDF
@@ -460,7 +413,6 @@ export function MyClassDetailsPage() {
                     )}
 
                     {/* Inline Recording Video Player */}
-<<<<<<< HEAD
                     {showingVideo && safeHttpUrl(recordingUrl) && (() => {
                       const recEmbed = getVideoEmbedInfo(recordingUrl);
                       if (!recEmbed) return null;
@@ -488,23 +440,6 @@ export function MyClassDetailsPage() {
                         </div>
                       );
                     })()}
-=======
-                    {showingVideo && safeHttpUrl(recordingUrl) && (
-                      <div style={{ background: '#000', borderRadius: '10px', overflow: 'hidden', marginBottom: '14px' }}>
-                        {safeHttpUrl(recordingUrl).endsWith('.mp4') ? (
-                          <video controls style={{ width: '100%', maxHeight: '420px', display: 'block' }} poster={cls.thumbnail_url}>
-                            <source src={safeHttpUrl(recordingUrl)} type="video/mp4" />
-                          </video>
-                        ) : (
-                          <div style={{ padding: '28px', textAlign: 'center', color: '#fff' }}>
-                            <a href={safeHttpUrl(recordingUrl)} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
-                              <ExternalLink size={14} /> Open Recording Video
-                            </a>
-                          </div>
-                        )}
-                      </div>
-                    )}
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 
                     {/* Attendance + Assignment Submission Row */}
                     <div
@@ -551,11 +486,7 @@ export function MyClassDetailsPage() {
           <div>
             {includedCourses.length === 0 ? (
               <div className="card" style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted)' }}>
-<<<<<<< HEAD
                 Chưa có khóa học nào được gắn vào lộ trình lớp này.
-=======
-                No companion self-paced courses attached to this class yet.
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               </div>
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
@@ -564,11 +495,7 @@ export function MyClassDetailsPage() {
                     <img src={c.thumbnail_url} alt={c.title} style={{ width: '100%', height: '165px', objectFit: 'cover' }} />
                     <div style={{ padding: '18px', display: 'flex', flexDirection: 'column', flex: 1 }}>
                       <span className="badge-pill badge-active" style={{ alignSelf: 'flex-start', marginBottom: '8px' }}>
-<<<<<<< HEAD
                         Thuộc lộ trình lớp học
-=======
-                        Included Free With Class
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                       </span>
                       <h3 style={{ fontSize: '17px', fontWeight: 700, marginBottom: '6px' }}>{c.title}</h3>
                       <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', marginBottom: '16px', flex: 1 }}>

@@ -150,15 +150,11 @@ export const api = {
 
   student: {
     enroll: (payload) => request('/enrollments', { method: 'POST', body: payload }),
-<<<<<<< HEAD
     paymentMethods: () => request('/payments/methods'),
     paymentStatus: (txnRef) => request(`/payments/${encodeURIComponent(txnRef)}/status`),
     createPayPalOrder: (txnRef) => request(`/payments/paypal/${encodeURIComponent(txnRef)}/order`, { method: 'POST' }),
     capturePayPalOrder: (txnRef, orderId) =>
       request(`/payments/paypal/${encodeURIComponent(txnRef)}/capture`, { method: 'POST', body: { orderId } }),
-=======
-    paymentStatus: (txnRef) => request(`/payments/${encodeURIComponent(txnRef)}/status`),
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     devConfirmPayment: (txnRef) => request(`/payments/dev/${encodeURIComponent(txnRef)}/confirm`, { method: 'POST' }),
     myEnrollments: (params) => request('/me/enrollments', { params }),
     myCourses: (params) => request('/me/courses', { params }),

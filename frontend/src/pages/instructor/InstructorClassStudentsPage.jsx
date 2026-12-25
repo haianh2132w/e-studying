@@ -21,24 +21,16 @@ import {
   FileSpreadsheet,
   Download
 } from 'lucide-react';
-<<<<<<< HEAD
 import InstructorShell from '../../components/layout/InstructorShell';
 import { useApp } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
-=======
-import DashboardLayout from '../../components/layout/DashboardLayout';
-import { useApp } from '../../context/AppContext';
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import { api } from '../../services/api';
 
 export function InstructorClassStudentsPage() {
   const { classId } = useParams();
   const { isLive, classes, setClasses, users, notify } = useApp();
-<<<<<<< HEAD
   const { tr, localizeText } = useLanguage();
   const [liveClassInfo, setLiveClassInfo] = useState(null);
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const [liveStudents, setLiveStudents] = useState([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -53,7 +45,6 @@ export function InstructorClassStudentsPage() {
   const loadLiveStudents = useCallback(async () => {
     if (!isLive || !classId) return;
     try {
-<<<<<<< HEAD
       const [res, clsDetail] = await Promise.all([
         api.instructor.classStudents(Number(classId), {
           page: 1,
@@ -64,14 +55,6 @@ export function InstructorClassStudentsPage() {
         api.instructor.getClass(Number(classId)).catch(() => null)
       ]);
       if (clsDetail) setLiveClassInfo(clsDetail);
-=======
-      const res = await api.instructor.classStudents(Number(classId), {
-        page: 1,
-        limit: 50,
-        ...(statusFilter !== 'All' ? { status: statusFilter.toUpperCase() } : {}),
-        ...(search ? { q: search } : {})
-      });
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       setLiveStudents(
         (res.items || []).map((s) => ({
           id: s.id,
@@ -176,7 +159,6 @@ export function InstructorClassStudentsPage() {
     }
   };
 
-<<<<<<< HEAD
   const resolvedTitle = localizeText(liveClassInfo?.title || cls?.title || `#${classId}`);
 
   return (
@@ -212,28 +194,6 @@ export function InstructorClassStudentsPage() {
             <div style={{ display: 'flex', maxWidth: '370px', width: '100%' }}>
               <input type="text" className="form-control" style={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }} placeholder={tr('Tìm học viên theo tên hoặc email...', 'Search by name or email...')} value={search} onChange={(e) => setSearch(e.target.value)} />
               <button type="button" style={{ background: 'var(--primary)', color: '#fff', border: 'none', borderTopRightRadius: '6px', borderBottomRightRadius: '6px', padding: '0 14px', cursor: 'pointer' }}>
-=======
-  return (
-    <DashboardLayout mode="instructor">
-      <input ref={importFileRef} type="file" accept=".xlsx" style={{ display: 'none' }} onChange={handleImportFile} />
-
-      <h1 style={{ fontSize: '26px', fontWeight: 800, color: '#0066ff', marginBottom: '20px' }}>
-        Student List (Class: {cls?.title || `#${classId}`})
-      </h1>
-
-      <div className="card" style={{ padding: '22px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '22px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1 }}>
-            <select className="form-control" style={{ width: '150px' }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-              <option value="All">All Statuses</option>
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </select>
-
-            <div style={{ display: 'flex', maxWidth: '370px', width: '100%' }}>
-              <input type="text" className="form-control" style={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }} placeholder="Search by name or email..." value={search} onChange={(e) => setSearch(e.target.value)} />
-              <button type="button" style={{ background: '#0d6efd', color: '#fff', border: 'none', borderTopRightRadius: '6px', borderBottomRightRadius: '6px', padding: '0 14px', cursor: 'pointer' }}>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 <Search size={16} />
               </button>
             </div>
@@ -246,23 +206,14 @@ export function InstructorClassStudentsPage() {
                 onClick={() => setToolsOpen(!toolsOpen)}
                 className="btn btn-light btn-sm"
               >
-<<<<<<< HEAD
                 <Wrench size={14} /> {tr('Công cụ', 'Tools')} <ChevronDown size={13} />
-=======
-                <Wrench size={14} /> Tools <ChevronDown size={13} />
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               </button>
 
               {toolsOpen && (
                 <div style={{ position: 'absolute', right: 0, top: '40px', width: '230px', background: 'var(--bg-card)', borderRadius: '8px', boxShadow: '0 10px 25px rgba(0,0,0,0.14)', border: '1px solid var(--border-color)', padding: '6px 0', zIndex: 100 }}>
                   {isLive && (
-<<<<<<< HEAD
                     <a href={api.instructor.templateUrl('class-students')} style={{ width: '100%', padding: '9px 14px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-main)' }}>
                       <Download size={15} color="var(--primary)" /> {tr('Tải mẫu .xlsx', 'Download .xlsx Template')}
-=======
-                    <a href={api.instructor.templateUrl('class-students')} style={{ width: '100%', padding: '9px 14px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <Download size={15} color="#0066ff" /> Download .xlsx Template
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                     </a>
                   )}
                   <button
@@ -276,23 +227,14 @@ export function InstructorClassStudentsPage() {
                     }}
                     style={{ width: '100%', padding: '9px 14px', background: 'transparent', border: 'none', textAlign: 'left', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-main)' }}
                   >
-<<<<<<< HEAD
                     <FileSpreadsheet size={15} color="#16a34a" /> {tr('Nhập học viên (.xlsx)', 'Import Students (.xlsx)')}
-=======
-                    <FileSpreadsheet size={15} color="#16a34a" /> Import Students (.xlsx)
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                   </button>
                 </div>
               )}
             </div>
 
-<<<<<<< HEAD
             <button type="button" onClick={() => setAddStudentModal(true)} className="btn btn-primary btn-sm">
               <UserPlus size={15} /> {tr('Thêm học viên', 'Add Student')}
-=======
-            <button type="button" onClick={() => setAddStudentModal(true)} className="btn btn-success btn-sm">
-              <UserPlus size={15} /> Add Student
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             </button>
           </div>
         </div>
@@ -301,7 +243,6 @@ export function InstructorClassStudentsPage() {
           <thead>
             <tr>
               <th style={{ width: '70px' }}>#</th>
-<<<<<<< HEAD
               <th style={{ textAlign: 'left' }}>{tr('HỌ VÀ TÊN', 'FULL NAME')}</th>
               <th style={{ textAlign: 'left' }}>EMAIL</th>
               <th>{tr('TRẠNG THÁI', 'STATUS')}</th>
@@ -335,33 +276,6 @@ export function InstructorClassStudentsPage() {
                 </tr>
               ))
             )}
-=======
-              <th>FULL NAME</th>
-              <th>EMAIL</th>
-              <th>STATUS</th>
-              <th style={{ width: '130px' }}>ACTIONS</th>
-            </tr>
-          </thead>
-          <tbody>
-            {students.map((stu, idx) => (
-              <tr key={stu.id}>
-                <td>{idx + 1}</td>
-                <td style={{ fontWeight: 700 }}>{stu.fullName}</td>
-                <td>{stu.email}</td>
-                <td>
-                  <span className={`badge-pill ${stu.status === 1 ? 'badge-active' : 'badge-inactive'}`}>
-                    {stu.status === 1 ? 'Active' : 'Inactive'}
-                  </span>
-                </td>
-                <td>
-                  <div className="action-btn-group">
-                    <button type="button" className="action-icon-btn edit" onClick={() => setSelectedStudentDetail(stu)} title="Details"><Eye size={14} /></button>
-                    <button type="button" className="action-icon-btn toggle" onClick={() => handleToggleStudentStatus(stu)} title="Toggle Status"><Ban size={14} /></button>
-                  </div>
-                </td>
-              </tr>
-            ))}
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           </tbody>
         </table>
       </div>
@@ -407,10 +321,6 @@ export function InstructorClassStudentsPage() {
           </div>
         </div>
       )}
-<<<<<<< HEAD
     </InstructorShell>
-=======
-    </DashboardLayout>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   );
 }

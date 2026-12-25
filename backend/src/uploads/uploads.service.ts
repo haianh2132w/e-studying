@@ -4,30 +4,18 @@ import {
 } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { createReadStream } from 'fs';
-<<<<<<< HEAD
 import { access, mkdir, stat, unlink, writeFile } from 'fs/promises';
-=======
-import { access, mkdir, unlink, writeFile } from 'fs/promises';
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import { extname, join } from 'path';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { OwnershipService } from '../ownership/ownership.service.js';
 import { AccessService } from '../access/access.service.js';
 import type { AuthUser } from '../common/types/auth-user.js';
-<<<<<<< HEAD
 import { DOC_TYPES, VIDEO_TYPES, LESSON_FILE_TYPES, cleanFileName, validateUpload } from './file-validator.js';
-=======
-import { DOC_TYPES, cleanFileName, validateUpload } from './file-validator.js';
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import type {} from 'multer';
 
 const STORAGE_DIR = join(process.cwd(), 'storage', 'lesson-files');
 // Tên file lưu trên đĩa luôn có dạng này (do server tạo), kiểm tra lại trước khi đọc
-<<<<<<< HEAD
 const KEY_REGEX = /^[0-9a-f-]{36}\.(pdf|docx|pptx|mp4|webm)$/;
-=======
-const KEY_REGEX = /^[0-9a-f-]{36}\.(pdf|docx|pptx)$/;
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 
 @Injectable()
 export class UploadsService implements OnModuleInit {
@@ -55,7 +43,6 @@ export class UploadsService implements OnModuleInit {
       where: { id: lessonId },
       select: { type: true, fileKey: true },
     });
-<<<<<<< HEAD
     if (lesson.type !== 'DOCUMENT' && lesson.type !== 'VIDEO') {
       throw new BadRequestException('Chỉ bài học dạng VIDEO hoặc DOCUMENT mới đính kèm được file');
     }
@@ -66,13 +53,6 @@ export class UploadsService implements OnModuleInit {
 
     const allowedTypes = lesson.type === 'VIDEO' ? VIDEO_TYPES : DOC_TYPES;
     const ext = validateUpload(file, allowedTypes);
-=======
-    if (lesson.type !== 'DOCUMENT') {
-      throw new BadRequestException('Chỉ bài học dạng DOCUMENT mới đính kèm được file');
-    }
-
-    const ext = validateUpload(file, DOC_TYPES);
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     const key = `${randomUUID()}.${ext}`; // tên do server đặt, không dùng tên của client
     const fileName = cleanFileName(file.originalname, ext);
 
@@ -107,26 +87,14 @@ export class UploadsService implements OnModuleInit {
     return { message: 'Đã xóa file đính kèm' };
   }
 
-<<<<<<< HEAD
   // Tải file hoặc stream video: giảng viên/admin chủ khóa được xem cả bài nháp; học viên xem bài đã xuất bản
   async openLessonFile(lessonId: number, user: AuthUser | null) {
     const lesson = await this.prisma.lesson.findUnique({
       where: { id: lessonId },
-=======
-  // Tải file: cùng quy tắc xem bài học (bài xem thử ai cũng tải được, còn lại phải có quyền)
-  async openLessonFile(lessonId: number, user: AuthUser | null) {
-    const lesson = await this.prisma.lesson.findFirst({
-      where: {
-        id: lessonId,
-        status: 'PUBLISHED',
-        chapter: { status: 'PUBLISHED', course: { isActive: true } },
-      },
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       select: {
         fileKey: true,
         fileName: true,
         isPreview: true,
-<<<<<<< HEAD
         status: true,
         chapter: {
           select: {
@@ -135,16 +103,12 @@ export class UploadsService implements OnModuleInit {
             course: { select: { isActive: true, instructorId: true } },
           },
         },
-=======
-        chapter: { select: { courseId: true } },
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       },
     });
     if (!lesson || !lesson.fileKey || !lesson.fileName) {
       throw new NotFoundException('Bài học không có file đính kèm');
     }
 
-<<<<<<< HEAD
     const isOwnerOrAdmin =
       !!user &&
       (user.role === 'ADMIN' ||
@@ -163,32 +127,20 @@ export class UploadsService implements OnModuleInit {
         if (!(await this.access.canAccessCourse(user, lesson.chapter.courseId))) {
           throw new ForbiddenException('Bạn chưa đăng ký khóa học này');
         }
-=======
-    if (!lesson.isPreview) {
-      if (!user) throw new UnauthorizedException('Vui lòng đăng nhập để tải tài liệu');
-      if (!(await this.access.canAccessCourse(user, lesson.chapter.courseId))) {
-        throw new ForbiddenException('Bạn chưa đăng ký khóa học này');
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       }
     }
 
     if (!KEY_REGEX.test(lesson.fileKey)) throw new NotFoundException('File không hợp lệ');
     const path = join(STORAGE_DIR, lesson.fileKey);
-<<<<<<< HEAD
     let fileSize: number;
     try {
       await access(path);
       fileSize = (await stat(path)).size;
-=======
-    try {
-      await access(path);
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     } catch {
       throw new NotFoundException('File không còn tồn tại');
     }
 
     const ext = extname(lesson.fileKey).slice(1);
-<<<<<<< HEAD
     const isVideo = ext === 'mp4' || ext === 'webm';
     return {
       path,
@@ -196,11 +148,6 @@ export class UploadsService implements OnModuleInit {
       isVideo,
       stream: createReadStream(path),
       contentType: LESSON_FILE_TYPES[ext].contentType,
-=======
-    return {
-      stream: createReadStream(path),
-      contentType: DOC_TYPES[ext].contentType,
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       fileName: lesson.fileName,
     };
   }

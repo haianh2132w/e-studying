@@ -15,11 +15,7 @@ export class InstructorCoursesService {
 
   //khóa học của tôi (kể cả khóa đang bị ẩn, để giảng viên còn thấy)
   async listMine(user: AuthUser, { page, limit }: PaginationDto) {
-<<<<<<< HEAD
     const where: Prisma.CourseWhereInput = user.role === 'ADMIN' ? {} : { instructorId: user.id };
-=======
-    const where: Prisma.CourseWhereInput = { instructorId: user.id };
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     const [rows, total] = await this.prisma.$transaction([
       this.prisma.course.findMany({
         where,
@@ -30,15 +26,11 @@ export class InstructorCoursesService {
           id: true,
           title: true,
           thumbnailUrl: true,
-<<<<<<< HEAD
           durationHours: true,
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           isActive: true,
           price: true,
           salePrice: true,
           category: { select: { id: true, name: true } },
-<<<<<<< HEAD
           instructor: { select: { id: true, fullName: true } },
           chapters: {
             orderBy: { position: 'asc' },
@@ -65,14 +57,10 @@ export class InstructorCoursesService {
               reviews: true,
             },
           },
-=======
-          _count: { select: { chapters: true, enrollments: { where: { status: 'ACTIVE' } } } },
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         },
       }),
       this.prisma.course.count({ where }),
     ]);
-<<<<<<< HEAD
     const hasLessonVideo = (l: { type: string; resourceUrl: string | null; fileName: string | null }) =>
       Boolean(l.resourceUrl?.trim()) || /\.(mp4|webm|ogg|mov)$/i.test(l.fileName || '');
 
@@ -142,13 +130,6 @@ export class InstructorCoursesService {
         reviewsCount: _count.reviews,
       };
     });
-=======
-    const items = rows.map(({ _count, ...c }) => ({
-      ...c,
-      chaptersCount: _count.chapters,
-      activeEnrollments: _count.enrollments,
-    }));
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
 

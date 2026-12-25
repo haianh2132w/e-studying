@@ -16,21 +16,25 @@ import {
   UpdateFlashcardDeckDto,
 } from './dto/flashcard.dto.js';
 
+const DECK_ACCESS_SELECT = {
+  authorId: true,
+  courseId: true,
+  chapterId: true,
+  classId: true,
+  course: { select: { id: true, title: true, isActive: true, instructorId: true } },
+  chapter: { select: { id: true, title: true, status: true } },
+  class: { select: { id: true, title: true, isActive: true, instructorId: true } },
+} satisfies Prisma.FlashcardDeckSelect;
+
 const DECK_SELECT = {
   id: true,
   title: true,
   description: true,
   isPublic: true,
-  authorId: true,
-  courseId: true,
-  chapterId: true,
-  classId: true,
+  ...DECK_ACCESS_SELECT,
   createdAt: true,
   updatedAt: true,
   author: { select: { id: true, fullName: true, avatarUrl: true } },
-  course: { select: { id: true, title: true } },
-  chapter: { select: { id: true, title: true } },
-  class: { select: { id: true, title: true } },
   cards: {
     orderBy: { position: 'asc' },
     select: { id: true, front: true, back: true, hint: true, tag: true, position: true },
@@ -42,6 +46,9 @@ type DeckAccessTarget = {
   courseId: number | null;
   chapterId: number | null;
   classId: number | null;
+  course?: { isActive: boolean; instructorId: number } | null;
+  chapter?: { status: string } | null;
+  class?: { isActive: boolean; instructorId: number } | null;
 };
 
 @Injectable()
@@ -55,22 +62,34 @@ export class FlashcardsService {
   private async canSeeDeck(user: AuthUser, deck: DeckAccessTarget): Promise<boolean> {
     if (user.role === 'ADMIN' || deck.authorId === user.id) return true;
 
-    if (deck.courseId && (await this.access.canAccessCourse(user, deck.courseId))) {
-      return true;
+    const isChapterPublished = !deck.chapterId || deck.chapter?.status === 'PUBLISHED';
+
+    if (deck.courseId) {
+      if (deck.course?.instructorId === user.id) return true;
+      if (
+        deck.course?.isActive &&
+        isChapterPublished &&
+        (await this.access.canAccessCourse(user, deck.courseId))
+      ) {
+        return true;
+      }
     }
 
     if (deck.classId) {
-      const cls = await this.prisma.class.findUnique({
-        where: { id: deck.classId },
-        select: { instructorId: true },
-      });
-      if (cls?.instructorId === user.id) return true;
-
-      const member = await this.prisma.classStudent.findUnique({
-        where: { classId_userId: { classId: deck.classId, userId: user.id } },
-        select: { status: true },
-      });
-      if (member?.status === 'ACTIVE') return true;
+      if (deck.class?.instructorId === user.id) return true;
+      if (deck.class?.isActive && isChapterPublished) {
+        const [member, enrollment] = await Promise.all([
+          this.prisma.classStudent.findUnique({
+            where: { classId_userId: { classId: deck.classId, userId: user.id } },
+            select: { status: true },
+          }),
+          this.prisma.enrollment.findFirst({
+            where: { userId: user.id, classId: deck.classId, status: 'ACTIVE' },
+            select: { id: true },
+          }),
+        ]);
+        if (member?.status === 'ACTIVE' && enrollment) return true;
+      }
     }
 
     return false;
@@ -119,12 +138,34 @@ export class FlashcardsService {
     } else if (user.role !== 'ADMIN') {
       const [directCourses, classMemberships, ownedCourses, ownedClasses] = await Promise.all([
         this.prisma.enrollment.findMany({
-          where: { userId: user.id, status: 'ACTIVE', courseId: { not: null } },
+          where: {
+            userId: user.id,
+            status: 'ACTIVE',
+            courseId: { not: null },
+            course: { isActive: true },
+          },
           select: { courseId: true },
         }),
         this.prisma.classStudent.findMany({
-          where: { userId: user.id, status: 'ACTIVE' },
-          select: { classId: true, class: { select: { courses: { select: { courseId: true } } } } },
+          where: {
+            userId: user.id,
+            status: 'ACTIVE',
+            class: {
+              isActive: true,
+              enrollments: { some: { userId: user.id, status: 'ACTIVE' } },
+            },
+          },
+          select: {
+            classId: true,
+            class: {
+              select: {
+                courses: {
+                  where: { course: { isActive: true } },
+                  select: { courseId: true },
+                },
+              },
+            },
+          },
         }),
         user.role === 'INSTRUCTOR'
           ? this.prisma.course.findMany({ where: { instructorId: user.id }, select: { id: true } })
@@ -134,20 +175,30 @@ export class FlashcardsService {
           : Promise.resolve([]),
       ]);
 
-      const courseIds = new Set<number>([
-        ...directCourses.map((e) => e.courseId).filter((id): id is number => id !== null),
-        ...classMemberships.flatMap((m) => m.class.courses.map((cc) => cc.courseId)),
-        ...ownedCourses.map((c) => c.id),
-      ]);
-      const classIds = new Set<number>([
-        ...classMemberships.map((m) => m.classId),
-        ...ownedClasses.map((c) => c.id),
-      ]);
+      const ownedCourseIds = ownedCourses.map((c) => c.id);
+      const ownedClassIds = ownedClasses.map((c) => c.id);
+      const studentCourseIds = Array.from(
+        new Set<number>([
+          ...directCourses.map((e) => e.courseId).filter((id): id is number => id !== null),
+          ...classMemberships.flatMap((m) => m.class.courses.map((cc) => cc.courseId)),
+        ]),
+      );
+      const studentClassIds = Array.from(new Set<number>(classMemberships.map((m) => m.classId)));
+
+      const publishedChapterFilter: Prisma.FlashcardDeckWhereInput = {
+        OR: [{ chapterId: null }, { chapter: { status: 'PUBLISHED' } }],
+      };
 
       where.OR = [
         { authorId: user.id },
-        ...(courseIds.size > 0 ? [{ courseId: { in: Array.from(courseIds) } }] : []),
-        ...(classIds.size > 0 ? [{ classId: { in: Array.from(classIds) } }] : []),
+        ...(ownedCourseIds.length > 0 ? [{ courseId: { in: ownedCourseIds } }] : []),
+        ...(ownedClassIds.length > 0 ? [{ classId: { in: ownedClassIds } }] : []),
+        ...(studentCourseIds.length > 0
+          ? [{ AND: [{ courseId: { in: studentCourseIds } }, publishedChapterFilter] }]
+          : []),
+        ...(studentClassIds.length > 0
+          ? [{ AND: [{ classId: { in: studentClassIds } }, publishedChapterFilter] }]
+          : []),
       ];
     }
 
@@ -244,7 +295,6 @@ export class FlashcardsService {
       });
 
       if (dto.cards) {
-<<<<<<< HEAD
         const existingCards = await tx.flashcard.findMany({
           where: { deckId },
           select: { id: true },
@@ -254,18 +304,11 @@ export class FlashcardsService {
 
         for (const [idx, c] of dto.cards.entries()) {
           const data = {
-=======
-        await tx.flashcard.deleteMany({ where: { deckId } });
-        await tx.flashcard.createMany({
-          data: dto.cards.map((c, idx) => ({
-            deckId,
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             position: idx + 1,
             front: c.front.trim(),
             back: c.back.trim(),
             hint: c.hint?.trim() || null,
             tag: c.tag?.trim() || null,
-<<<<<<< HEAD
           };
           if (c.id && existingIds.has(c.id) && !keptIds.has(c.id)) {
             keptIds.add(c.id);
@@ -279,10 +322,6 @@ export class FlashcardsService {
         if (removedIds.length > 0) {
           await tx.flashcard.deleteMany({ where: { deckId, id: { in: removedIds } } });
         }
-=======
-          })),
-        });
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       }
     });
 
@@ -307,7 +346,7 @@ export class FlashcardsService {
       where: { id: cardId },
       select: {
         id: true,
-        deck: { select: { authorId: true, courseId: true, chapterId: true, classId: true } },
+        deck: { select: DECK_ACCESS_SELECT },
       },
     });
     if (!card) throw new NotFoundException('Flashcard not found');
@@ -328,10 +367,7 @@ export class FlashcardsService {
       where: { id: deckId },
       select: {
         id: true,
-        authorId: true,
-        courseId: true,
-        chapterId: true,
-        classId: true,
+        ...DECK_ACCESS_SELECT,
         cards: { select: { id: true } },
       },
     });

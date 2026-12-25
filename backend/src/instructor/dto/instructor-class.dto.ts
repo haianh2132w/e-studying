@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 import { Transform, Type } from 'class-transformer';
-=======
-import { Type } from 'class-transformer';
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -12,17 +8,13 @@ import {
   IsInt,
   IsOptional,
   IsString,
-<<<<<<< HEAD
   IsUrl,
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   Length,
   Max,
   MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
-<<<<<<< HEAD
 
 function normalizeOptionalUrl(value: unknown) {
   if (typeof value !== 'string') return undefined;
@@ -31,8 +23,6 @@ function normalizeOptionalUrl(value: unknown) {
   if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) return trimmed;
   return `https://${trimmed}`;
 }
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import { PaginationDto } from '../../common/dto/pagination.dto.js';
 
 export class AddClassStudentDto {
@@ -67,7 +57,6 @@ export class SetClassCoursesDto {
 }
 
 export class SessionInputDto {
-<<<<<<< HEAD
   @IsOptional()
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() || undefined : undefined))
   @IsString()
@@ -99,11 +88,6 @@ export class SessionInputDto {
   @IsString()
   @MaxLength(2000)
   assignment?: string;
-=======
-  @IsString()
-  @Length(1, 2000)
-  objective: string;
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 }
 
 export class UpdateClassSyllabusDto {

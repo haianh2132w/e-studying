@@ -1,7 +1,6 @@
 /* Public / Student Navbar */
 .public-navbar {
   background: var(--bg-card);
-<<<<<<< HEAD
   height: 68px;
   padding: 0 24px;
   display: flex;
@@ -9,13 +8,6 @@
   justify-content: space-between;
   flex-wrap: nowrap;
   gap: 16px;
-=======
-  height: 70px;
-  padding: 0 48px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
   border-bottom: 1px solid var(--border-color);
   position: sticky;
@@ -24,7 +16,6 @@
   backdrop-filter: blur(10px);
 }
 
-<<<<<<< HEAD
 .navbar-brand-group {
   display: flex;
   align-items: center;
@@ -88,27 +79,19 @@
 
 .brand-logo {
   font-size: 22px;
-=======
-.brand-logo {
-  font-size: 26px;
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   font-weight: 800;
   color: var(--primary);
   letter-spacing: -0.5px;
   display: flex;
   align-items: center;
   gap: 8px;
-<<<<<<< HEAD
   flex-shrink: 0;
   white-space: nowrap;
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-<<<<<<< HEAD
   flex-wrap: nowrap;
   gap: 16px;
   flex-shrink: 0;
@@ -132,27 +115,6 @@
   gap: 10px;
   flex-shrink: 0;
 }
-=======
-  gap: 26px;
-}
-
-.nav-link-item {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text-main);
-  padding: 6px 4px;
-  transition: color 0.15s;
-  position: relative;
-}
-
-.navbar-left,
-.navbar-right {
-  display: flex;
-  align-items: center;
-}
-.navbar-left { gap: 40px; min-width: 0; }
-.navbar-right { gap: 16px; }
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 
 .nav-link-item:hover,
 .nav-link-item.active {
@@ -165,11 +127,7 @@
   position: absolute;
   left: 0;
   right: 0;
-<<<<<<< HEAD
   bottom: 0;
-=======
-  bottom: -4px;
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   height: 2.5px;
   background: var(--primary);
   border-radius: 2px;
@@ -256,7 +214,6 @@
 }
 
 .dashboard-sidebar {
-<<<<<<< HEAD
   width: 252px;
   background: var(--bg-card);
   color: var(--text-main);
@@ -330,38 +287,11 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-=======
-  width: 235px;
-  background: var(--sidebar-dark);
-  color: #ffffff;
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-}
-
-.sidebar-header {
-  height: 60px;
-  padding: 0 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.sidebar-nav {
-  padding: 14px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 }
 
 .sidebar-link {
   display: flex;
   align-items: center;
-<<<<<<< HEAD
   gap: 11px;
   padding: 10px 12px;
   border-radius: 10px;
@@ -388,22 +318,12 @@
   height: 44px;
   padding: 0;
   justify-content: center;
-=======
-  gap: 12px;
-  padding: 12px 20px;
-  color: #cbd5e1;
-  font-size: 14px;
-  font-weight: 500;
-  transition: all 0.15s;
-  border-left: 3px solid transparent;
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 }
 
 .sidebar-link:focus-visible {
   outline-offset: -2px;
 }
 
-<<<<<<< HEAD
 .sidebar-link:hover {
   background: rgba(148, 163, 184, 0.12);
   color: var(--text-main);
@@ -433,13 +353,6 @@
   border-radius: 10px;
   background: rgba(148, 163, 184, 0.08);
   border: 1px solid var(--border-color);
-=======
-.sidebar-link:hover,
-.sidebar-link.active {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-  border-left-color: var(--primary);
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 }
 
 .dashboard-main {
@@ -450,24 +363,17 @@
 }
 
 .dashboard-topbar {
-<<<<<<< HEAD
   height: 68px;
-=======
-  height: 60px;
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   background: var(--bg-card);
   border-bottom: 1px solid var(--border-color);
   padding: 0 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-<<<<<<< HEAD
   position: sticky;
   top: 0;
   z-index: 800;
   backdrop-filter: blur(10px);
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 }
 
 .dashboard-content {
@@ -480,21 +386,13 @@
   text-decoration: underline;
 }
 
-<<<<<<< HEAD
 @media (max-width: 1360px) {
   .public-navbar { padding: 0 18px; gap: 12px; }
   .nav-links { gap: 13px; }
-=======
-@media (max-width: 1100px) {
-  .public-navbar { padding: 0 24px; }
-  .navbar-left { gap: 20px; }
-  .nav-links { gap: 16px; }
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   .search-trigger-label,
   .search-trigger-kbd { display: none; }
 }
 
-<<<<<<< HEAD
 @media (max-width: 1080px) {
   .public-navbar { padding: 0 14px; gap: 10px; }
   .brand-logo { font-size: 20px; }
@@ -523,35 +421,6 @@
   .navbar-right {
     gap: 8px;
   }
-=======
-@media (max-width: 900px) {
-  .public-navbar {
-    padding: 8px 16px;
-    height: auto;
-    min-height: 64px;
-    flex-wrap: wrap;
-    row-gap: 8px;
-  }
-  .navbar-left {
-    width: 100%;
-    flex-wrap: wrap;
-    gap: 8px 20px;
-  }
-  .navbar-right {
-    width: 100%;
-    justify-content: flex-end;
-    gap: 10px;
-  }
-  .nav-links {
-    width: 100%;
-    overflow-x: auto;
-    gap: 18px;
-    padding-bottom: 6px;
-    white-space: nowrap;
-    scrollbar-width: thin;
-  }
-  .nav-link-item { padding: 10px 4px; }
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   .footer-grid {
     grid-template-columns: 1fr;
   }
@@ -561,7 +430,6 @@
   /* width inline (collapse) được ghi đè trên mobile */
   .dashboard-sidebar {
     width: 100% !important;
-<<<<<<< HEAD
     height: auto;
     position: static;
     border-right: none;
@@ -586,27 +454,6 @@
     width: auto;
     height: auto;
     padding: 8px 13px;
-=======
-  }
-  .sidebar-header { height: 52px; }
-  .sidebar-nav {
-    flex-direction: row;
-    overflow-x: auto;
-    padding: 6px 8px;
-    gap: 4px;
-  }
-  .sidebar-link {
-    white-space: nowrap;
-    padding: 10px 14px;
-    border-left: none;
-    border-bottom: 3px solid transparent;
-    border-radius: 6px;
-  }
-  .sidebar-link:hover,
-  .sidebar-link.active {
-    border-left-color: transparent;
-    border-bottom-color: var(--primary);
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   }
   .dashboard-topbar {
     padding: 0 16px;
@@ -616,7 +463,6 @@
     gap: 8px;
   }
 }
-<<<<<<< HEAD
 
 /* Thu gọn khoảng cách khi zoom rất lớn (200% - 250%) để 4 link chính không bao giờ bị tràn */
 @media (max-width: 680px) {
@@ -650,5 +496,3 @@
     display: none;
   }
 }
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be

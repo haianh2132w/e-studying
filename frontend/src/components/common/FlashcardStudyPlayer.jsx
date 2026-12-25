@@ -13,17 +13,11 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-<<<<<<< HEAD
 import { useLanguage } from '../../context/LanguageContext';
 
 export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) {
   const { currentUser, flashcardProgress, recordFlashcardStatus, resetFlashcardDeckProgress, notify } = useApp();
   const { tr } = useLanguage();
-=======
-
-export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) {
-  const { currentUser, flashcardProgress, recordFlashcardStatus, resetFlashcardDeckProgress, notify } = useApp();
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const uid = currentUser?.id || 'guest';
 
   const getCardStatus = useCallback(
@@ -88,16 +82,12 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
     async (status) => {
       if (!currentCard) return;
       const cid = currentCard.card_id ?? currentCard.id;
-<<<<<<< HEAD
       try {
         await recordFlashcardStatus(cid, status);
       } catch (err) {
         notify(err?.message || 'Unable to save flashcard progress.', 'error');
         return;
       }
-=======
-      await recordFlashcardStatus(cid, status);
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       setSessionReviewed((prev) => prev + 1);
       setFlipped(false);
       setShowHint(false);
@@ -166,16 +156,12 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
 
   const handleReset = async () => {
     const ids = allCards.map((c) => c.card_id ?? c.id);
-<<<<<<< HEAD
     try {
       await resetFlashcardDeckProgress(deck.deck_id ?? deck.id, ids);
     } catch (err) {
       notify(err?.message || 'Unable to reset deck progress.', 'error');
       return;
     }
-=======
-    await resetFlashcardDeckProgress(deck.deck_id ?? deck.id, ids);
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     setUnmasteredOnly(false);
     setQueue(allCards);
     setIdx(0);
@@ -229,21 +215,12 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           {onBack && (
             <button type="button" onClick={onBack} className="btn btn-light btn-sm">
-<<<<<<< HEAD
               <ArrowLeft size={14} /> {tr('Quay lại', 'Back')}
             </button>
           )}
           <div>
             <h2 style={{ fontSize: compact ? '19px' : '22px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-main)' }}>
               <Layers size={20} color="var(--primary)" /> {deck.title}
-=======
-              <ArrowLeft size={14} /> Back
-            </button>
-          )}
-          <div>
-            <h2 style={{ fontSize: compact ? '19px' : '22px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Layers size={20} color="#0066ff" /> {deck.title}
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             </h2>
             {deck.description && (
               <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '2px' }}>{deck.description}</p>
@@ -256,7 +233,6 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
             type="button"
             className={`btn btn-sm ${unmasteredOnly ? 'btn-primary' : 'btn-light'}`}
             onClick={() => setUnmasteredOnly((v) => !v)}
-<<<<<<< HEAD
             title={tr('Chỉ hiện thẻ chưa thuộc', 'Show only unmastered cards')}
           >
             <Filter size={13} /> {unmasteredOnly ? tr('Chỉ thẻ chưa thuộc', 'Unmastered Only') : tr('Tất cả thẻ', 'All Cards')}
@@ -266,17 +242,6 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
           </button>
           <button type="button" className="btn btn-light btn-sm" onClick={handleReset}>
             <RotateCcw size={13} /> {tr('Học lại từ đầu', 'Reset')}
-=======
-            title="Show only unmastered cards"
-          >
-            <Filter size={13} /> {unmasteredOnly ? 'Unmastered Only' : 'All Cards'}
-          </button>
-          <button type="button" className="btn btn-light btn-sm" onClick={handleShuffle}>
-            <Shuffle size={13} /> Shuffle
-          </button>
-          <button type="button" className="btn btn-light btn-sm" onClick={handleReset}>
-            <RotateCcw size={13} /> Reset
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           </button>
         </div>
       </div>
@@ -284,30 +249,17 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
       {/* Mastery Progress Bar */}
       <div className="card" style={{ padding: '14px 18px', marginBottom: '18px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginBottom: '8px' }}>
-<<<<<<< HEAD
           <span style={{ fontWeight: 700, color: 'var(--badge-green-text)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
             <CheckCircle2 size={15} /> {tr('Đã thuộc', 'Mastered')}: {masteredCount} / {allCards.length} ({percent}%)
           </span>
           <span style={{ color: 'var(--text-muted)' }}>{tr('Đã ôn phiên này', 'Reviewed this session')}: {sessionReviewed}</span>
         </div>
         <div style={{ height: '7px', background: 'var(--border-color)', borderRadius: '99px', overflow: 'hidden' }}>
-=======
-          <span style={{ fontWeight: 700, color: '#16a34a', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <CheckCircle2 size={15} /> Mastered: {masteredCount} / {allCards.length} ({percent}%)
-          </span>
-          <span style={{ color: 'var(--text-muted)' }}>Reviewed this session: {sessionReviewed}</span>
-        </div>
-        <div style={{ height: '8px', background: 'rgba(148,163,184,0.2)', borderRadius: '99px', overflow: 'hidden' }}>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           <div
             style={{
               width: `${percent}%`,
               height: '100%',
-<<<<<<< HEAD
               background: 'var(--class-solid)',
-=======
-              background: 'linear-gradient(90deg, #0066ff, #16a34a)',
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               transition: 'width 0.3s ease'
             }}
           />
@@ -316,7 +268,6 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
 
       {queue.length === 0 || sessionFinished ? (
         <div className="card" style={{ padding: '44px 24px', textAlign: 'center' }}>
-<<<<<<< HEAD
           <Award size={48} color="var(--class-accent)" style={{ marginBottom: '12px' }} />
           <h3 style={{ fontSize: '21px', fontWeight: 800, marginBottom: '8px' }}>
             {allCards.length === 0
@@ -332,55 +283,25 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
                   `Bạn đã thuộc ${masteredCount}/${allCards.length} thẻ (${percent}%).`,
                   `You mastered ${masteredCount} of ${allCards.length} cards (${percent}%).`
                 )}
-=======
-          <Award size={48} color="#16a34a" style={{ marginBottom: '12px' }} />
-          <h3 style={{ fontSize: '21px', fontWeight: 800, marginBottom: '8px' }}>
-            {allCards.length === 0
-              ? 'This deck has no cards yet'
-              : masteredCount === allCards.length
-              ? 'All cards mastered!'
-              : 'Study session completed!'}
-          </h3>
-          <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginBottom: '20px' }}>
-            {allCards.length === 0
-              ? 'Add some flashcards to start studying.'
-              : `You mastered ${masteredCount} of ${allCards.length} cards (${percent}%).`}
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           </p>
           {allCards.length > 0 && (
             <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
               <button type="button" className="btn btn-primary btn-sm" onClick={handleRestartSession}>
-<<<<<<< HEAD
                 {tr('Ôn lại bộ thẻ', 'Study Again')}
               </button>
               {masteredCount < allCards.length && !unmasteredOnly && (
                 <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setUnmasteredOnly(true)}>
                   {tr('Chỉ ôn thẻ chưa thuộc', 'Review Unmastered Only')} ({allCards.length - masteredCount})
-=======
-                Study Again
-              </button>
-              {masteredCount < allCards.length && !unmasteredOnly && (
-                <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setUnmasteredOnly(true)}>
-                  Review Unmastered Only ({allCards.length - masteredCount})
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 </button>
               )}
               {unmasteredOnly && (
                 <button type="button" className="btn btn-light btn-sm" onClick={() => setUnmasteredOnly(false)}>
-<<<<<<< HEAD
                   {tr('Hiện tất cả thẻ', 'Show All Cards')}
-=======
-                  Show All Cards
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 </button>
               )}
               {onBack && (
                 <button type="button" className="btn btn-light btn-sm" onClick={onBack}>
-<<<<<<< HEAD
                   {tr('Quay lại', 'Back')}
-=======
-                  Back
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 </button>
               )}
             </div>
@@ -394,22 +315,14 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
               onClick={() => setFlipped((f) => !f)}
               style={{
                 position: 'relative',
-<<<<<<< HEAD
                 minHeight: compact ? '270px' : '320px',
-=======
-                minHeight: compact ? '260px' : '310px',
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 cursor: 'pointer',
                 transformStyle: 'preserve-3d',
                 transition: 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)',
                 transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)'
               }}
             >
-<<<<<<< HEAD
               {/* Front Face — Clean crisp surface with subtle blue top accent */}
-=======
-              {/* Front Face */}
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               <div
                 className="card"
                 style={{
@@ -422,7 +335,6 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
-<<<<<<< HEAD
                   textAlign: 'center',
                   background: 'var(--bg-card)',
                   borderTop: '4px solid var(--primary)'
@@ -436,26 +348,12 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
                   )}
                   <span className="badge-pill" style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)', border: '1px solid var(--border-color)' }}>
                     {tr('CÂU HỎI', 'QUESTION')}
-=======
-                  textAlign: 'center'
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px', flexWrap: 'wrap', justifyContent: 'center' }}>
-                  {currentCard.tag && (
-                    <span className="badge-pill" style={{ background: '#eef5ff', color: '#0066ff' }}>
-                      {currentCard.tag}
-                    </span>
-                  )}
-                  <span className="badge-pill" style={{ background: 'rgba(148,163,184,0.18)', color: 'var(--text-muted)' }}>
-                    QUESTION
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                   </span>
                   {currentStatus && (
                     <span
                       className="badge-pill"
                       style={{
                         background:
-<<<<<<< HEAD
                           currentStatus === 'MASTERED'
                             ? 'var(--badge-green-bg)'
                             : currentStatus === 'HARD'
@@ -474,23 +372,11 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
                         : currentStatus === 'HARD'
                         ? tr('KHÓ', 'HARD')
                         : tr('HỌC LẠI', 'AGAIN')}
-=======
-                          currentStatus === 'MASTERED' ? '#dcfce7' : currentStatus === 'HARD' ? '#fef3c7' : '#fee2e2',
-                        color:
-                          currentStatus === 'MASTERED' ? '#166534' : currentStatus === 'HARD' ? '#92400e' : '#b91c1c'
-                      }}
-                    >
-                      {currentStatus}
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                     </span>
                   )}
                 </div>
 
-<<<<<<< HEAD
                 <h3 style={{ fontSize: compact ? '18px' : '21px', fontWeight: 700, lineHeight: 1.55, maxWidth: '640px', color: 'var(--text-main)' }}>
-=======
-                <h3 style={{ fontSize: compact ? '18px' : '21px', fontWeight: 700, lineHeight: 1.5, maxWidth: '640px' }}>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                   {currentCard.front}
                 </h3>
 
@@ -500,7 +386,6 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
                       <div
                         onClick={(e) => e.stopPropagation()}
                         style={{
-<<<<<<< HEAD
                           fontSize: '13.5px',
                           color: 'var(--badge-amber-text)',
                           background: 'var(--badge-amber-bg)',
@@ -510,17 +395,6 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
                         }}
                       >
                         <strong>{tr('Gợi ý', 'Hint')}:</strong> {currentCard.hint}
-=======
-                          fontSize: '13px',
-                          color: '#92400e',
-                          background: '#fffbeb',
-                          border: '1px solid #fde68a',
-                          padding: '6px 12px',
-                          borderRadius: '8px'
-                        }}
-                      >
-                        <strong>Hint:</strong> {currentCard.hint}
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                       </div>
                     ) : (
                       <button
@@ -531,31 +405,18 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
                           setShowHint(true);
                         }}
                       >
-<<<<<<< HEAD
                         <Lightbulb size={13} color="var(--badge-amber-text)" /> {tr('Xem gợi ý', 'Show Hint')}
-=======
-                        <Lightbulb size={13} color="#d97706" /> Show Hint
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                       </button>
                     )}
                   </div>
                 )}
 
-<<<<<<< HEAD
                 <div style={{ marginTop: '24px', fontSize: '12.5px', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                   <RotateCw size={13} /> {tr('Nhấn vào thẻ hoặc phím Space để lật xem đáp án', 'Click card or press Space to flip')}
                 </div>
               </div>
 
               {/* Back Face — Calm soft mint-teal card with high-contrast readable text */}
-=======
-                <div style={{ marginTop: '22px', fontSize: '12px', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <RotateCw size={13} /> Click card or press Space to flip
-                </div>
-              </div>
-
-              {/* Back Face */}
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               <div
                 className="card"
                 style={{
@@ -570,21 +431,14 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
                   alignItems: 'center',
                   justifyContent: 'center',
                   textAlign: 'center',
-<<<<<<< HEAD
                   background: 'var(--fc-answer-bg)',
                   color: 'var(--fc-answer-text)',
                   border: '1px solid var(--fc-answer-border)',
                   borderTop: '4px solid var(--class-accent)'
-=======
-                  background: 'linear-gradient(135deg, #0066ff, #1e40af)',
-                  color: '#ffffff',
-                  borderColor: '#1d4ed8'
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 }}
               >
                 <span
                   className="badge-pill"
-<<<<<<< HEAD
                   style={{
                     background: 'var(--class-soft)',
                     color: 'var(--fc-answer-accent)',
@@ -608,27 +462,12 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
                 </p>
                 <div style={{ marginTop: '24px', fontSize: '12.5px', color: 'var(--text-muted)' }}>
                   {tr('Đánh giá mức độ ghi nhớ bên dưới (Phím tắt: 1 / 2 / 3)', 'Rate how well you knew this below (Keys: 1 / 2 / 3)')}
-=======
-                  style={{ background: 'rgba(255,255,255,0.2)', color: '#ffffff', marginBottom: '16px' }}
-                >
-                  {currentCard.tag ? `${currentCard.tag} • ` : ''}ANSWER
-                </span>
-                <p style={{ fontSize: compact ? '17px' : '19px', fontWeight: 600, lineHeight: 1.6, maxWidth: '640px' }}>
-                  {currentCard.back}
-                </p>
-                <div style={{ marginTop: '22px', fontSize: '12px', opacity: 0.8 }}>
-                  Rate how well you knew this below (Keys: 1 / 2 / 3)
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 </div>
               </div>
             </div>
           </div>
 
-<<<<<<< HEAD
           {/* Spaced Repetition Rating Buttons — Adaptive Light & Dark semantic colors */}
-=======
-          {/* Spaced Repetition Rating Buttons */}
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           {flipped ? (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '16px' }}>
               <button
@@ -637,25 +476,15 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
                 style={{
                   padding: '12px',
                   borderRadius: '10px',
-<<<<<<< HEAD
                   border: '1px solid var(--badge-red-border)',
                   background: 'var(--badge-red-bg)',
                   color: 'var(--badge-red-text)',
-=======
-                  border: '1px solid #fecaca',
-                  background: '#fef2f2',
-                  color: '#b91c1c',
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                   fontWeight: 700,
                   cursor: 'pointer',
                   fontSize: '13.5px'
                 }}
               >
-<<<<<<< HEAD
                 {tr('1. Học lại (Lặp sớm)', '1. Again (Repeat Soon)')}
-=======
-                1. Again (Repeat Soon)
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               </button>
               <button
                 type="button"
@@ -663,25 +492,15 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
                 style={{
                   padding: '12px',
                   borderRadius: '10px',
-<<<<<<< HEAD
                   border: '1px solid var(--badge-amber-border)',
                   background: 'var(--badge-amber-bg)',
                   color: 'var(--badge-amber-text)',
-=======
-                  border: '1px solid #fde68a',
-                  background: '#fffbeb',
-                  color: '#92400e',
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                   fontWeight: 700,
                   cursor: 'pointer',
                   fontSize: '13.5px'
                 }}
               >
-<<<<<<< HEAD
                 {tr('2. Hơi khó (Ôn lại sau)', '2. Hard (Review Later)')}
-=======
-                2. Hard (Review Later)
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               </button>
               <button
                 type="button"
@@ -689,35 +508,21 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
                 style={{
                   padding: '12px',
                   borderRadius: '10px',
-<<<<<<< HEAD
                   border: '1px solid var(--badge-green-border)',
                   background: 'var(--badge-green-bg)',
                   color: 'var(--badge-green-text)',
-=======
-                  border: '1px solid #86efac',
-                  background: '#f0fdf4',
-                  color: '#166534',
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                   fontWeight: 700,
                   cursor: 'pointer',
                   fontSize: '13.5px'
                 }}
               >
-<<<<<<< HEAD
                 {tr('3. Đã thuộc (Ghi nhớ)', '3. Got It (Mastered)')}
-=======
-                3. Got It (Mastered)
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               </button>
             </div>
           ) : (
             <div style={{ textAlign: 'center', marginBottom: '16px' }}>
               <button type="button" className="btn btn-primary" onClick={() => setFlipped(true)}>
-<<<<<<< HEAD
                 <RotateCw size={15} /> {tr('Lật xem đáp án (Space)', 'Reveal Answer (Space)')}
-=======
-                <RotateCw size={15} /> Reveal Answer (Space)
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               </button>
             </div>
           )}
@@ -731,17 +536,10 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
               style={{ opacity: isFirstCard ? 0.45 : 1, cursor: isFirstCard ? 'not-allowed' : 'pointer' }}
               onClick={handlePrev}
             >
-<<<<<<< HEAD
               <ChevronLeft size={15} /> {tr('Thẻ trước', 'Previous')}
             </button>
             <span style={{ fontSize: '13.5px', fontWeight: 600, color: 'var(--text-muted)' }}>
               {tr('Thẻ', 'Card')} {idx + 1} / {queue.length}
-=======
-              <ChevronLeft size={15} /> Previous
-            </button>
-            <span style={{ fontSize: '13.5px', fontWeight: 600, color: 'var(--text-muted)' }}>
-              Card {idx + 1} of {queue.length}
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             </span>
             <button
               type="button"
@@ -750,19 +548,11 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
             >
               {isLastCard ? (
                 <>
-<<<<<<< HEAD
                   {tr('Hoàn thành', 'Finish')} <CheckCircle2 size={15} />
                 </>
               ) : (
                 <>
                   {tr('Thẻ tiếp', 'Next')} <ChevronRight size={15} />
-=======
-                  Finish <CheckCircle2 size={15} />
-                </>
-              ) : (
-                <>
-                  Next <ChevronRight size={15} />
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 </>
               )}
             </button>

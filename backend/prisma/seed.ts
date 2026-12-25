@@ -786,7 +786,6 @@ async function main() {
         },
       ],
     },
-<<<<<<< HEAD
 
     // ── Course 8: Node.js & Express REST API ──────────────────────────────────
     {
@@ -1060,8 +1059,6 @@ async function main() {
         },
       ],
     },
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   ];
 
   // ─── Tạo course + chapters + lessons + quizzes ───────────────────────────────
@@ -1098,7 +1095,6 @@ async function main() {
     });
   }
 
-<<<<<<< HEAD
   // ─── 6. Các lớp học mẫu (kèm khóa học tặng kèm & giáo trình chi tiết) ────────
   const findCourse = async (title: string) =>
     prisma.course.findFirstOrThrow({ where: { title }, select: { id: true } });
@@ -1296,33 +1292,6 @@ async function main() {
         cards: {
           create: d.cards.map((c, idx) => ({ ...c, position: idx + 1 })),
         },
-=======
-  // ─── 6. Lớp học mẫu ─────────────────────────────────────────────────────────
-  const nestCourse = await prisma.course.findFirstOrThrow({ where: { title: 'NestJS từ cơ bản đến nâng cao' } });
-  if (!(await prisma.class.findFirst({ where: { title: 'Lớp NestJS khóa 01' } }))) {
-    await prisma.class.create({
-      data: {
-        title: 'Lớp NestJS khóa 01',
-        description: 'Lớp học trực tiếp, thực hành xây dựng API cùng giảng viên.',
-        objectives: 'Hoàn thành một dự án backend hoàn chỉnh sau 2 tháng.',
-        assessment: 'Bài tập hàng tuần và dự án cuối khóa.',
-        schedule: 'Thứ 3 và thứ 5, 19:00 đến 21:00',
-        totalHours: 30,
-        price: 1500000,
-        salePrice: 1200000,
-        startDate: new Date('2026-12-15'),
-        endDate: new Date('2027-02-15'),
-        categoryId: await cat('Backend'),
-        instructorId: ins1,
-        syllabus: {
-          create: [
-            { sessionNo: 1, objective: 'Làm quen NestJS, module, controller, service.' },
-            { sessionNo: 2, objective: 'Kết nối database với Prisma.' },
-            { sessionNo: 3, objective: 'Xác thực JWT và phân quyền.' },
-          ],
-        },
-        courses: { create: [{ courseId: nestCourse.id }] },
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       },
     });
   }
@@ -1434,7 +1403,6 @@ async function main() {
     });
   }
 
-<<<<<<< HEAD
   // Thêm 3 học sinh vào lớp NestJS mẫu (tạo cả Enrollment ACTIVE lẫn ClassStudent để khớp AccessService)
   const nestClass = await prisma.class.findFirst({ where: { title: 'Lớp NestJS khóa 01' } });
   if (nestClass) {
@@ -1466,12 +1434,6 @@ async function main() {
           },
         });
       }
-=======
-  // Thêm 3 học sinh vào lớp NestJS mẫu
-  const nestClass = await prisma.class.findFirst({ where: { title: 'Lớp NestJS khóa 01' } });
-  if (nestClass) {
-    for (const userId of [studentIds[0], studentIds[2], studentIds[3]]) {
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       const inClass = await prisma.classStudent.findFirst({ where: { classId: nestClass.id, userId } });
       if (!inClass) {
         await prisma.classStudent.create({ data: { classId: nestClass.id, userId, status: 'ACTIVE' } });
@@ -1481,14 +1443,9 @@ async function main() {
 
   console.log('✅ Seed hoàn tất:');
   console.log('   - 3 giảng viên');
-<<<<<<< HEAD
   console.log('   - 12 khóa học (mỗi khóa có chapter, bài học và quiz)');
   console.log('   - 5 lớp học mẫu (kèm khóa học đi kèm và giáo trình)');
   console.log('   - 4 bộ flashcard mẫu');
-=======
-  console.log('   - 7 khóa học (mỗi khóa có chapter, bài học và quiz)');
-  console.log('   - 1 lớp học mẫu');
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   console.log('   - 2 bài viết mẫu');
   console.log('   - 5 học sinh (kèm enrollment và payment mẫu)');
 }

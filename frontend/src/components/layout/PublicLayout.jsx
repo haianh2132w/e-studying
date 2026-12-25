@@ -14,7 +14,6 @@ import {
   MapPin,
   Shield,
   Search,
-<<<<<<< HEAD
   Menu,
   X
 } from 'lucide-react';
@@ -32,19 +31,6 @@ export default function PublicLayout({ children, hideFooter = false }) {
   const [globalQuery, setGlobalQuery] = useState('');
   const dropdownRef = useRef(null);
   const mobileMenuRef = useRef(null);
-=======
-  X
-} from 'lucide-react';
-import { useApp, formatVND } from '../../context/AppContext';
-import ThemeToggle from '../common/ThemeToggle';
-
-export default function PublicLayout({ children, hideFooter = false }) {
-  const { currentUser, logout, courses, classes, posters, isEnrolled } = useApp();
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [searchModalOpen, setSearchModalOpen] = useState(false);
-  const [globalQuery, setGlobalQuery] = useState('');
-  const dropdownRef = useRef(null);
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -52,12 +38,9 @@ export default function PublicLayout({ children, hideFooter = false }) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
         setDropdownOpen(false);
       }
-<<<<<<< HEAD
       if (mobileMenuRef.current && !mobileMenuRef.current.contains(e.target)) {
         setMobileMenuOpen(false);
       }
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     };
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -65,11 +48,8 @@ export default function PublicLayout({ children, hideFooter = false }) {
         setSearchModalOpen((prev) => !prev);
       } else if (e.key === 'Escape') {
         setSearchModalOpen(false);
-<<<<<<< HEAD
         setMobileMenuOpen(false);
         setDropdownOpen(false);
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -80,7 +60,6 @@ export default function PublicLayout({ children, hideFooter = false }) {
     };
   }, []);
 
-<<<<<<< HEAD
   const coreNavItems = [
     { to: '/public-courses', label: tr('Khóa học', 'Course') },
     { to: '/public-classes', label: tr('Lớp học', 'Class') },
@@ -108,8 +87,6 @@ export default function PublicLayout({ children, hideFooter = false }) {
 
   const navItems = [...coreNavItems, ...personalNavItems];
 
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const handleLogout = () => {
     setDropdownOpen(false);
     logout();
@@ -130,7 +107,6 @@ export default function PublicLayout({ children, hideFooter = false }) {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <header className="public-navbar">
-<<<<<<< HEAD
         <div className="navbar-brand-group" ref={mobileMenuRef}>
           <button
             type="button"
@@ -186,63 +162,6 @@ export default function PublicLayout({ children, hideFooter = false }) {
             </NavLink>
           ))}
         </nav>
-=======
-        <div className="navbar-left">
-          <Link to="/" className="brand-logo">
-            Programmize
-          </Link>
-
-          <nav className="nav-links" aria-label="Main navigation">
-            <NavLink
-              to="/public-courses"
-              className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}
-            >
-              Course
-            </NavLink>
-            <NavLink
-              to="/public-classes"
-              className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}
-            >
-              Class
-            </NavLink>
-            <NavLink
-              to="/flashcards"
-              className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}
-            >
-              Flashcard
-            </NavLink>
-            <NavLink
-              to="/blog"
-              className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}
-            >
-              Blog
-            </NavLink>
-
-            {currentUser && (
-              <>
-                <NavLink
-                  to="/my-courses"
-                  className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}
-                >
-                  My Courses
-                </NavLink>
-                <NavLink
-                  to="/my-classes"
-                  className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}
-                >
-                  My Classes
-                </NavLink>
-                <NavLink
-                  to="/my-enrollments"
-                  className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}
-                >
-                  My Enrollments
-                </NavLink>
-              </>
-            )}
-          </nav>
-        </div>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 
         <div className="navbar-right">
           {/* Quick Search Trigger */}
@@ -261,19 +180,11 @@ export default function PublicLayout({ children, hideFooter = false }) {
               gap: '8px',
               cursor: 'pointer'
             }}
-<<<<<<< HEAD
             title={tr('Tìm nhanh Khóa học, Lớp học & Bài viết (Ctrl+K)', 'Quick Search Courses, Classes & Blogs (Ctrl+K)')}
             aria-label={tr('Tìm nhanh (Ctrl+K)', 'Quick search (Ctrl+K)')}
           >
             <Search size={14} aria-hidden="true" />
             <span className="search-trigger-label">{tr('Tìm nhanh...', 'Quick Search...')}</span>
-=======
-            title="Quick Search Courses, Classes & Blogs (Ctrl+K)"
-            aria-label="Quick search (Ctrl+K)"
-          >
-            <Search size={14} aria-hidden="true" />
-            <span className="search-trigger-label">Quick Search...</span>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             <kbd
               className="search-trigger-kbd"
               style={{
@@ -289,26 +200,16 @@ export default function PublicLayout({ children, hideFooter = false }) {
             </kbd>
           </button>
 
-<<<<<<< HEAD
           <LanguageToggle />
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           <ThemeToggle />
 
           {!currentUser ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <Link to="/login" className="btn btn-outline-primary">
-<<<<<<< HEAD
                 {tr('Đăng nhập', 'Sign in')}
               </Link>
               <Link to="/register" className="btn btn-primary">
                 {tr('Đăng ký', 'Register')}
-=======
-                Sign in
-              </Link>
-              <Link to="/register" className="btn btn-primary">
-                Register
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               </Link>
             </div>
           ) : (
@@ -341,7 +242,6 @@ export default function PublicLayout({ children, hideFooter = false }) {
                     border: '2px solid #0066ff'
                   }}
                 />
-<<<<<<< HEAD
                 <span
                   className="navbar-user-name"
                   style={{
@@ -353,9 +253,6 @@ export default function PublicLayout({ children, hideFooter = false }) {
                     whiteSpace: 'nowrap'
                   }}
                 >
-=======
-                <span style={{ fontSize: '14.5px', fontWeight: 600 }}>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                   {currentUser.fullName}
                 </span>
                 <ChevronDown size={15} color="#64748b" />
@@ -391,7 +288,6 @@ export default function PublicLayout({ children, hideFooter = false }) {
                       onClick={() => setDropdownOpen(false)}
                       style={dropdownItemStyle}
                     >
-<<<<<<< HEAD
                       <Shield size={16} color="var(--primary)" /> {tr('Quản trị hệ thống', 'Admin Console')}
                     </Link>
                   )}
@@ -458,64 +354,13 @@ export default function PublicLayout({ children, hideFooter = false }) {
                       </Link>
                     </>
                   ) : null}
-=======
-                      <Shield size={16} color="#0066ff" /> Admin Dashboard
-                    </Link>
-                  )}
-
-                  {(currentUser.role === 'Instructor' || currentUser.role === 'Admin') && (
-                    <Link
-                      to="/instructor/courses"
-                      onClick={() => setDropdownOpen(false)}
-                      style={dropdownItemStyle}
-                    >
-                      <LayoutDashboard size={16} color="#0066ff" /> Instructor Dashboard
-                    </Link>
-                  )}
-
-                  <Link
-                    to="/student-dashboard"
-                    onClick={() => setDropdownOpen(false)}
-                    style={dropdownItemStyle}
-                  >
-                    <LayoutDashboard size={16} /> Student Dashboard
-                  </Link>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 
                   <Link
                     to="/profile"
                     onClick={() => setDropdownOpen(false)}
                     style={dropdownItemStyle}
                   >
-<<<<<<< HEAD
                     <User size={16} /> {tr('Hồ sơ cá nhân', 'My Profile Settings')}
-=======
-                    <User size={16} /> My Profile Settings
-                  </Link>
-
-                  <Link
-                    to="/my-courses"
-                    onClick={() => setDropdownOpen(false)}
-                    style={dropdownItemStyle}
-                  >
-                    <BookOpen size={16} /> My Courses
-                  </Link>
-
-                  <Link
-                    to="/my-classes"
-                    onClick={() => setDropdownOpen(false)}
-                    style={dropdownItemStyle}
-                  >
-                    <Calendar size={16} /> My Classes
-                  </Link>
-
-                  <Link
-                    to="/my-enrollments"
-                    onClick={() => setDropdownOpen(false)}
-                    style={dropdownItemStyle}
-                  >
-                    <CreditCard size={16} /> My Enrollments
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                   </Link>
 
                   <Link
@@ -523,11 +368,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
                     onClick={() => setDropdownOpen(false)}
                     style={dropdownItemStyle}
                   >
-<<<<<<< HEAD
                     <FileText size={16} /> {tr('Bài viết & Bản nháp', 'My Posters & Drafts')}
-=======
-                    <FileText size={16} /> My Posters &amp; Drafts
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                   </Link>
 
                   <div style={{ borderTop: '1px solid var(--border-color)', marginTop: '4px', paddingTop: '4px' }}>
@@ -543,11 +384,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
                         cursor: 'pointer'
                       }}
                     >
-<<<<<<< HEAD
                       <LogOut size={16} /> {tr('Đăng xuất', 'Logout')}
-=======
-                      <LogOut size={16} /> Logout
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                     </button>
                   </div>
                 </div>
@@ -573,13 +410,8 @@ export default function PublicLayout({ children, hideFooter = false }) {
               <input
                 type="text"
                 autoFocus
-<<<<<<< HEAD
                 aria-label={tr('Tìm kiếm khóa học, lớp học và bài viết', 'Search courses, classes and blog posts')}
                 placeholder={tr('Tìm kiếm khóa học, lớp học hoặc bài viết...', 'Search courses, live classes, or blog articles...')}
-=======
-                aria-label="Search courses, classes and blog posts"
-                placeholder="Search courses, live classes, or blog articles..."
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 value={globalQuery}
                 onChange={(e) => setGlobalQuery(e.target.value)}
                 style={{
@@ -602,11 +434,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
 
             <div style={{ padding: '16px 20px', maxHeight: '420px', overflowY: 'auto' }}>
               <div style={{ fontSize: '11.5px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
-<<<<<<< HEAD
                 {q ? tr('Khóa học phù hợp', 'Matching Courses') : tr('Khóa học nổi bật', 'Popular Courses')}
-=======
-                {q ? 'Matching Courses' : 'Popular Courses'}
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
                 {matchedCourses.map((c) => (
@@ -629,20 +457,12 @@ export default function PublicLayout({ children, hideFooter = false }) {
                     <div>
                       <div style={{ fontWeight: 700, fontSize: '14px' }}>{c.title}</div>
                       <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-<<<<<<< HEAD
                         {c.category_name} • {tr('Giảng viên', 'Instructor')}: {c.instructor_name}
-=======
-                        {c.category_name} • Instructor: {c.instructor_name}
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                       </div>
                     </div>
                     <span style={{ fontWeight: 800, color: '#16a34a', fontSize: '14px' }}>
                       {currentUser?.role === 'Student' && isEnrolled('course', c.id)
-<<<<<<< HEAD
                         ? tr('✓ Đã sở hữu', '✓ Owned')
-=======
-                        ? '✓ Owned'
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                         : formatVND(c.sale_price)}
                     </span>
                   </div>
@@ -652,11 +472,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
               {matchedClasses.length > 0 && (
                 <>
                   <div style={{ fontSize: '11.5px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
-<<<<<<< HEAD
                     {tr('Lớp học', 'Classes')}
-=======
-                    Live Classes
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
                     {matchedClasses.map((cls) => (
@@ -678,15 +494,9 @@ export default function PublicLayout({ children, hideFooter = false }) {
                       >
                         <div>
                           <div style={{ fontWeight: 700, fontSize: '14px' }}>{cls.title}</div>
-<<<<<<< HEAD
                           <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{tr('Khai giảng', 'Starts')}: {cls.start_date}</div>
                         </div>
                         <span style={{ fontWeight: 800, color: '#0066ff', fontSize: '13px' }}>{tr('Lớp học', 'Class')}</span>
-=======
-                          <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Starts: {cls.start_date}</div>
-                        </div>
-                        <span style={{ fontWeight: 800, color: '#0066ff', fontSize: '13px' }}>Class</span>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                       </div>
                     ))}
                   </div>
@@ -696,11 +506,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
               {matchedPosters.length > 0 && (
                 <>
                   <div style={{ fontSize: '11.5px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
-<<<<<<< HEAD
                     {tr('Bài viết Blog', 'Blog Articles')}
-=======
-                    Blog Articles
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     {matchedPosters.map((p) => (
@@ -718,11 +524,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
                         }}
                       >
                         <div style={{ fontWeight: 700, fontSize: '14px' }}>{p.title}</div>
-<<<<<<< HEAD
                         <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{tr('Tác giả', 'By')} {p.author_name}</div>
-=======
-                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>By {p.author_name}</div>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                       </div>
                     ))}
                   </div>
@@ -739,11 +541,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
         <footer className="site-footer">
           <div className="footer-grid">
             <div className="footer-col">
-<<<<<<< HEAD
               <h4>{tr('Liên hệ', 'Contact')}</h4>
-=======
-              <h4>Contact</h4>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               <ul>
                 <li>
                   <Mail size={15} color="#60a5fa" /> programmize178@gmail.com
@@ -752,38 +550,22 @@ export default function PublicLayout({ children, hideFooter = false }) {
                   <Phone size={15} color="#ef4444" /> +84 390059077
                 </li>
                 <li>
-<<<<<<< HEAD
                   <MapPin size={15} color="#f43f5e" /> {tr('18 Hoàng Quốc Việt, Hà Nội', '18 Hoang Quoc Viet, Ha Noi')}
-=======
-                  <MapPin size={15} color="#f43f5e" /> 18 Hoang Quoc Viet, Ha Noi
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 </li>
               </ul>
             </div>
 
             <div className="footer-col">
-<<<<<<< HEAD
               <h4>{tr('Về chúng tôi', 'About Us')}</h4>
               <ul>
                 <li>{tr('Học trực tuyến linh hoạt', 'Online Learning')}</li>
                 <li>{tr('Khóa học bài bản thực chiến', 'Certified Courses')}</li>
                 <li>{tr('Được tin tưởng bởi học viên', 'Trusted by Students')}</li>
-=======
-              <h4>About Us</h4>
-              <ul>
-                <li>Online Learning</li>
-                <li>Certified Courses</li>
-                <li>Trusted by Students</li>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               </ul>
             </div>
 
             <div className="footer-col">
-<<<<<<< HEAD
               <h4>{tr('Theo dõi', 'Follow Us')}</h4>
-=======
-              <h4>Follow Us</h4>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               <ul>
                 <li>Facebook</li>
                 <li>Instagram</li>
@@ -793,11 +575,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
           </div>
 
           <div className="footer-bottom">
-<<<<<<< HEAD
             {tr('Bản quyền © 2025 Programmize. Bảo lưu mọi quyền.', 'Copyright © 2025 Programmize. All rights reserved.')}
-=======
-            Copyright © 2025 Programmize. All rights reserved.
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           </div>
         </footer>
       )}

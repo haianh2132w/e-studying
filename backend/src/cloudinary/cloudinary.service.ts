@@ -5,7 +5,6 @@ const FOLDER = 'programmize/avatars';
 
 @Injectable()
 export class CloudinaryService {
-<<<<<<< HEAD
     isConfigured(): boolean {
         const cfg = cloudinary.config({ secure: true });
         return Boolean(cfg.cloud_name && cfg.api_key && cfg.api_secret);
@@ -14,12 +13,6 @@ export class CloudinaryService {
     // Chưa cấu hình thì báo 503 gọn gàng, không làm sập cả ứng dụng
     private ensure() {
         if (!this.isConfigured()) {
-=======
-    // Chưa cấu hình thì báo 503 gọn gàng, không làm sập cả ứng dụng
-    private ensure() {
-        const cfg = cloudinary.config({ secure: true });
-        if (!cfg.cloud_name || !cfg.api_key || !cfg.api_secret) {
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             throw new ServiceUnavailableException('Chưa cấu hình lưu trữ ảnh');
         }
     }

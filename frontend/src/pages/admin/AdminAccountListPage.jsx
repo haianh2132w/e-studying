@@ -16,24 +16,16 @@ import {
   X,
   Download
 } from 'lucide-react';
-<<<<<<< HEAD
 import AdminShell from '../../components/layout/AdminShell';
 import { useApp } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
-=======
-import DashboardLayout from '../../components/layout/DashboardLayout';
-import { useApp } from '../../context/AppContext';
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import { api } from '../../services/api';
 import { adaptUser, toBackendRole } from '../../services/adapters';
 
 
 export function AdminAccountListPage() {
   const { isLive, users, setUsers, currentUser, setCurrentUser, refreshPublicData, notify, addAuditLog } = useApp();
-<<<<<<< HEAD
   const { tr } = useLanguage();
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const [liveUsers, setLiveUsers] = useState([]);
   const [roleFilter, setRoleFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -208,7 +200,6 @@ export function AdminAccountListPage() {
   };
 
   return (
-<<<<<<< HEAD
     <AdminShell>
       <input ref={fileRef} type="file" accept=".xlsx" style={{ display: 'none' }} onChange={handleImportUsersFile} />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
@@ -257,25 +248,11 @@ export function AdminAccountListPage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, flexWrap: 'wrap' }}>
             <select className="form-control" style={{ width: '160px' }} value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
               <option value="All">{tr('Tất cả vai trò', 'All Roles')}</option>
-=======
-    <DashboardLayout mode="admin">
-      <input ref={fileRef} type="file" accept=".xlsx" style={{ display: 'none' }} onChange={handleImportUsersFile} />
-      <h1 style={{ fontSize: '28px', fontWeight: 800, color: '#0066ff', display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
-        <Users size={28} color="#6f42c1" /> Account List
-      </h1>
-
-      <div className="card" style={{ padding: '22px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1 }}>
-            <select className="form-control" style={{ width: '160px' }} value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
-              <option value="All">All Roles</option>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               <option value="Student">Student</option>
               <option value="Instructor">Instructor</option>
               <option value="Admin">Admin</option>
             </select>
             <select className="form-control" style={{ width: '160px' }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-<<<<<<< HEAD
               <option value="All">{tr('Tất cả trạng thái', 'All Statuses')}</option>
               <option value="Active">{tr('Hoạt động', 'Active')}</option>
               <option value="Inactive">{tr('Đã khóa', 'Inactive')}</option>
@@ -283,60 +260,17 @@ export function AdminAccountListPage() {
             <div style={{ display: 'flex', maxWidth: '340px', width: '100%' }}>
               <input type="text" className="form-control" style={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }} placeholder={tr('Tìm theo tên hoặc email...', 'Search by name or email...')} value={search} onChange={(e) => setSearch(e.target.value)} />
               <button type="button" style={{ background: 'var(--primary)', color: '#fff', border: 'none', borderTopRightRadius: '6px', borderBottomRightRadius: '6px', padding: '0 14px', cursor: 'pointer' }}>
-=======
-              <option value="All">All Statuses</option>
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </select>
-            <div style={{ display: 'flex', maxWidth: '340px', width: '100%' }}>
-              <input type="text" className="form-control" style={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }} placeholder="Search by name or email..." value={search} onChange={(e) => setSearch(e.target.value)} />
-              <button type="button" style={{ background: '#0d6efd', color: '#fff', border: 'none', borderTopRightRadius: '6px', borderBottomRightRadius: '6px', padding: '0 14px', cursor: 'pointer' }}>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 <Search size={16} />
               </button>
             </div>
           </div>
-<<<<<<< HEAD
         </div>
 
         <div style={{ overflowX: 'auto' }}>
-=======
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', position: 'relative' }}>
-            <div style={{ position: 'relative' }}>
-              <button type="button" onClick={() => setToolsOpen(!toolsOpen)} className="btn btn-light btn-sm">
-                <Wrench size={14} /> Tools <ChevronDown size={13} />
-              </button>
-              {toolsOpen && (
-                <div style={{ position: 'absolute', right: 0, top: '40px', width: '220px', background: 'var(--bg-card)', borderRadius: '8px', boxShadow: '0 10px 25px rgba(0,0,0,0.14)', border: '1px solid var(--border-color)', padding: '6px 0', zIndex: 100 }}>
-                  {isLive && (
-                    <a href={api.instructor.templateUrl('users')} style={{ width: '100%', padding: '9px 14px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <Download size={15} color="#0066ff" /> Template users.xlsx
-                    </a>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => (isLive ? fileRef.current?.click() : notify('Imported demo accounts!', 'success'))}
-                    style={{ width: '100%', padding: '9px 14px', background: 'transparent', border: 'none', textAlign: 'left', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-main)' }}
-                  >
-                    <FileSpreadsheet size={15} color="#16a34a" /> Import Accounts (.xlsx)
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <button type="button" onClick={openAddModal} className="btn btn-success btn-sm">
-              <PlusCircle size={15} /> Add New Account
-            </button>
-          </div>
-        </div>
-
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         <table className="data-table">
           <thead>
             <tr>
               <th>ID</th>
-<<<<<<< HEAD
               <th>{tr('ẢNH', 'AVATAR')}</th>
               <th style={{ textAlign: 'left' }}>{tr('HỌ VÀ TÊN', 'FULL NAME')}</th>
               <th>USERNAME</th>
@@ -344,15 +278,6 @@ export function AdminAccountListPage() {
               <th>{tr('VAI TRÒ', 'ROLE')}</th>
               <th>{tr('TRẠNG THÁI', 'STATUS')}</th>
               <th>{tr('THAO TÁC', 'ACTIONS')}</th>
-=======
-              <th>AVATAR</th>
-              <th style={{ textAlign: 'left' }}>FULL NAME</th>
-              <th>USERNAME</th>
-              <th>EMAIL</th>
-              <th>ROLE</th>
-              <th>STATUS</th>
-              <th>ACTIONS</th>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             </tr>
           </thead>
           <tbody>
@@ -360,19 +285,11 @@ export function AdminAccountListPage() {
               <tr key={u.id}>
                 <td>{u.id}</td>
                 <td><img src={u.avatarUrl} alt={u.fullName} style={{ width: '36px', height: '36px', borderRadius: '50%', objectFit: 'cover' }} /></td>
-<<<<<<< HEAD
                 <td style={{ textAlign: 'left', fontWeight: 600 }}>{u.fullName}</td>
                 <td>{u.username}</td>
                 <td>{u.email}</td>
                 <td><span className={`badge-pill ${u.role === 'Admin' ? 'badge-role-admin' : 'badge-role-student'}`}>{u.role}</span></td>
                 <td><span className={`badge-pill ${u.status === 1 ? 'badge-active' : 'badge-inactive'}`}>{u.status === 1 ? tr('Hoạt động', 'Active') : tr('Đã khóa', 'Inactive')}</span></td>
-=======
-                <td style={{ textAlign: 'left', fontWeight: 500 }}>{u.fullName}</td>
-                <td>{u.username}</td>
-                <td>{u.email}</td>
-                <td><span className={`badge-pill ${u.role === 'Admin' ? 'badge-role-admin' : 'badge-role-student'}`}>{u.role}</span></td>
-                <td><span className={`badge-pill ${u.status === 1 ? 'badge-active' : 'badge-inactive'}`}>{u.status === 1 ? 'Active' : 'Inactive'}</span></td>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 <td>
                   <div className="action-btn-group">
                     <button type="button" className="action-icon-btn edit" onClick={() => openEditModal(u)}><Edit3 size={14} /></button>
@@ -383,10 +300,7 @@ export function AdminAccountListPage() {
             ))}
           </tbody>
         </table>
-<<<<<<< HEAD
         </div>
-=======
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       </div>
 
       {accountModal && (
@@ -435,11 +349,7 @@ export function AdminAccountListPage() {
           </div>
         </div>
       )}
-<<<<<<< HEAD
     </AdminShell>
-=======
-    </DashboardLayout>
->>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   );
 }
 
