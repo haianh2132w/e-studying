@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import { useApp } from '../../context/AppContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../services/api';
 
 const EMPTY_SESSION = {
@@ -25,6 +26,7 @@ const EMPTY_SESSION = {
 
 export function InstructorClassListPage() {
   const { isLive, classes, setClasses, courses, currentUser, notify } = useApp();
+  const { tr, localizeText } = useLanguage();
   const [liveClasses, setLiveClasses] = useState([]);
   const [liveCourses, setLiveCourses] = useState([]);
 
@@ -284,6 +286,7 @@ export function InstructorClassListPage() {
     ? liveClasses.map((c) => ({
         class_id: c.id,
         id: c.id,
+        title: c.title,
         class_name: c.title,
         full_title: c.title,
         category_name: c.category?.name || 'General',
@@ -303,9 +306,9 @@ export function InstructorClassListPage() {
   return (
     <DashboardLayout mode="instructor">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
-        <h1 style={{ fontSize: '28px', fontWeight: 800, color: '#0066ff' }}>Assigned Class List</h1>
+        <h1 style={{ fontSize: '28px', fontWeight: 800, color: '#0066ff' }}>{tr('Danh sách Lớp phụ trách', 'Assigned Class List')}</h1>
         <Link to="/flashcards" className="btn btn-outline-primary btn-sm">
-          <Layers size={15} /> Manage Class Flashcards
+          <Layers size={15} /> {tr('Quản lý Flashcard lớp học', 'Manage Class Flashcards')}
         </Link>
       </div>
 
@@ -314,29 +317,29 @@ export function InstructorClassListPage() {
           <thead>
             <tr>
               <th>ID</th>
-              <th style={{ textAlign: 'left' }}>CLASS TITLE</th>
-              <th>CATEGORY</th>
-              <th>DATES &amp; SCHEDULE</th>
-              <th>CONTENT</th>
-              <th>STUDENTS</th>
-              <th>ACTIONS</th>
+              <th style={{ textAlign: 'left' }}>{tr('TÊN LỚP HỌC', 'CLASS TITLE')}</th>
+              <th>{tr('DANH MỤC', 'CATEGORY')}</th>
+              <th>{tr('THỜI GIAN & LỊCH HỌC', 'DATES & SCHEDULE')}</th>
+              <th>{tr('NỘI DUNG', 'CONTENT')}</th>
+              <th>{tr('HỌC VIÊN', 'STUDENTS')}</th>
+              <th>{tr('THAO TÁC', 'ACTIONS')}</th>
             </tr>
           </thead>
           <tbody>
             {displayList.map((cls) => (
               <tr key={cls.id}>
                 <td>{cls.id}</td>
-                <td style={{ textAlign: 'left', fontWeight: 700 }}>{cls.title}</td>
+                <td style={{ textAlign: 'left', fontWeight: 700 }}>{localizeText(cls.title)}</td>
                 <td>{cls.category_name}</td>
                 <td style={{ fontSize: '12.5px' }}>
                   {cls.start_date} → {cls.end_date}
                   <br />
-                  <span style={{ color: 'var(--text-muted)' }}>{cls.schedule}</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{localizeText(cls.schedule)}</span>
                 </td>
                 <td style={{ fontSize: '12.5px' }}>
-                  <div>{cls.sessionsCount ?? cls.syllabus?.lessons?.length ?? 0} sessions</div>
+                  <div>{cls.sessionsCount ?? cls.syllabus?.lessons?.length ?? 0} {tr('buổi học', 'sessions')}</div>
                   <div style={{ color: 'var(--text-muted)' }}>
-                    {cls.coursesCount ?? cls.included_course_ids?.length ?? 0} included courses
+                    {cls.coursesCount ?? cls.included_course_ids?.length ?? 0} {tr('khóa học đi kèm', 'included courses')}
                   </div>
                 </td>
                 <td>
@@ -347,13 +350,13 @@ export function InstructorClassListPage() {
                 <td>
                   <div style={{ display: 'inline-flex', gap: '6px', flexWrap: 'wrap' }}>
                     <Link to={`/instructor/class/${cls.id}/students`} className="btn btn-outline-primary btn-sm">
-                      <Users size={14} /> Students
+                      <Users size={14} /> {tr('Học viên', 'Students')}
                     </Link>
                     <button type="button" className="btn btn-primary btn-sm" onClick={() => void openSyllabusModal(cls)}>
-                      <Edit3 size={14} /> Sessions &amp; Syllabus
+                      <Edit3 size={14} /> {tr('Buổi học & Giáo trình', 'Sessions & Syllabus')}
                     </button>
                     <button type="button" className="btn btn-light btn-sm" onClick={() => void openAnnounceModal(cls)}>
-                      <Bell size={14} /> Announce
+                      <Bell size={14} /> {tr('Thông báo', 'Announce')}
                     </button>
                   </div>
                 </td>
@@ -491,16 +494,16 @@ export function InstructorClassListPage() {
 
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' }}>
                         <input
-                          type="url"
+                          type="text"
                           className="form-control"
-                          placeholder="Recording Video URL (.mp4)"
+                          placeholder={tr('Link Video bài giảng (YouTube / Google Drive / MP4)', 'Recording Video URL (YouTube / Google Drive / MP4)')}
                           value={s.recordUrl}
                           onChange={(e) => updateSessionRow(idx, 'recordUrl', e.target.value)}
                         />
                         <input
-                          type="url"
+                          type="text"
                           className="form-control"
-                          placeholder="Slides / PDF URL"
+                          placeholder={tr('Link Slide / Tài liệu (PDF / Drive / URL)', 'Slides / Material URL (PDF / Drive / URL)')}
                           value={s.materialUrl}
                           onChange={(e) => updateSessionRow(idx, 'materialUrl', e.target.value)}
                         />

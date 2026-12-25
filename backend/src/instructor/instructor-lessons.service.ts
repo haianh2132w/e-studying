@@ -13,8 +13,9 @@ const LESSON_SELECT = {
   type: true,
   content: true,
   resourceUrl: true,
+  fileName: true,
   durationMin: true,
-  position: true,             
+  position: true,
   isPreview: true,
   status: true,
 } satisfies Prisma.LessonSelect;
@@ -38,8 +39,13 @@ export class InstructorLessonsService {
     content: string | null | undefined,
     hasFile: boolean,
   ) {
-    if ((type === 'VIDEO' || type === 'LINK') && !resourceUrl) {
-      throw new BadRequestException('Bài học dạng VIDEO hoặc LINK cần có resourceUrl');
+    if (type === 'LINK' && !resourceUrl) {
+      throw new BadRequestException('Bài học dạng LINK cần có đường dẫn (resourceUrl)');
+    }
+    if (type === 'VIDEO' && !resourceUrl && !content && !hasFile) {
+      throw new BadRequestException(
+        'Bài học dạng VIDEO cần có đường dẫn video (YouTube/Drive/MP4), file video tải lên hoặc ghi chú bài giảng',
+      );
     }
     if (type === 'DOCUMENT' && !resourceUrl && !content && !hasFile) {
       throw new BadRequestException(

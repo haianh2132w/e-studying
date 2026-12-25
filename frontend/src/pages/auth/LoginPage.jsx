@@ -2,14 +2,18 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, AlertTriangle, Info, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { useLanguage } from '../../context/LanguageContext';
 import PublicLayout from '../../components/layout/PublicLayout';
 
 export function LoginPage() {
+  const { tr } = useLanguage();
   const {
     login,
     loginWithGoogle,
     failedLoginAttempts,
+    setFailedLoginAttempts,
     lockoutUntil,
+    setLockoutUntil,
     reloginNotice,
     setReloginNotice
   } = useApp();
@@ -19,8 +23,29 @@ export function LoginPage() {
   const [showPass, setShowPass] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [lockSecondsLeft, setLockSecondsLeft] = useState(0);
   const googleBtnRef = useRef(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!lockoutUntil) {
+      setLockSecondsLeft(0);
+      return undefined;
+    }
+    const updateTimer = () => {
+      const remaining = Math.ceil((lockoutUntil - Date.now()) / 1000);
+      if (remaining <= 0) {
+        setLockSecondsLeft(0);
+        setLockoutUntil(null);
+        setFailedLoginAttempts(0);
+      } else {
+        setLockSecondsLeft(remaining);
+      }
+    };
+    updateTimer();
+    const timer = setInterval(updateTimer, 1000);
+    return () => clearInterval(timer);
+  }, [lockoutUntil, setLockoutUntil, setFailedLoginAttempts]);
 
   useEffect(() => {
     const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
@@ -85,10 +110,12 @@ export function LoginPage() {
     };
   }, [loginWithGoogle, navigate]);
 
+  const isLockedOut = lockSecondsLeft > 0;
   const attemptsRemaining = Math.max(0, 5 - failedLoginAttempts);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isLockedOut) return;
     setSubmitting(true);
     const res = await login(userOrEmail, password);
     setSubmitting(false);
@@ -125,7 +152,7 @@ export function LoginPage() {
           >
             <span style={{ color: '#0066ff', fontWeight: 900 }}>&lt;/&gt;</span> Programmize
           </Link>
-          <div style={{ fontSize: '18px', color: '#475569', fontWeight: 500 }}>Login</div>
+          <div style={{ fontSize: '18px', color: '#475569', fontWeight: 500 }}>{tr('Đăng nhập', 'Login')}</div>
         </div>
 
         {/* Notice when session expired or password changed */}
@@ -161,14 +188,14 @@ export function LoginPage() {
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label">Username or Email</label>
+            <label className="form-label">{tr('Tên đăng nhập hoặc Email', 'Username or Email')}</label>
             <input
               type="text"
               className="form-control"
               style={{ background: '#eef4ff' }}
               value={userOrEmail}
               onChange={(e) => setUserOrEmail(e.target.value)}
-              placeholder="Enter your username or email"
+              placeholder={tr('Nhập tên đăng nhập hoặc email', 'Enter your username or email')}
               required
             />
             {errorMsg && (
@@ -179,7 +206,7 @@ export function LoginPage() {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Password</label>
+            <label className="form-label">{tr('Mật khẩu', 'Password')}</label>
             <div style={{ display: 'flex', gap: '6px' }}>
               <input
                 type={showPass ? 'text' : 'password'}
@@ -187,7 +214,7 @@ export function LoginPage() {
                 style={{ background: '#eef4ff' }}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
+                placeholder={tr('Nhập mật khẩu', 'Enter your password')}
                 required
               />
               <button
@@ -221,59 +248,69 @@ export function LoginPage() {
             }}
           >
             <Link to="/forgot-password" style={{ color: '#0066ff', fontWeight: 500 }}>
-              Forgot password?
+              {tr('Quên mật khẩu?', 'Forgot password?')}
             </Link>
           </div>
 
-          {failedLoginAttempts > 0 && (
+          {(failedLoginAttempts > 0 || isLockedOut) && (
             <div
               style={{
-                background: '#fff8db',
-                border: '1px solid #fde047',
+                background: isLockedOut ? '#fef2f2' : '#fff8db',
+                border: `1px solid ${isLockedOut ? '#fecaca' : '#fde047'}`,
                 borderRadius: '8px',
                 padding: '12px 14px',
                 marginBottom: '16px',
                 fontSize: '13.5px',
-                color: '#713f12',
+                color: isLockedOut ? '#991b1b' : '#713f12',
                 display: 'flex',
                 alignItems: 'flex-start',
                 gap: '8px'
               }}
             >
-              <AlertTriangle size={17} style={{ flexShrink: 0, marginTop: '2px', color: '#854d0e' }} />
+              <AlertTriangle size={17} style={{ flexShrink: 0, marginTop: '2px', color: isLockedOut ? '#dc2626' : '#854d0e' }} />
               <span>
-                {lockoutUntil && Date.now() < lockoutUntil
-                  ? 'Account temporarily locked due to too many failed attempts.'
-                  : `${attemptsRemaining} attempt(s) remaining before rate limit / lockout.`}
+                {isLockedOut
+                  ? tr(
+                      `Tài khoản tạm khóa do đăng nhập sai quá nhiều lần. Thử lại sau ${lockSecondsLeft} giây.`,
+                      `Account temporarily locked due to too many failed attempts. Try again in ${lockSecondsLeft}s.`
+                    )
+                  : tr(
+                      `Còn ${attemptsRemaining} lần thử trước khi bị tạm khóa.`,
+                      `${attemptsRemaining} attempt(s) remaining before rate limit / lockout.`
+                    )}
               </span>
             </div>
           )}
 
-          <button type="submit" disabled={submitting} className="btn btn-primary btn-block" style={{ padding: '11px', fontSize: '15px' }}>
-            {submitting ? 'Signing in...' : 'Login'}
+          <button
+            type="submit"
+            disabled={submitting || isLockedOut}
+            className="btn btn-primary btn-block"
+            style={{ padding: '11px', fontSize: '15px', opacity: isLockedOut ? 0.65 : 1 }}
+          >
+            {isLockedOut
+              ? tr(`Đã khóa (${lockSecondsLeft}s)`, `Locked (${lockSecondsLeft}s)`)
+              : submitting
+                ? tr('Đang đăng nhập...', 'Signing in...')
+                : tr('Đăng nhập', 'Login')}
           </button>
         </form>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '16px 0', color: '#94a3b8', fontSize: '12.5px' }}>
-          <div style={{ flex: 1, height: '1px', background: '#e2e8f0' }} />
-          <span>or</span>
-          <div style={{ flex: 1, height: '1px', background: '#e2e8f0' }} />
-        </div>
-
-        {import.meta.env.VITE_GOOGLE_CLIENT_ID ? (
-          <div ref={googleBtnRef} style={{ display: 'flex', justifyContent: 'center', minHeight: '40px' }} />
-        ) : (
-          import.meta.env.DEV && (
-            <div style={{ textAlign: 'center', fontSize: '12px', color: '#64748b' }}>
-              Configure <code>VITE_GOOGLE_CLIENT_ID</code> in <code>frontend/.env</code> to enable Google Sign-In
+        {import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() && (
+          <>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '16px 0', color: '#94a3b8', fontSize: '12.5px' }}>
+              <div style={{ flex: 1, height: '1px', background: '#e2e8f0' }} />
+              <span>or</span>
+              <div style={{ flex: 1, height: '1px', background: '#e2e8f0' }} />
             </div>
-          )
+            <div ref={googleBtnRef} style={{ display: 'flex', justifyContent: 'center', minHeight: '40px' }} />
+          </>
         )}
 
         <div style={{ textAlign: 'center', marginTop: '18px', fontSize: '13.5px', color: '#334155' }}>
-          Don&apos;t have an account?{' '}
+          {tr('Chưa có tài khoản?', "Don't have an account?")}{' '}
           <Link to="/register" style={{ color: '#0066ff', fontWeight: 600 }}>
-            Register
+            {tr('Đăng ký ngay', 'Register')}
           </Link>
         </div>
       </div>

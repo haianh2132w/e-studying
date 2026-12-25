@@ -19,12 +19,14 @@ import {
 import PublicLayout from '../../components/layout/PublicLayout';
 import FlashcardStudyPlayer from '../../components/common/FlashcardStudyPlayer';
 import { useApp } from '../../context/AppContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../services/api';
 import { adaptFlashcardDeck } from '../../services/adapters';
 
 const EMPTY_CARD = { front: '', back: '', hint: '', tag: '' };
 
 export function FlashcardsPage() {
+  const { tr, localizeDeck } = useLanguage();
   const {
     isLive,
     currentUser,
@@ -105,7 +107,10 @@ export function FlashcardsPage() {
     });
   }, [flashcardDecks, currentUser, isEnrolled]);
 
-  const rawDecks = isLive ? liveDecks : accessibleDemoDecks;
+  const rawDecks = useMemo(
+    () => (isLive ? liveDecks.map(localizeDeck) : accessibleDemoDecks),
+    [isLive, liveDecks, accessibleDemoDecks, localizeDeck]
+  );
 
   const getMasteredCount = useCallback(
     (deck) =>
@@ -248,7 +253,13 @@ export function FlashcardsPage() {
       class_id: deck.class_id ? String(deck.class_id) : '',
       cards:
         deck.cards?.length > 0
-          ? deck.cards.map((c) => ({ front: c.front, back: c.back, hint: c.hint || '', tag: c.tag || '' }))
+          ? deck.cards.map((c) => ({
+              id: c.id ?? c.card_id,
+              front: c.front,
+              back: c.back,
+              hint: c.hint || '',
+              tag: c.tag || ''
+            }))
           : [{ ...EMPTY_CARD }]
     });
     setDeckModal({ mode: 'edit', deck });
@@ -287,6 +298,9 @@ export function FlashcardsPage() {
           title: form.title.trim(),
           description: form.description.trim() || undefined,
           cards: validCards.map((c) => ({
+            ...(deckModal.mode === 'edit' && Number.isInteger(Number(c.id)) && Number(c.id) > 0
+              ? { id: Number(c.id) }
+              : {}),
             front: c.front.trim(),
             back: c.back.trim(),
             hint: c.hint.trim() || undefined,

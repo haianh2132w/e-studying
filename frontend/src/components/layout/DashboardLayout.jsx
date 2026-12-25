@@ -14,15 +14,19 @@ import {
   FileText,
   ShieldAlert,
   LogOut,
-  User
+  User,
+  LifeBuoy
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../services/api';
 import { adaptAuditLog } from '../../services/adapters';
 import ThemeToggle from '../common/ThemeToggle';
+import LanguageToggle from '../common/LanguageToggle';
 
 export default function DashboardLayout({ mode = 'admin', children }) {
   const { isLive, currentUser, logout, auditLogs } = useApp();
+  const { tr } = useLanguage();
   const [collapsed, setCollapsed] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
@@ -58,18 +62,20 @@ export default function DashboardLayout({ mode = 'admin', children }) {
   const alerts = isLive && currentUser?.role === 'Admin' ? liveAlerts : auditLogs.slice(0, 3);
 
   const adminNavItems = [
-    { to: '/admin/dashboard', label: 'Dashboard', icon: <TrendingUp size={17} /> },
-    { to: '/admin/accounts', label: 'Accounts', icon: <Users size={17} /> },
-    { to: '/admin/courses', label: 'Courses', icon: <BookOpen size={17} /> },
-    { to: '/admin/classes', label: 'Classes', icon: <Monitor size={17} /> },
-    { to: '/admin/settings', label: 'Settings', icon: <Tag size={17} /> },
-    { to: '/admin/posters', label: 'Posters', icon: <FileText size={17} /> },
-    { to: '/admin/security', label: 'Security & Audit', icon: <ShieldAlert size={17} /> }
+    { to: '/admin/dashboard', label: tr('Tổng quan', 'Dashboard'), icon: <TrendingUp size={17} /> },
+    { to: '/admin/accounts', label: tr('Tài khoản', 'Accounts'), icon: <Users size={17} /> },
+    { to: '/admin/courses', label: tr('Khóa học', 'Courses'), icon: <BookOpen size={17} /> },
+    { to: '/admin/classes', label: tr('Lớp học', 'Classes'), icon: <Monitor size={17} /> },
+    { to: '/admin/settings', label: tr('Cài đặt', 'Settings'), icon: <Tag size={17} /> },
+    { to: '/admin/posters', label: tr('Bài viết', 'Posters'), icon: <FileText size={17} /> },
+    { to: '/admin/tickets', label: tr('Hỗ trợ (Ticket)', 'Support Tickets'), icon: <LifeBuoy size={17} /> },
+    { to: '/admin/security', label: tr('Bảo mật & Nhật ký', 'Security & Audit'), icon: <ShieldAlert size={17} /> }
   ];
 
   const instructorNavItems = [
-    { to: '/instructor/classes', label: 'Class List', icon: <Monitor size={17} /> },
-    { to: '/instructor/courses', label: 'Course List', icon: <BookOpen size={17} /> }
+    { to: '/instructor/classes', label: tr('Danh sách lớp', 'Class List'), icon: <Monitor size={17} /> },
+    { to: '/instructor/courses', label: tr('Danh sách khóa học', 'Course List'), icon: <BookOpen size={17} /> },
+    { to: '/support', label: tr('Gửi Ticket hỗ trợ', 'Support Tickets'), icon: <LifeBuoy size={17} /> }
   ];
 
   const navItems = mode === 'admin' ? adminNavItems : instructorNavItems;
@@ -136,10 +142,11 @@ export default function DashboardLayout({ mode = 'admin', children }) {
               fontWeight: 600
             }}
           >
-            <Home size={16} aria-hidden="true" /> Home Page
+            <Home size={16} aria-hidden="true" /> {tr('Trang chủ', 'Home Page')}
           </Link>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <LanguageToggle />
             <ThemeToggle />
             {/* Notification Bell with Red Badge 3 */}
             <div style={{ position: 'relative' }}>
@@ -331,7 +338,7 @@ export default function DashboardLayout({ mode = 'admin', children }) {
                       color: 'var(--text-main)'
                     }}
                   >
-                    <User size={15} /> My Profile Settings
+                    <User size={15} /> {tr('Hồ sơ cá nhân', 'My Profile Settings')}
                   </Link>
                   <button
                     type="button"
@@ -349,7 +356,7 @@ export default function DashboardLayout({ mode = 'admin', children }) {
                       cursor: 'pointer'
                     }}
                   >
-                    <LogOut size={15} /> Logout
+                    <LogOut size={15} /> {tr('Đăng xuất', 'Logout')}
                   </button>
                 </div>
               )}

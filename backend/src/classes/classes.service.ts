@@ -16,7 +16,7 @@ export class ClassesService {
       ...(instructorId && { instructorId }),
     };
 
-    const [items, total] = await this.prisma.$transaction([
+    const [rows, total] = await this.prisma.$transaction([
       this.prisma.class.findMany({
         where,
         skip: (page - 1) * limit,
@@ -34,10 +34,18 @@ export class ClassesService {
           endDate: true,
           category: { select: { id: true, name: true } },
           instructor: { select: { id: true, fullName: true, avatarUrl: true } },
+          courses: {
+            where: { course: { isActive: true } },
+            select: { course: { select: { id: true, title: true } } },
+          },
         },
       }),
       this.prisma.class.count({ where }),
     ]);
+    const items = rows.map(({ courses, ...c }) => ({
+      ...c,
+      courses: courses.map((cc) => cc.course),
+    }));
     return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
 
@@ -61,7 +69,7 @@ export class ClassesService {
         instructor: { select: { id: true, fullName: true, avatarUrl: true, bio: true } },
         syllabus: {
           orderBy: { sessionNo: 'asc' },
-          select: { sessionNo: true, objective: true },
+          select: { sessionNo: true, title: true, objective: true, status: true },
         },
         courses: {
           where: { course: { isActive: true } },

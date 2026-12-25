@@ -28,7 +28,7 @@ const TYPES = new Map<string, ImageType>([
 
 export function validateImage(
     file?: { originalname: string; mimetype: string; buffer: Buffer; size: number },
-) {
+): 'jpg' | 'png' | 'webp' {
     if (!file) throw new BadRequestException('Thiếu file (tên trường phải là file)');
     if (file.size === 0) throw new BadRequestException('File rỗng');
 
@@ -40,4 +40,5 @@ export function validateImage(
     if (!type) throw new BadRequestException('Chỉ nhận ảnh JPG, PNG hoặc WebP');
     if (file.mimetype !== type.mime) throw new BadRequestException('Loại file (mime) không khớp với đuôi file');
     if (!type.magic(file.buffer)) throw new BadRequestException('Nội dung file không phải ảnh hợp lệ');
+    return ext as 'jpg' | 'png' | 'webp';
 }

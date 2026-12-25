@@ -14,23 +14,33 @@ import {
   MapPin,
   Shield,
   Search,
-  X
+  Menu,
+  X,
+  LifeBuoy
 } from 'lucide-react';
 import { useApp, formatVND } from '../../context/AppContext';
+import { useLanguage } from '../../context/LanguageContext';
 import ThemeToggle from '../common/ThemeToggle';
+import LanguageToggle from '../common/LanguageToggle';
 
 export default function PublicLayout({ children, hideFooter = false }) {
   const { currentUser, logout, courses, classes, posters, isEnrolled } = useApp();
+  const { tr } = useLanguage();
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [globalQuery, setGlobalQuery] = useState('');
   const dropdownRef = useRef(null);
+  const mobileMenuRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
         setDropdownOpen(false);
+      }
+      if (mobileMenuRef.current && !mobileMenuRef.current.contains(e.target)) {
+        setMobileMenuOpen(false);
       }
     };
     const handleKeyDown = (e) => {
@@ -39,6 +49,8 @@ export default function PublicLayout({ children, hideFooter = false }) {
         setSearchModalOpen((prev) => !prev);
       } else if (e.key === 'Escape') {
         setSearchModalOpen(false);
+        setMobileMenuOpen(false);
+        setDropdownOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -48,6 +60,24 @@ export default function PublicLayout({ children, hideFooter = false }) {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
+
+  const coreNavItems = [
+    { to: '/public-courses', label: tr('Khóa học', 'Course') },
+    { to: '/public-classes', label: tr('Lớp học', 'Class') },
+    { to: '/flashcards', label: 'Flashcard' },
+    { to: '/blog', label: 'Blog' },
+    { to: '/support', label: tr('Hỗ trợ', 'Support') }
+  ];
+
+  const personalNavItems = currentUser
+    ? [
+        { to: '/my-courses', label: tr('Khóa của tôi', 'My Courses') },
+        { to: '/my-classes', label: tr('Lớp của tôi', 'My Classes') },
+        { to: '/my-enrollments', label: tr('Đơn đăng ký', 'My Enrollments') }
+      ]
+    : [];
+
+  const navItems = [...coreNavItems, ...personalNavItems];
 
   const handleLogout = () => {
     setDropdownOpen(false);
@@ -69,61 +99,61 @@ export default function PublicLayout({ children, hideFooter = false }) {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <header className="public-navbar">
-        <div className="navbar-left">
-          <Link to="/" className="brand-logo">
+        <div className="navbar-brand-group" ref={mobileMenuRef}>
+          <button
+            type="button"
+            className="navbar-menu-btn"
+            onClick={() => {
+              setMobileMenuOpen((v) => !v);
+              setDropdownOpen(false);
+            }}
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            <span className="navbar-menu-label">Menu</span>
+          </button>
+
+          <Link to="/" className="brand-logo" onClick={() => setMobileMenuOpen(false)}>
             Programmize
           </Link>
 
-          <nav className="nav-links" aria-label="Main navigation">
-            <NavLink
-              to="/public-courses"
-              className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}
-            >
-              Course
-            </NavLink>
-            <NavLink
-              to="/public-classes"
-              className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}
-            >
-              Class
-            </NavLink>
-            <NavLink
-              to="/flashcards"
-              className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}
-            >
-              Flashcard
-            </NavLink>
-            <NavLink
-              to="/blog"
-              className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}
-            >
-              Blog
-            </NavLink>
-
-            {currentUser && (
-              <>
+          {mobileMenuOpen && (
+            <nav className="mobile-nav-drawer" aria-label="Mobile navigation">
+              {navItems.map((item) => (
                 <NavLink
-                  to="/my-courses"
-                  className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}
                 >
-                  My Courses
+                  {item.label}
                 </NavLink>
-                <NavLink
-                  to="/my-classes"
-                  className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}
-                >
-                  My Classes
-                </NavLink>
-                <NavLink
-                  to="/my-enrollments"
-                  className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}
-                >
-                  My Enrollments
-                </NavLink>
-              </>
-            )}
-          </nav>
+              ))}
+            </nav>
+          )}
         </div>
+
+        <nav className="nav-links" aria-label="Main navigation">
+          {coreNavItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}
+            >
+              {item.label}
+            </NavLink>
+          ))}
+          {personalNavItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) => `nav-link-item nav-link-personal ${isActive ? 'active' : ''}`}
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
 
         <div className="navbar-right">
           {/* Quick Search Trigger */}
@@ -142,11 +172,11 @@ export default function PublicLayout({ children, hideFooter = false }) {
               gap: '8px',
               cursor: 'pointer'
             }}
-            title="Quick Search Courses, Classes & Blogs (Ctrl+K)"
-            aria-label="Quick search (Ctrl+K)"
+            title={tr('Tìm nhanh Khóa học, Lớp học & Bài viết (Ctrl+K)', 'Quick Search Courses, Classes & Blogs (Ctrl+K)')}
+            aria-label={tr('Tìm nhanh (Ctrl+K)', 'Quick search (Ctrl+K)')}
           >
             <Search size={14} aria-hidden="true" />
-            <span className="search-trigger-label">Quick Search...</span>
+            <span className="search-trigger-label">{tr('Tìm nhanh...', 'Quick Search...')}</span>
             <kbd
               className="search-trigger-kbd"
               style={{
@@ -162,15 +192,16 @@ export default function PublicLayout({ children, hideFooter = false }) {
             </kbd>
           </button>
 
+          <LanguageToggle />
           <ThemeToggle />
 
           {!currentUser ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <Link to="/login" className="btn btn-outline-primary">
-                Sign in
+                {tr('Đăng nhập', 'Sign in')}
               </Link>
               <Link to="/register" className="btn btn-primary">
-                Register
+                {tr('Đăng ký', 'Register')}
               </Link>
             </div>
           ) : (
@@ -203,7 +234,17 @@ export default function PublicLayout({ children, hideFooter = false }) {
                     border: '2px solid #0066ff'
                   }}
                 />
-                <span style={{ fontSize: '14.5px', fontWeight: 600 }}>
+                <span
+                  className="navbar-user-name"
+                  style={{
+                    fontSize: '14px',
+                    fontWeight: 600,
+                    maxWidth: '130px',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap'
+                  }}
+                >
                   {currentUser.fullName}
                 </span>
                 <ChevronDown size={15} color="#64748b" />
@@ -239,7 +280,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
                       onClick={() => setDropdownOpen(false)}
                       style={dropdownItemStyle}
                     >
-                      <Shield size={16} color="#0066ff" /> Admin Dashboard
+                      <Shield size={16} color="#0066ff" /> {tr('Quản trị hệ thống', 'Admin Dashboard')}
                     </Link>
                   )}
 
@@ -249,7 +290,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
                       onClick={() => setDropdownOpen(false)}
                       style={dropdownItemStyle}
                     >
-                      <LayoutDashboard size={16} color="#0066ff" /> Instructor Dashboard
+                      <LayoutDashboard size={16} color="#0066ff" /> {tr('Kênh giảng viên', 'Instructor Dashboard')}
                     </Link>
                   )}
 
@@ -258,7 +299,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
                     onClick={() => setDropdownOpen(false)}
                     style={dropdownItemStyle}
                   >
-                    <LayoutDashboard size={16} /> Student Dashboard
+                    <LayoutDashboard size={16} /> {tr('Bảng điều khiển học tập', 'Student Dashboard')}
                   </Link>
 
                   <Link
@@ -266,7 +307,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
                     onClick={() => setDropdownOpen(false)}
                     style={dropdownItemStyle}
                   >
-                    <User size={16} /> My Profile Settings
+                    <User size={16} /> {tr('Hồ sơ cá nhân', 'My Profile Settings')}
                   </Link>
 
                   <Link
@@ -274,7 +315,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
                     onClick={() => setDropdownOpen(false)}
                     style={dropdownItemStyle}
                   >
-                    <BookOpen size={16} /> My Courses
+                    <BookOpen size={16} /> {tr('Khóa học của tôi', 'My Courses')}
                   </Link>
 
                   <Link
@@ -282,7 +323,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
                     onClick={() => setDropdownOpen(false)}
                     style={dropdownItemStyle}
                   >
-                    <Calendar size={16} /> My Classes
+                    <Calendar size={16} /> {tr('Lớp học của tôi', 'My Classes')}
                   </Link>
 
                   <Link
@@ -290,7 +331,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
                     onClick={() => setDropdownOpen(false)}
                     style={dropdownItemStyle}
                   >
-                    <CreditCard size={16} /> My Enrollments
+                    <CreditCard size={16} /> {tr('Lịch sử đăng ký', 'My Enrollments')}
                   </Link>
 
                   <Link
@@ -298,7 +339,15 @@ export default function PublicLayout({ children, hideFooter = false }) {
                     onClick={() => setDropdownOpen(false)}
                     style={dropdownItemStyle}
                   >
-                    <FileText size={16} /> My Posters &amp; Drafts
+                    <FileText size={16} /> {tr('Bài viết & Bản nháp', 'My Posters & Drafts')}
+                  </Link>
+
+                  <Link
+                    to="/support"
+                    onClick={() => setDropdownOpen(false)}
+                    style={dropdownItemStyle}
+                  >
+                    <LifeBuoy size={16} /> {tr('Hỗ trợ & Ticket', 'Support Tickets')}
                   </Link>
 
                   <div style={{ borderTop: '1px solid var(--border-color)', marginTop: '4px', paddingTop: '4px' }}>
@@ -314,7 +363,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
                         cursor: 'pointer'
                       }}
                     >
-                      <LogOut size={16} /> Logout
+                      <LogOut size={16} /> {tr('Đăng xuất', 'Logout')}
                     </button>
                   </div>
                 </div>
@@ -340,8 +389,8 @@ export default function PublicLayout({ children, hideFooter = false }) {
               <input
                 type="text"
                 autoFocus
-                aria-label="Search courses, classes and blog posts"
-                placeholder="Search courses, live classes, or blog articles..."
+                aria-label={tr('Tìm kiếm khóa học, lớp học và bài viết', 'Search courses, classes and blog posts')}
+                placeholder={tr('Tìm kiếm khóa học, lớp học hoặc bài viết...', 'Search courses, live classes, or blog articles...')}
                 value={globalQuery}
                 onChange={(e) => setGlobalQuery(e.target.value)}
                 style={{
@@ -364,7 +413,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
 
             <div style={{ padding: '16px 20px', maxHeight: '420px', overflowY: 'auto' }}>
               <div style={{ fontSize: '11.5px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
-                {q ? 'Matching Courses' : 'Popular Courses'}
+                {q ? tr('Khóa học phù hợp', 'Matching Courses') : tr('Khóa học nổi bật', 'Popular Courses')}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
                 {matchedCourses.map((c) => (
@@ -387,12 +436,12 @@ export default function PublicLayout({ children, hideFooter = false }) {
                     <div>
                       <div style={{ fontWeight: 700, fontSize: '14px' }}>{c.title}</div>
                       <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                        {c.category_name} • Instructor: {c.instructor_name}
+                        {c.category_name} • {tr('Giảng viên', 'Instructor')}: {c.instructor_name}
                       </div>
                     </div>
                     <span style={{ fontWeight: 800, color: '#16a34a', fontSize: '14px' }}>
                       {currentUser?.role === 'Student' && isEnrolled('course', c.id)
-                        ? '✓ Owned'
+                        ? tr('✓ Đã sở hữu', '✓ Owned')
                         : formatVND(c.sale_price)}
                     </span>
                   </div>
@@ -402,7 +451,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
               {matchedClasses.length > 0 && (
                 <>
                   <div style={{ fontSize: '11.5px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
-                    Live Classes
+                    {tr('Lớp học', 'Classes')}
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
                     {matchedClasses.map((cls) => (
@@ -424,9 +473,9 @@ export default function PublicLayout({ children, hideFooter = false }) {
                       >
                         <div>
                           <div style={{ fontWeight: 700, fontSize: '14px' }}>{cls.title}</div>
-                          <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Starts: {cls.start_date}</div>
+                          <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{tr('Khai giảng', 'Starts')}: {cls.start_date}</div>
                         </div>
-                        <span style={{ fontWeight: 800, color: '#0066ff', fontSize: '13px' }}>Class</span>
+                        <span style={{ fontWeight: 800, color: '#0066ff', fontSize: '13px' }}>{tr('Lớp học', 'Class')}</span>
                       </div>
                     ))}
                   </div>
@@ -436,7 +485,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
               {matchedPosters.length > 0 && (
                 <>
                   <div style={{ fontSize: '11.5px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
-                    Blog Articles
+                    {tr('Bài viết Blog', 'Blog Articles')}
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     {matchedPosters.map((p) => (
@@ -454,7 +503,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
                         }}
                       >
                         <div style={{ fontWeight: 700, fontSize: '14px' }}>{p.title}</div>
-                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>By {p.author_name}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{tr('Tác giả', 'By')} {p.author_name}</div>
                       </div>
                     ))}
                   </div>
@@ -471,7 +520,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
         <footer className="site-footer">
           <div className="footer-grid">
             <div className="footer-col">
-              <h4>Contact</h4>
+              <h4>{tr('Liên hệ', 'Contact')}</h4>
               <ul>
                 <li>
                   <Mail size={15} color="#60a5fa" /> programmize178@gmail.com
@@ -480,22 +529,28 @@ export default function PublicLayout({ children, hideFooter = false }) {
                   <Phone size={15} color="#ef4444" /> +84 390059077
                 </li>
                 <li>
-                  <MapPin size={15} color="#f43f5e" /> 18 Hoang Quoc Viet, Ha Noi
+                  <MapPin size={15} color="#f43f5e" /> {tr('18 Hoàng Quốc Việt, Hà Nội', '18 Hoang Quoc Viet, Ha Noi')}
+                </li>
+                <li>
+                  <LifeBuoy size={15} color="#38bdf8" />{' '}
+                  <Link to="/support" style={{ color: 'inherit', textDecoration: 'underline' }}>
+                    {tr('Gửi Ticket hỗ trợ', 'Submit Support Ticket')}
+                  </Link>
                 </li>
               </ul>
             </div>
 
             <div className="footer-col">
-              <h4>About Us</h4>
+              <h4>{tr('Về chúng tôi', 'About Us')}</h4>
               <ul>
-                <li>Online Learning</li>
-                <li>Certified Courses</li>
-                <li>Trusted by Students</li>
+                <li>{tr('Học trực tuyến linh hoạt', 'Online Learning')}</li>
+                <li>{tr('Khóa học bài bản thực chiến', 'Certified Courses')}</li>
+                <li>{tr('Được tin tưởng bởi học viên', 'Trusted by Students')}</li>
               </ul>
             </div>
 
             <div className="footer-col">
-              <h4>Follow Us</h4>
+              <h4>{tr('Theo dõi', 'Follow Us')}</h4>
               <ul>
                 <li>Facebook</li>
                 <li>Instagram</li>
@@ -505,7 +560,7 @@ export default function PublicLayout({ children, hideFooter = false }) {
           </div>
 
           <div className="footer-bottom">
-            Copyright © 2025 Programmize. All rights reserved.
+            {tr('Bản quyền © 2025 Programmize. Bảo lưu mọi quyền.', 'Copyright © 2025 Programmize. All rights reserved.')}
           </div>
         </footer>
       )}

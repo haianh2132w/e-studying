@@ -5,10 +5,14 @@ const FOLDER = 'programmize/avatars';
 
 @Injectable()
 export class CloudinaryService {
+    isConfigured(): boolean {
+        const cfg = cloudinary.config({ secure: true });
+        return Boolean(cfg.cloud_name && cfg.api_key && cfg.api_secret);
+    }
+
     // Chưa cấu hình thì báo 503 gọn gàng, không làm sập cả ứng dụng
     private ensure() {
-        const cfg = cloudinary.config({ secure: true });
-        if (!cfg.cloud_name || !cfg.api_key || !cfg.api_secret) {
+        if (!this.isConfigured()) {
             throw new ServiceUnavailableException('Chưa cấu hình lưu trữ ảnh');
         }
     }

@@ -8,3 +8,4 @@ export { MyCoursesPage } from './MyCoursesPage';
 export { MyClassesPage } from './MyClassesPage';
 export { MyClassDetailsPage } from './MyClassDetailsPage';
 export { MyEnrollmentsPage } from './MyEnrollmentsPage';
+export { SupportTicketsPage } from './SupportTicketsPage';

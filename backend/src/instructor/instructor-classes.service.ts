@@ -71,7 +71,19 @@ export class InstructorClassesService {
         startDate: true,
         endDate: true,
         isActive: true,
-        syllabus: { orderBy: { sessionNo: 'asc' }, select: { sessionNo: true, objective: true } },
+        syllabus: {
+          orderBy: { sessionNo: 'asc' },
+          select: {
+            id: true,
+            sessionNo: true,
+            title: true,
+            objective: true,
+            status: true,
+            recordUrl: true,
+            materialUrl: true,
+            assignment: true,
+          },
+        },
         courses: { select: { course: { select: { id: true, title: true, instructorId: true } } } },
       },
     });
@@ -209,7 +221,12 @@ export class InstructorClassesService {
             data: dto.sessions.map((s, i) => ({
               classId,
               sessionNo: i + 1,
+              title: s.title?.trim() || null,
               objective: s.objective.trim(),
+              status: s.status === 'COMPLETED' ? 'COMPLETED' : 'UPCOMING',
+              recordUrl: s.recordUrl || null,
+              materialUrl: s.materialUrl || null,
+              assignment: s.assignment?.trim() || null,
             })),
           });
         }

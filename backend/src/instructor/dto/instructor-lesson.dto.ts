@@ -13,6 +13,15 @@ import {
   Min,
 } from 'class-validator';
 
+function normalizeUrlInput(value: unknown, emptyValue: undefined | null) {
+  if (value === null) return emptyValue;
+  if (typeof value !== 'string') return value;
+  const trimmed = value.trim();
+  if (!trimmed) return emptyValue;
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
 export class CreateLessonDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
@@ -30,6 +39,7 @@ export class CreateLessonDto {
   content?: string;
 
   @IsOptional()
+  @Transform(({ value }) => normalizeUrlInput(value, undefined))
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   @MaxLength(500)
   resourceUrl?: string;
@@ -67,8 +77,9 @@ export class UpdateLessonDto {
   @MaxLength(100000)
   content?: string;
 
-  // gửi null để xóa link
+  // gửi null hoặc chuỗi rỗng để xóa link
   @IsOptional()
+  @Transform(({ value }) => normalizeUrlInput(value, null))
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   @MaxLength(500)
   resourceUrl?: string | null;

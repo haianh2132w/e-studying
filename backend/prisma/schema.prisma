@@ -32,6 +32,7 @@ enum ClassStudentStatus {
 enum PaymentMethod { 
   FREE 
   QR 
+  PAYPAL
   VNPAY 
 }
 enum PaymentStatus { 
@@ -42,6 +43,25 @@ enum PaymentStatus {
 enum TokenType { 
   VERIFY_EMAIL 
   RESET_PASSWORD 
+}
+enum TicketCategory {
+  TECHNICAL
+  PAYMENT
+  COURSE
+  ACCOUNT
+  OTHER
+}
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
 }
 
 
@@ -87,6 +107,9 @@ model User {
   flashcardDecks    FlashcardDeck[]
   flashcardProgress FlashcardProgress[]
   courseReviews     CourseReview[]
+  tickets           SupportTicket[] @relation("UserTickets")
+  resolvedTickets   SupportTicket[] @relation("AdminResolvedTickets")
+  ticketMessages    TicketMessage[] @relation("UserTicketMessages")
 }
 
 model AuthToken {
@@ -246,11 +269,16 @@ model Class {
 }
 
 model ClassSession {
-  id        Int    @id @default(autoincrement())
-  classId   Int
-  class     Class  @relation(fields: [classId], references: [id], onDelete: Cascade)
-  sessionNo Int
-  objective String @db.Text
+  id          Int     @id @default(autoincrement())
+  classId     Int
+  class       Class   @relation(fields: [classId], references: [id], onDelete: Cascade)
+  sessionNo   Int
+  title       String? @db.VarChar(200)
+  objective   String  @db.Text
+  status      String  @default("UPCOMING") @db.VarChar(20)
+  recordUrl   String? @db.VarChar(500)
+  materialUrl String? @db.VarChar(500)
+  assignment  String? @db.Text
   @@unique([classId, sessionNo])
 }
 
@@ -288,16 +316,30 @@ model Enrollment {
 }
 
 model Payment {
-  id            Int           @id @default(autoincrement())
-  enrollmentId  Int           @unique
-  enrollment    Enrollment    @relation(fields: [enrollmentId], references: [id])
-  method        PaymentMethod
-  amount        Decimal       @db.Decimal(12, 0)
-  status        PaymentStatus @default(PENDING)
-  txnRef        String        @unique @db.VarChar(64)
-  gatewayTxnNo  String?       @db.VarChar(64)
-  paidAt        DateTime?
-  createdAt     DateTime      @default(now())
+  id             Int                  @id @default(autoincrement())
+  enrollmentId   Int                  @unique
+  enrollment     Enrollment           @relation(fields: [enrollmentId], references: [id])
+  method         PaymentMethod
+  amount         Decimal              @db.Decimal(12, 0)
+  receivedAmount Decimal              @default(0) @db.Decimal(12, 0)
+  status         PaymentStatus        @default(PENDING)
+  txnRef         String               @unique @db.VarChar(64)
+  gatewayTxnNo   String?              @db.VarChar(64)
+  paidAt         DateTime?
+  expiresAt      DateTime?
+  createdAt      DateTime             @default(now())
+  transactions   PaymentTransaction[]
+}
+
+model PaymentTransaction {
+  id            Int      @id @default(autoincrement())
+  paymentId     Int
+  payment       Payment  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  gatewayTxnId  String   @unique @db.VarChar(64)
+  amount        Decimal  @db.Decimal(12, 0)
+  referenceCode String?  @db.VarChar(100)
+  createdAt     DateTime @default(now())
+  @@index([paymentId])
 }
 
 model Post {
@@ -393,4 +435,38 @@ model CourseReview {
   updatedAt DateTime @updatedAt
   @@unique([courseId, userId])
   @@index([courseId, createdAt])
+}
+
+model SupportTicket {
+  id           Int             @id @default(autoincrement())
+  userId       Int
+  user         User            @relation("UserTickets", fields: [userId], references: [id], onDelete: Cascade)
+  subject      String          @db.VarChar(200)
+  category     TicketCategory  @default(OTHER)
+  priority     TicketPriority  @default(MEDIUM)
+  status       TicketStatus    @default(OPEN)
+  description    String          @db.Text
+  resolutionNote String?         @db.Text
+  archivedAt     DateTime?
+  resolvedById   Int?
+  resolvedBy     User?           @relation("AdminResolvedTickets", fields: [resolvedById], references: [id], onDelete: SetNull)
+  resolvedAt     DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  messages       TicketMessage[]
+  @@index([userId, createdAt])
+  @@index([status, priority, createdAt])
+  @@index([archivedAt, status, updatedAt])
+}
+
+model TicketMessage {
+  id        Int           @id @default(autoincrement())
+  ticketId  Int
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  senderId  Int
+  sender    User          @relation("UserTicketMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  isAdmin   Boolean       @default(false)
+  content   String        @db.Text
+  createdAt DateTime      @default(now())
+  @@index([ticketId, createdAt])
 }

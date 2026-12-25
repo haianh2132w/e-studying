@@ -14,12 +14,14 @@ import {
 } from 'lucide-react';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import { useApp, formatVND } from '../../context/AppContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../services/api';
 import { adaptUser, adaptClass, adaptSetting } from '../../services/adapters';
 
 
 export function AdminClassListPage() {
   const { isLive, classes, setClasses, users, settings, notify, refreshPublicData } = useApp();
+  const { tr, localizeClass } = useLanguage();
   const [liveClasses, setLiveClasses] = useState([]);
   const [liveInstructors, setLiveInstructors] = useState([]);
   const [liveCategories, setLiveCategories] = useState([]);
@@ -61,7 +63,7 @@ export function AdminClassListPage() {
 
   const instructors = isLive ? liveInstructors : users.filter((u) => u.role === 'Instructor');
   const categories = isLive ? liveCategories : settings.filter((s) => s.type_name === 'Course Category' && s.status === 1);
-  const list = isLive ? liveClasses : classes;
+  const list = isLive ? liveClasses.map(localizeClass) : classes;
 
   const openAdd = () => {
     setForm({
@@ -81,7 +83,7 @@ export function AdminClassListPage() {
 
   const openEdit = (cls) => {
     setForm({
-      full_title: cls.title,
+      full_title: cls.rawTitle || cls.title,
       category_id: cls.category_id || categories[0]?.setting_id || '',
       instructor_id: cls.instructor_id || instructors[0]?.id || '',
       start_date: cls.start_date,
@@ -215,18 +217,18 @@ export function AdminClassListPage() {
     <DashboardLayout mode="admin">
       <input ref={fileRef} type="file" accept=".xlsx" style={{ display: 'none' }} onChange={handleImportClassesFile} />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
-        <h1 style={{ fontSize: '28px', fontWeight: 800, color: '#0066ff' }}>🖥️ Class List Management</h1>
+        <h1 style={{ fontSize: '28px', fontWeight: 800, color: '#0066ff' }}>🖥️ {tr('Quản lý Danh sách Lớp học', 'Class List Management')}</h1>
         <div style={{ display: 'flex', gap: '10px' }}>
           {isLive && (
             <a href={api.instructor.templateUrl('classes')} className="btn btn-light btn-sm">
-              <Download size={14} /> Template .xlsx
+              <Download size={14} /> {tr('Tệp mẫu .xlsx', 'Template .xlsx')}
             </a>
           )}
           <button type="button" className="btn btn-light btn-sm" onClick={() => (isLive ? fileRef.current?.click() : notify('Imported demo classes!', 'success'))}>
-            <FileSpreadsheet size={15} color="#16a34a" /> Import Classes (.xlsx)
+            <FileSpreadsheet size={15} color="#16a34a" /> {tr('Nhập Excel (.xlsx)', 'Import Classes (.xlsx)')}
           </button>
           <button type="button" className="btn btn-success btn-sm" onClick={openAdd}>
-            <PlusCircle size={15} /> Add New Class
+            <PlusCircle size={15} /> {tr('Thêm lớp học mới', 'Add New Class')}
           </button>
         </div>
       </div>

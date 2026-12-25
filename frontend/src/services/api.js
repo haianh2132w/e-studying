@@ -150,7 +150,11 @@ export const api = {
 
   student: {
     enroll: (payload) => request('/enrollments', { method: 'POST', body: payload }),
+    paymentMethods: () => request('/payments/methods'),
     paymentStatus: (txnRef) => request(`/payments/${encodeURIComponent(txnRef)}/status`),
+    createPayPalOrder: (txnRef) => request(`/payments/paypal/${encodeURIComponent(txnRef)}/order`, { method: 'POST' }),
+    capturePayPalOrder: (txnRef, orderId) =>
+      request(`/payments/paypal/${encodeURIComponent(txnRef)}/capture`, { method: 'POST', body: { orderId } }),
     devConfirmPayment: (txnRef) => request(`/payments/dev/${encodeURIComponent(txnRef)}/confirm`, { method: 'POST' }),
     myEnrollments: (params) => request('/me/enrollments', { params }),
     myCourses: (params) => request('/me/courses', { params }),
@@ -239,6 +243,15 @@ export const api = {
     resetProgress: (deckId) => request(`/flashcards/${deckId}/reset`, { method: 'POST' }),
   },
 
+  tickets: {
+    create: (payload) => request('/tickets', { method: 'POST', body: payload }),
+    listMine: (params) => request('/tickets/me', { params }),
+    getMine: (id) => request(`/tickets/me/${id}`),
+    replyMine: (id, content) =>
+      request(`/tickets/me/${id}/messages`, { method: 'POST', body: { content } }),
+    closeMine: (id) => request(`/tickets/me/${id}/close`, { method: 'PATCH' }),
+  },
+
   admin: {
     dashboard: () => request('/admin/dashboard'),
     listUsers: (params) => request('/admin/users', { params }),
@@ -275,5 +288,13 @@ export const api = {
     listPosts: (params) => request('/admin/posts', { params }),
     deletePost: (id, reason) => request(`/admin/posts/${id}`, { method: 'DELETE', body: { reason } }),
     auditLogs: (params) => request('/admin/audit-logs', { params }),
+    listTickets: (params) => request('/admin/tickets', { params }),
+    getTicket: (id) => request(`/admin/tickets/${id}`),
+    updateTicket: (id, payload) => request(`/admin/tickets/${id}`, { method: 'PATCH', body: payload }),
+    replyTicket: (id, content) =>
+      request(`/admin/tickets/${id}/messages`, { method: 'POST', body: { content } }),
+    archiveTicket: (id) => request(`/admin/tickets/${id}`, { method: 'DELETE' }),
+    restoreTicket: (id) => request(`/admin/tickets/${id}/restore`, { method: 'PATCH' }),
+    deleteTicket: (id) => request(`/admin/tickets/${id}`, { method: 'DELETE' }),
   },
 };

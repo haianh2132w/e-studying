@@ -786,6 +786,279 @@ async function main() {
         },
       ],
     },
+
+    // ── Course 8: Node.js & Express REST API ──────────────────────────────────
+    {
+      title: 'Node.js và Express REST API thực chiến',
+      description: 'Xây dựng RESTful API chuẩn sản xuất với Express, Middleware, JWT, Rate Limiting và xử lý lỗi tập trung.',
+      objectives: 'Tự thiết kế, bảo mật và triển khai API backend với Node.js & Express.',
+      durationHours: 18,
+      price: 450000,
+      salePrice: 350000,
+      isFeatured: true,
+      categoryId: await cat('Backend'),
+      instructorId: ins1,
+      chapters: [
+        {
+          title: 'Kiến trúc Express & Middleware',
+          position: 1,
+          status: 'PUBLISHED',
+          lessons: [
+            { title: 'Event Loop và Non-blocking I/O trong Node.js', type: 'VIDEO', resourceUrl: 'https://example.com/node-1-1', durationMin: 15, position: 1, isPreview: true, status: 'PUBLISHED' },
+            { title: 'Routing, Controller và Error Handling Middleware', type: 'VIDEO', resourceUrl: 'https://example.com/node-1-2', durationMin: 20, position: 2, status: 'PUBLISHED' },
+            { title: 'Validate dữ liệu request với Zod/Joi', type: 'VIDEO', resourceUrl: 'https://example.com/node-1-3', durationMin: 18, position: 3, status: 'PUBLISHED' },
+          ],
+          quiz: {
+            title: 'Kiểm tra: Express & Middleware',
+            instructions: 'Chọn đáp án đúng nhất.',
+            status: 'PUBLISHED',
+            questions: [
+              {
+                content: 'Hàm nào trong Express middleware dùng để chuyển điều khiển sang middleware tiếp theo?',
+                position: 1,
+                answers: [
+                  { content: 'next()', isCorrect: true },
+                  { content: 'continue()' },
+                  { content: 'forward()' },
+                  { content: 'pass()' },
+                ],
+              },
+              {
+                content: 'Error-handling middleware trong Express nhận bao nhiêu tham số?',
+                position: 2,
+                answers: [
+                  { content: '4 tham số (err, req, res, next)', isCorrect: true },
+                  { content: '2 tham số (err, res)' },
+                  { content: '3 tham số (req, res, next)' },
+                  { content: '1 tham số (err)' },
+                ],
+              },
+            ],
+          },
+        },
+        {
+          title: 'Xác thực & Bảo mật API',
+          position: 2,
+          status: 'PUBLISHED',
+          lessons: [
+            { title: 'JWT Access & Refresh Token với HttpOnly Cookie', type: 'VIDEO', resourceUrl: 'https://example.com/node-2-1', durationMin: 24, position: 1, status: 'PUBLISHED' },
+            { title: 'CORS, Helmet và Rate Limiting', type: 'VIDEO', resourceUrl: 'https://example.com/node-2-2', durationMin: 16, position: 2, status: 'PUBLISHED' },
+          ],
+        },
+      ],
+    },
+
+    // ── Course 9: Tailwind CSS & UI Hiện Đại ──────────────────────────────────
+    {
+      title: 'Tailwind CSS và Thiết kế UI Hiện đại',
+      description: 'Làm chủ Utility-First CSS, Flexbox, Grid, Dark Mode và xây dựng Design System responsive chuyên nghiệp.',
+      objectives: 'Thiết kế nhanh giao diện web đẹp, chuẩn responsive trên mọi kích thước màn hình.',
+      durationHours: 14,
+      price: 350000,
+      salePrice: 249000,
+      isFeatured: false,
+      categoryId: await cat('Frontend'),
+      instructorId: ins2,
+      chapters: [
+        {
+          title: 'Tư duy Utility-First & Layout',
+          position: 1,
+          status: 'PUBLISHED',
+          lessons: [
+            { title: 'Cài đặt Tailwind CSS và cấu hình Theme', type: 'VIDEO', resourceUrl: 'https://example.com/tw-1-1', durationMin: 12, position: 1, isPreview: true, status: 'PUBLISHED' },
+            { title: 'Flexbox và CSS Grid trong Tailwind', type: 'VIDEO', resourceUrl: 'https://example.com/tw-1-2', durationMin: 22, position: 2, status: 'PUBLISHED' },
+            { title: 'Responsive Breakpoints (sm, md, lg, xl)', type: 'VIDEO', resourceUrl: 'https://example.com/tw-1-3', durationMin: 18, position: 3, status: 'PUBLISHED' },
+          ],
+          quiz: {
+            title: 'Kiểm tra: Tailwind CSS cơ bản',
+            instructions: 'Chọn đáp án đúng.',
+            status: 'PUBLISHED',
+            questions: [
+              {
+                content: 'Tailwind CSS áp dụng chiến lược responsive theo hướng nào?',
+                position: 1,
+                answers: [
+                  { content: 'Mobile-first (mặc định cho mobile, dùng md:/lg: cho màn lớn hơn)', isCorrect: true },
+                  { content: 'Desktop-first' },
+                  { content: 'Chỉ hỗ trợ màn hình laptop' },
+                  { content: 'Không hỗ trợ media query' },
+                ],
+              },
+            ],
+          },
+        },
+        {
+          title: 'Dark Mode & Component tái sử dụng',
+          position: 2,
+          status: 'PUBLISHED',
+          lessons: [
+            { title: 'Thiết kế Dark Mode với CSS Variables', type: 'VIDEO', resourceUrl: 'https://example.com/tw-2-1', durationMin: 18, position: 1, status: 'PUBLISHED' },
+            { title: 'Animation, Transition và Micro-interactions', type: 'VIDEO', resourceUrl: 'https://example.com/tw-2-2', durationMin: 20, position: 2, status: 'PUBLISHED' },
+          ],
+        },
+      ],
+    },
+
+    // ── Course 10: Git, GitHub Actions & CI/CD ────────────────────────────────
+    {
+      title: 'Git, GitHub Actions và CI/CD thực chiến',
+      description: 'Quy trình làm việc nhóm chuyên nghiệp với Git Flow, Pull Request, tự động test và deploy với GitHub Actions.',
+      objectives: 'Thành thạo xử lý xung đột Git và tự dựng pipeline CI/CD cho ứng dụng Full-stack.',
+      durationHours: 16,
+      price: 400000,
+      salePrice: 299000,
+      isFeatured: false,
+      categoryId: await cat('DevOps'),
+      instructorId: ins3,
+      chapters: [
+        {
+          title: 'Git nâng cao & Quy trình nhóm',
+          position: 1,
+          status: 'PUBLISHED',
+          lessons: [
+            { title: 'Branching, Merge vs Rebase và Cherry-pick', type: 'VIDEO', resourceUrl: 'https://example.com/git-1-1', durationMin: 18, position: 1, isPreview: true, status: 'PUBLISHED' },
+            { title: 'Code Review, Pull Request và xử lý Merge Conflict', type: 'VIDEO', resourceUrl: 'https://example.com/git-1-2', durationMin: 20, position: 2, status: 'PUBLISHED' },
+          ],
+          quiz: {
+            title: 'Kiểm tra: Git & CI/CD',
+            instructions: 'Chọn đáp án đúng nhất.',
+            status: 'PUBLISHED',
+            questions: [
+              {
+                content: 'File workflow của GitHub Actions được đặt trong thư mục nào?',
+                position: 1,
+                answers: [
+                  { content: '.github/workflows/', isCorrect: true },
+                  { content: '.git/actions/' },
+                  { content: 'ci/github/' },
+                  { content: 'workflows/' },
+                ],
+              },
+            ],
+          },
+        },
+        {
+          title: 'Tự động hóa với GitHub Actions',
+          position: 2,
+          status: 'PUBLISHED',
+          lessons: [
+            { title: 'Viết workflow chạy Lint, Test và Build tự động', type: 'VIDEO', resourceUrl: 'https://example.com/git-2-1', durationMin: 22, position: 1, status: 'PUBLISHED' },
+            { title: 'Build Docker Image và Deploy tự động lên VPS', type: 'VIDEO', resourceUrl: 'https://example.com/git-2-2', durationMin: 25, position: 2, status: 'PUBLISHED' },
+          ],
+        },
+      ],
+    },
+
+    // ── Course 11: Bảo mật Ứng dụng Web (OWASP Top 10) ────────────────────────
+    {
+      title: 'Bảo mật Ứng dụng Web thực chiến (OWASP Top 10)',
+      description: 'Hiểu bản chất và cách phòng chống SQL Injection, XSS, CSRF, Broken Access Control, SSRF và lỗi xác thực.',
+      objectives: 'Kiểm tra lỗ hổng và gia cố bảo mật toàn diện cho ứng dụng Frontend & Backend.',
+      durationHours: 20,
+      price: 600000,
+      salePrice: 449000,
+      isFeatured: true,
+      categoryId: await cat('Backend'),
+      instructorId: ins1,
+      chapters: [
+        {
+          title: 'Injection, XSS và CSRF',
+          position: 1,
+          status: 'PUBLISHED',
+          lessons: [
+            { title: 'SQL Injection và Parameterized Queries', type: 'VIDEO', resourceUrl: 'https://example.com/sec-1-1', durationMin: 18, position: 1, isPreview: true, status: 'PUBLISHED' },
+            { title: 'Stored/Reflected XSS và HTML Sanitization', type: 'VIDEO', resourceUrl: 'https://example.com/sec-1-2', durationMin: 22, position: 2, status: 'PUBLISHED' },
+            { title: 'CSRF và Double-Submit Cookie Pattern', type: 'VIDEO', resourceUrl: 'https://example.com/sec-1-3', durationMin: 20, position: 3, status: 'PUBLISHED' },
+          ],
+          quiz: {
+            title: 'Kiểm tra: OWASP Top 10',
+            instructions: 'Chọn đáp án đúng nhất.',
+            status: 'PUBLISHED',
+            questions: [
+              {
+                content: 'Thuộc tính cookie nào ngăn JavaScript đọc trực tiếp JWT token khi có XSS?',
+                position: 1,
+                answers: [
+                  { content: 'HttpOnly', isCorrect: true },
+                  { content: 'Public' },
+                  { content: 'Max-Age' },
+                  { content: 'Domain' },
+                ],
+              },
+              {
+                content: 'Cách phòng chống SQL Injection hiệu quả nhất là gì?',
+                position: 2,
+                answers: [
+                  { content: 'Dùng Parameterized Queries / Prepared Statements (ORM)', isCorrect: true },
+                  { content: 'Ẩn tên cột trên giao diện' },
+                  { content: 'Mã hóa base64 câu lệnh SQL' },
+                  { content: 'Chỉ kiểm tra ở phía Frontend' },
+                ],
+              },
+            ],
+          },
+        },
+        {
+          title: 'Xác thực, Phân quyền & Upload an toàn',
+          position: 2,
+          status: 'PUBLISHED',
+          lessons: [
+            { title: 'RBAC, Ownership Check và chống IDOR', type: 'VIDEO', resourceUrl: 'https://example.com/sec-2-1', durationMin: 24, position: 1, status: 'PUBLISHED' },
+            { title: 'Kiểm tra Magic Bytes khi upload file và chống Zip Bomb', type: 'VIDEO', resourceUrl: 'https://example.com/sec-2-2', durationMin: 20, position: 2, status: 'PUBLISHED' },
+          ],
+        },
+      ],
+    },
+
+    // ── Course 12: Redis, Caching & Hiệu năng Hệ thống ────────────────────────
+    {
+      title: 'Redis, Caching và Tối ưu Hiệu năng Hệ thống',
+      description: 'Tăng tốc ứng dụng gấp nhiều lần với Redis Cache, Rate Limiter, Pub/Sub và chiến lược Cache Invalidation.',
+      objectives: 'Áp dụng thành thạo các cấu trúc dữ liệu Redis và tối ưu tải cho database.',
+      durationHours: 15,
+      price: 480000,
+      salePrice: 379000,
+      isFeatured: false,
+      categoryId: await cat('Database'),
+      instructorId: ins3,
+      chapters: [
+        {
+          title: 'Nền tảng Redis & Chiến lược Cache',
+          position: 1,
+          status: 'PUBLISHED',
+          lessons: [
+            { title: 'String, Hash, List, Set và Sorted Set trong Redis', type: 'VIDEO', resourceUrl: 'https://example.com/redis-1-1', durationMin: 18, position: 1, isPreview: true, status: 'PUBLISHED' },
+            { title: 'Cache-Aside, Write-Through và TTL', type: 'VIDEO', resourceUrl: 'https://example.com/redis-1-2', durationMin: 22, position: 2, status: 'PUBLISHED' },
+          ],
+          quiz: {
+            title: 'Kiểm tra: Redis & Caching',
+            instructions: 'Chọn đáp án đúng.',
+            status: 'PUBLISHED',
+            questions: [
+              {
+                content: 'Chiến lược Cache-Aside hoạt động như thế nào khi bị cache miss?',
+                position: 1,
+                answers: [
+                  { content: 'Ứng dụng đọc từ DB, lưu lại vào Redis kèm TTL rồi trả về client', isCorrect: true },
+                  { content: 'Trả lỗi 404 ngay lập tức' },
+                  { content: 'Xóa toàn bộ Redis' },
+                  { content: 'Chỉ ghi vào DB mà không lưu cache' },
+                ],
+              },
+            ],
+          },
+        },
+        {
+          title: 'Ứng dụng Redis trong thực tế',
+          position: 2,
+          status: 'PUBLISHED',
+          lessons: [
+            { title: 'Xây dựng Distributed Rate Limiter với Redis', type: 'VIDEO', resourceUrl: 'https://example.com/redis-2-1', durationMin: 20, position: 1, status: 'PUBLISHED' },
+            { title: 'Message Queue và Pub/Sub cơ bản', type: 'VIDEO', resourceUrl: 'https://example.com/redis-2-2', durationMin: 18, position: 2, status: 'PUBLISHED' },
+          ],
+        },
+      ],
+    },
   ];
 
   // ─── Tạo course + chapters + lessons + quizzes ───────────────────────────────
@@ -822,31 +1095,203 @@ async function main() {
     });
   }
 
-  // ─── 6. Lớp học mẫu ─────────────────────────────────────────────────────────
-  const nestCourse = await prisma.course.findFirstOrThrow({ where: { title: 'NestJS từ cơ bản đến nâng cao' } });
-  if (!(await prisma.class.findFirst({ where: { title: 'Lớp NestJS khóa 01' } }))) {
+  // ─── 6. Các lớp học mẫu (kèm khóa học tặng kèm & giáo trình chi tiết) ────────
+  const findCourse = async (title: string) =>
+    prisma.course.findFirstOrThrow({ where: { title }, select: { id: true } });
+
+  const nestCourse = await findCourse('NestJS từ cơ bản đến nâng cao');
+  const reactCourse = await findCourse('React cho người mới bắt đầu');
+  const mysqlCourse = await findCourse('MySQL và thiết kế cơ sở dữ liệu');
+  const tsCourse = await findCourse('TypeScript nâng cao cho lập trình viên');
+  const dockerCourse = await findCourse('Docker và Kubernetes cơ bản');
+  const nextCourse = await findCourse('Next.js Full-stack từ A đến Z');
+  const pgCourse = await findCourse('PostgreSQL nâng cao');
+  const nodeCourse = await findCourse('Node.js và Express REST API thực chiến');
+  const twCourse = await findCourse('Tailwind CSS và Thiết kế UI Hiện đại');
+  const gitCourse = await findCourse('Git, GitHub Actions và CI/CD thực chiến');
+  const secCourse = await findCourse('Bảo mật Ứng dụng Web thực chiến (OWASP Top 10)');
+  const redisCourse = await findCourse('Redis, Caching và Tối ưu Hiệu năng Hệ thống');
+
+  const classSpecs = [
+    {
+      title: 'Lớp NestJS khóa 01',
+      description: 'Lớp học trực tiếp, thực hành xây dựng API cùng giảng viên.',
+      objectives: 'Hoàn thành một dự án backend hoàn chỉnh sau 2 tháng.',
+      assessment: 'Bài tập hàng tuần và dự án cuối khóa.',
+      schedule: 'Thứ 3 và thứ 5, 19:00 đến 21:00',
+      totalHours: 30,
+      price: 1500000,
+      salePrice: 1200000,
+      startDate: new Date('2026-12-15'),
+      endDate: new Date('2027-02-15'),
+      categoryId: await cat('Backend'),
+      instructorId: ins1,
+      syllabus: [
+        { sessionNo: 1, objective: 'Làm quen NestJS, module, controller, service.' },
+        { sessionNo: 2, objective: 'Kết nối database với Prisma.' },
+        { sessionNo: 3, objective: 'Xác thực JWT và phân quyền.' },
+      ],
+      courseIds: [nestCourse.id, tsCourse.id],
+    },
+    {
+      title: 'Lớp Frontend React & Next.js Thực Chiến K02',
+      description: 'Lộ trình từ React cơ bản đến xây dựng ứng dụng Next.js Full-stack và giao diện Tailwind CSS chuẩn sản xuất.',
+      objectives: 'Xây dựng và deploy hoàn chỉnh sản phẩm web Frontend hiện đại có SSR, tối ưu SEO và responsive.',
+      assessment: '20% Chuyên cần, 30% Mini-projects hàng tuần, 50% Đồ án tốt nghiệp.',
+      schedule: 'Thứ 2 và thứ 4, 19:30 đến 21:30',
+      totalHours: 36,
+      price: 1400000,
+      salePrice: 990000,
+      startDate: new Date('2027-01-10'),
+      endDate: new Date('2027-03-20'),
+      categoryId: await cat('Frontend'),
+      instructorId: ins2,
+      syllabus: [
+        { sessionNo: 1, objective: 'Tư duy Component, Hooks và quản lý State trong React.' },
+        { sessionNo: 2, objective: 'Thiết kế hệ thống UI Responsive & Dark Mode với Tailwind CSS.' },
+        { sessionNo: 3, objective: 'App Router, Server Components và Server Actions trong Next.js.' },
+        { sessionNo: 4, objective: 'Tích hợp API thực tế, tối ưu hiệu năng và deploy lên Vercel.' },
+      ],
+      courseIds: [reactCourse.id, nextCourse.id, twCourse.id],
+    },
+    {
+      title: 'Lớp Backend Node.js & Bảo Mật Web K01',
+      description: 'Chuyên sâu thiết kế REST API với Node.js/Express, TypeScript và phòng chống lỗ hổng OWASP Top 10.',
+      objectives: 'Thiết kế hệ thống API an toàn, chịu tải tốt và vượt qua kiểm thử bảo mật cơ bản.',
+      assessment: '15% Chuyên cần, 35% Lab thực hành bảo mật, 50% Đồ án API cuối khóa.',
+      schedule: 'Thứ 3 và thứ 6, 19:30 đến 21:30',
+      totalHours: 40,
+      price: 1800000,
+      salePrice: 1290000,
+      startDate: new Date('2027-01-15'),
+      endDate: new Date('2027-04-05'),
+      categoryId: await cat('Backend'),
+      instructorId: ins1,
+      syllabus: [
+        { sessionNo: 1, objective: 'Kiến trúc Express API, Middleware và TypeScript nâng cao.' },
+        { sessionNo: 2, objective: 'Authentication bằng HttpOnly JWT Cookie, Refresh Rotation & CSRF.' },
+        { sessionNo: 3, objective: 'Phòng chống SQLi, XSS, IDOR và bảo mật upload file.' },
+        { sessionNo: 4, objective: 'Audit Logging, Rate Limiting và review đồ án thực tế.' },
+      ],
+      courseIds: [nodeCourse.id, tsCourse.id, secCourse.id],
+    },
+    {
+      title: 'Lớp DevOps Docker, Kubernetes & CI/CD K01',
+      description: 'Thực hành container hóa hệ thống, dựng pipeline CI/CD bằng GitHub Actions và triển khai lên Kubernetes.',
+      objectives: 'Tự động hóa quy trình build-test-deploy và vận hành dịch vụ ổn định trên môi trường cloud/VPS.',
+      assessment: '10% Chuyên cần, 40% Lab Docker/CI-CD, 50% Triển khai hệ thống thực tế.',
+      schedule: 'Thứ 7 và Chủ nhật, 09:00 đến 11:30',
+      totalHours: 32,
+      price: 1500000,
+      salePrice: 1090000,
+      startDate: new Date('2027-02-01'),
+      endDate: new Date('2027-04-15'),
+      categoryId: await cat('DevOps'),
+      instructorId: ins3,
+      syllabus: [
+        { sessionNo: 1, objective: 'Dockerfile multi-stage build và Docker Compose cho Full-stack.' },
+        { sessionNo: 2, objective: 'Git Flow, Pull Request và tự động hóa test/build với GitHub Actions.' },
+        { sessionNo: 3, objective: 'Kubernetes Pod, Deployment, Service và Ingress.' },
+        { sessionNo: 4, objective: 'Monitoring, Logging và xử lý sự cố Production.' },
+      ],
+      courseIds: [dockerCourse.id, gitCourse.id],
+    },
+    {
+      title: 'Lớp Database Master: MySQL, PostgreSQL & Redis K01',
+      description: 'Lớp chuyên sâu thiết kế CSDL quan hệ, tối ưu truy vấn SQL, đánh index và tăng tốc bằng Redis Caching.',
+      objectives: 'Làm chủ thiết kế schema chuẩn hóa, phân tích EXPLAIN plan và xây dựng tầng cache hiệu quả.',
+      assessment: '15% Chuyên cần, 35% Bài tập tối ưu truy vấn, 50% Case study thiết kế DB.',
+      schedule: 'Thứ 4 và thứ 6, 19:00 đến 21:00',
+      totalHours: 34,
+      price: 1600000,
+      salePrice: 1150000,
+      startDate: new Date('2027-02-10'),
+      endDate: new Date('2027-04-25'),
+      categoryId: await cat('Database'),
+      instructorId: ins3,
+      syllabus: [
+        { sessionNo: 1, objective: 'Thiết kế Schema 3NF, Foreign Key và Index trong MySQL.' },
+        { sessionNo: 2, objective: 'Window Functions, CTE và JSONB trong PostgreSQL.' },
+        { sessionNo: 3, objective: 'Chiến lược Caching với Redis và phòng chống Cache Stampede.' },
+        { sessionNo: 4, objective: 'Đo hiệu năng, Transaction Isolation và tối ưu hệ thống chịu tải.' },
+      ],
+      courseIds: [mysqlCourse.id, pgCourse.id, redisCourse.id],
+    },
+  ];
+
+  for (const spec of classSpecs) {
+    const existingClass = await prisma.class.findFirst({ where: { title: spec.title } });
+    if (existingClass) continue;
+    const { syllabus, courseIds, ...classData } = spec;
     await prisma.class.create({
       data: {
-        title: 'Lớp NestJS khóa 01',
-        description: 'Lớp học trực tiếp, thực hành xây dựng API cùng giảng viên.',
-        objectives: 'Hoàn thành một dự án backend hoàn chỉnh sau 2 tháng.',
-        assessment: 'Bài tập hàng tuần và dự án cuối khóa.',
-        schedule: 'Thứ 3 và thứ 5, 19:00 đến 21:00',
-        totalHours: 30,
-        price: 1500000,
-        salePrice: 1200000,
-        startDate: new Date('2026-12-15'),
-        endDate: new Date('2027-02-15'),
-        categoryId: await cat('Backend'),
-        instructorId: ins1,
-        syllabus: {
-          create: [
-            { sessionNo: 1, objective: 'Làm quen NestJS, module, controller, service.' },
-            { sessionNo: 2, objective: 'Kết nối database với Prisma.' },
-            { sessionNo: 3, objective: 'Xác thực JWT và phân quyền.' },
-          ],
+        ...classData,
+        syllabus: { create: syllabus },
+        courses: { create: courseIds.map((courseId) => ({ courseId })) },
+      },
+    });
+  }
+
+  // ─── 6b. Bộ Flashcard mẫu gắn theo khóa học ──────────────────────────────────
+  const deckSpecs = [
+    {
+      title: 'NestJS Core Concepts',
+      description: 'Ôn tập nhanh Decorator, DI, Guard, Interceptor và Prisma trong NestJS.',
+      authorId: ins1,
+      courseId: nestCourse.id,
+      cards: [
+        { front: 'Thứ tự thực thi Request Lifecycle trong NestJS là gì?', back: 'Middleware → Guards → Interceptors (before) → Pipes → Controller/Handler → Interceptors (after) → Exception Filters.', hint: 'Nhớ chuỗi M-G-I-P-H-I-F', tag: 'Lifecycle' },
+        { front: 'Sự khác biệt giữa @Injectable() và @Controller()?', back: '@Controller() xử lý HTTP request/route; @Injectable() đánh dấu provider (service/guard/interceptor) để NestJS quản lý qua Dependency Injection.', hint: 'DI Container', tag: 'Core' },
+        { front: 'ValidationPipe với whitelist: true và forbidNonWhitelisted: true làm gì?', back: 'Tự động loại bỏ field lạ và trả 400 Bad Request nếu client gửi lên field không khai báo trong DTO.', hint: 'Chống Mass Assignment', tag: 'Security' },
+      ],
+    },
+    {
+      title: 'React Hooks & State Mastery',
+      description: 'Tổng hợp các hook cốt lõi và best practice tránh re-render thừa.',
+      authorId: ins2,
+      courseId: reactCourse.id,
+      cards: [
+        { front: 'Khi nào nên dùng useMemo và useCallback?', back: 'useMemo ghi nhớ kết quả tính toán nặng; useCallback giữ nguyên tham chiếu hàm giữa các lần render (hữu ích khi truyền vào useEffect deps hoặc React.memo).', hint: 'Memoization', tag: 'Hooks' },
+        { front: 'Tại sao không được gọi Hook bên trong câu lệnh if hoặc vòng lặp?', back: 'React dựa vào thứ tự gọi Hook cố định qua mỗi lần render để ánh xạ đúng state tương ứng.', hint: 'Rules of Hooks', tag: 'Core' },
+        { front: 'Cleanup function trong useEffect chạy khi nào?', back: 'Chạy trước khi effect chạy lại ở lần render mới và khi component bị unmount (dùng để hủy timer, listener, subscription).', hint: 'Tránh memory leak', tag: 'Effects' },
+      ],
+    },
+    {
+      title: 'OWASP Top 10 & Web Security',
+      description: 'Các lỗ hổng bảo mật web phổ biến và cách phòng chống chuẩn.',
+      authorId: ins1,
+      courseId: secCourse.id,
+      cards: [
+        { front: 'Double-Submit Cookie chống CSRF hoạt động thế nào?', back: 'Server cấp cookie csrf_token (JS đọc được); mỗi request ghi gửi thêm header x-csrf-token trùng khớp. Trang web lạ không đọc được cookie do Same-Origin Policy nên không giả mạo được header.', hint: 'Header == Cookie', tag: 'CSRF' },
+        { front: 'Tại sao cần kiểm tra Magic Bytes khi upload file thay vì chỉ xem đuôi file?', back: 'Kẻ tấn công có thể đổi tên file độc hại thành .png/.pdf và sửa header MIME; kiểm tra Magic Bytes xác minh định dạng nhị phân thực sự ở đầu file.', hint: 'Ví dụ PNG bắt đầu bằng 89 50 4E 47', tag: 'Upload' },
+        { front: 'IDOR (Insecure Direct Object Reference) là gì?', back: 'Lỗi cho phép user đổi ID trên URL/body để truy cập hoặc sửa dữ liệu của người khác do backend thiếu bước kiểm tra quyền sở hữu (Ownership Check).', hint: 'Broken Access Control', tag: 'Access' },
+      ],
+    },
+    {
+      title: 'Docker & Kubernetes Essentials',
+      description: 'Các khái niệm trọng tâm về Container, Image, Pod và Service.',
+      authorId: ins3,
+      courseId: dockerCourse.id,
+      cards: [
+        { front: 'Lợi ích chính của Multi-stage Dockerfile là gì?', back: 'Tách giai đoạn build (chứa compiler, devDependencies) khỏi image chạy production → giảm dung lượng image và thu nhỏ bề mặt tấn công.', hint: 'AS builder', tag: 'Docker' },
+        { front: 'Pod và Deployment trong Kubernetes khác nhau thế nào?', back: 'Pod là đơn vị chạy container nhỏ nhất (tạm thời); Deployment quản lý số lượng replica Pod, tự khởi động lại khi lỗi và hỗ trợ rolling update.', hint: 'Declarative scaling', tag: 'K8s' },
+      ],
+    },
+  ];
+
+  for (const d of deckSpecs) {
+    const exists = await prisma.flashcardDeck.findFirst({ where: { title: d.title } });
+    if (exists) continue;
+    await prisma.flashcardDeck.create({
+      data: {
+        title: d.title,
+        description: d.description,
+        isPublic: false,
+        authorId: d.authorId,
+        courseId: d.courseId,
+        cards: {
+          create: d.cards.map((c, idx) => ({ ...c, position: idx + 1 })),
         },
-        courses: { create: [{ courseId: nestCourse.id }] },
       },
     });
   }
@@ -958,10 +1403,37 @@ async function main() {
     });
   }
 
-  // Thêm 3 học sinh vào lớp NestJS mẫu
+  // Thêm 3 học sinh vào lớp NestJS mẫu (tạo cả Enrollment ACTIVE lẫn ClassStudent để khớp AccessService)
   const nestClass = await prisma.class.findFirst({ where: { title: 'Lớp NestJS khóa 01' } });
   if (nestClass) {
+    const classPricePaid = Number(nestClass.salePrice ?? nestClass.price);
     for (const userId of [studentIds[0], studentIds[2], studentIds[3]]) {
+      const existingClassEnr = await prisma.enrollment.findFirst({
+        where: { userId, classId: nestClass.id },
+      });
+      if (!existingClassEnr) {
+        await prisma.enrollment.create({
+          data: {
+            userId,
+            classId: nestClass.id,
+            pricePaid: classPricePaid,
+            status: 'ACTIVE',
+            payment:
+              classPricePaid === 0
+                ? undefined
+                : {
+                    create: {
+                      method: 'QR',
+                      amount: classPricePaid,
+                      status: 'SUCCESS',
+                      txnRef: `SEED-CLS-${userId}-${nestClass.id}-${Date.now()}`,
+                      gatewayTxnNo: `GWCLS${userId}${nestClass.id}`,
+                      paidAt: new Date(),
+                    },
+                  },
+          },
+        });
+      }
       const inClass = await prisma.classStudent.findFirst({ where: { classId: nestClass.id, userId } });
       if (!inClass) {
         await prisma.classStudent.create({ data: { classId: nestClass.id, userId, status: 'ACTIVE' } });
@@ -969,12 +1441,54 @@ async function main() {
     }
   }
 
+  // ─── 9. Ticket hỗ trợ mẫu (idempotent, không xóa dữ liệu hiện có) ────────────
+  const adminUser = await prisma.user.findUnique({ where: { email: 'admin@programmize.local' } });
+  const sampleTicketSubject = 'Không truy cập được video bài học sau khi thanh toán';
+  if (adminUser && studentIds[0]) {
+    const existingTicket = await prisma.supportTicket.findFirst({
+      where: { subject: sampleTicketSubject },
+      select: { id: true },
+    });
+    if (!existingTicket) {
+      const resolvedTime = new Date();
+      await prisma.supportTicket.create({
+        data: {
+          userId: studentIds[0],
+          subject: sampleTicketSubject,
+          category: 'PAYMENT',
+          priority: 'HIGH',
+          status: 'RESOLVED',
+          description: 'Mình đã thanh toán khóa học qua QR nhưng tải lại trang vẫn chưa vào được bài học.',
+          resolutionNote: 'Đã kiểm tra giao dịch QR thành công và kích hoạt trạng thái Enrollment ACTIVE cho học viên.',
+          resolvedById: adminUser.id,
+          resolvedAt: resolvedTime,
+          messages: {
+            create: [
+              {
+                senderId: studentIds[0],
+                isAdmin: false,
+                content: 'Nhờ Admin kiểm tra giúp mình giao dịch vừa chuyển khoản ạ.',
+              },
+              {
+                senderId: adminUser.id,
+                isAdmin: true,
+                content: 'Admin đã xác nhận giao dịch thành công và mở quyền học cho bạn. Bạn tải lại trang để vào học nhé!',
+              },
+            ],
+          },
+        },
+      });
+    }
+  }
+
   console.log('✅ Seed hoàn tất:');
   console.log('   - 3 giảng viên');
-  console.log('   - 7 khóa học (mỗi khóa có chapter, bài học và quiz)');
-  console.log('   - 1 lớp học mẫu');
+  console.log('   - 12 khóa học (mỗi khóa có chapter, bài học và quiz)');
+  console.log('   - 5 lớp học mẫu (kèm khóa học đi kèm và giáo trình)');
+  console.log('   - 4 bộ flashcard mẫu');
   console.log('   - 2 bài viết mẫu');
   console.log('   - 5 học sinh (kèm enrollment và payment mẫu)');
+  console.log('   - 1 ticket hỗ trợ đã giải quyết mẫu (không ghi đè ticket hiện có)');
 }
 
 main().finally(() => prisma.$disconnect());

@@ -65,7 +65,17 @@ export class InstructorChaptersService {
         ...CHAPTER_SELECT,
         lessons: {
           orderBy: { position: 'asc' },
-          select: { id: true, title: true, type: true, durationMin: true, position: true, isPreview: true, status: true },
+          select: {
+            id: true,
+            title: true,
+            type: true,
+            resourceUrl: true,
+            fileName: true,
+            durationMin: true,
+            position: true,
+            isPreview: true,
+            status: true,
+          },
         },
         quizzes: {
           orderBy: { id: 'asc' },

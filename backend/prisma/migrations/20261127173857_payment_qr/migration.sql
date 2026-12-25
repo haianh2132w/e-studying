@@ -1,2 +1,2 @@
 -- AlterTable
-ALTER TABLE `payment` MODIFY `method` ENUM('FREE', 'QR', 'VNPAY') NOT NULL;
+ALTER TABLE `Payment` MODIFY `method` ENUM('FREE', 'QR', 'VNPAY') NOT NULL;

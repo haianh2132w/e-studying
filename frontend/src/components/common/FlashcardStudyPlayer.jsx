@@ -80,7 +80,12 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
     async (status) => {
       if (!currentCard) return;
       const cid = currentCard.card_id ?? currentCard.id;
-      await recordFlashcardStatus(cid, status);
+      try {
+        await recordFlashcardStatus(cid, status);
+      } catch (err) {
+        notify(err?.message || 'Unable to save flashcard progress.', 'error');
+        return;
+      }
       setSessionReviewed((prev) => prev + 1);
       setFlipped(false);
       setShowHint(false);
@@ -149,7 +154,12 @@ export default function FlashcardStudyPlayer({ deck, onBack, compact = false }) 
 
   const handleReset = async () => {
     const ids = allCards.map((c) => c.card_id ?? c.id);
-    await resetFlashcardDeckProgress(deck.deck_id ?? deck.id, ids);
+    try {
+      await resetFlashcardDeckProgress(deck.deck_id ?? deck.id, ids);
+    } catch (err) {
+      notify(err?.message || 'Unable to reset deck progress.', 'error');
+      return;
+    }
     setUnmasteredOnly(false);
     setQueue(allCards);
     setIdx(0);

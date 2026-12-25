@@ -1,6 +1,21 @@
-import { Body, Controller, Get, HttpCode, Patch,Delete,Post,UploadedFile,UseInterceptors } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Res,
+  StreamableFile,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
+import type { Response } from 'express';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
+import { Public } from '../common/decorators/public.decorator.js';
 import { UsersService } from './users.service.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
@@ -8,6 +23,18 @@ import { FileInterceptor } from '@nestjs/platform-express';
 @Controller('users')
 export class UsersController {
   constructor(private readonly users: UsersService) { }
+
+  @Public()
+  @Get('avatars/:key')
+  async getAvatar(@Param('key') key: string, @Res({ passthrough: true }) res: Response) {
+    const file = await this.users.openAvatar(key);
+    res.set({
+      'Content-Type': file.contentType,
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    return new StreamableFile(file.stream);
+  }
 
   @Get('me')
   getMe(@CurrentUser() user: { id: number }) {

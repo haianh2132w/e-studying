@@ -22,11 +22,13 @@ import {
 import PublicLayout from '../../components/layout/PublicLayout';
 import { RatingBadge } from '../../components/common/RatingStars';
 import { useApp, formatVND } from '../../context/AppContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../services/api';
 import { adaptCourse, adaptClass } from '../../services/adapters';
 
 export function PublicCoursesPage() {
   const { courses, settings, currentUser, isEnrolled } = useApp();
+  const { tr } = useLanguage();
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedInstructor, setSelectedInstructor] = useState('All');
@@ -73,7 +75,7 @@ export function PublicCoursesPage() {
           <input
             type="text"
             className="form-control"
-            placeholder="Search courses by title or keyword..."
+            placeholder={tr('Tìm khóa học theo tên hoặc từ khóa...', 'Search courses by title or keyword...')}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -89,7 +91,7 @@ export function PublicCoursesPage() {
               setPage(1);
             }}
           >
-            <option value="All">All Categories</option>
+            <option value="All">{tr('Tất cả danh mục', 'All Categories')}</option>
             {categories.map((cat) => (
               <option key={cat.setting_id} value={cat.setting_name}>
                 {cat.setting_name}
@@ -105,7 +107,7 @@ export function PublicCoursesPage() {
               setPage(1);
             }}
           >
-            <option value="All">All Instructors</option>
+            <option value="All">{tr('Tất cả giảng viên', 'All Instructors')}</option>
             {instructors.map((inst) => (
               <option key={inst} value={inst}>
                 {inst}
@@ -114,9 +116,9 @@ export function PublicCoursesPage() {
           </select>
 
           <select className="form-control" value={priceSort} onChange={(e) => setPriceSort(e.target.value)}>
-            <option value="default">Sort by: Featured</option>
-            <option value="asc">Price: Low to High</option>
-            <option value="desc">Price: High to Low</option>
+            <option value="default">{tr('Sắp xếp: Nổi bật', 'Sort by: Featured')}</option>
+            <option value="asc">{tr('Giá: Thấp đến Cao', 'Price: Low to High')}</option>
+            <option value="desc">{tr('Giá: Cao đến Thấp', 'Price: High to Low')}</option>
           </select>
         </div>
 
@@ -161,7 +163,7 @@ export function PublicCoursesPage() {
                   {owned ? (
                     <div style={{ marginBottom: '16px' }}>
                       <span className="badge-pill badge-active" style={{ fontSize: '13.5px', padding: '6px 14px' }}>
-                        ✓ Owned
+                        {tr('✓ Đã sở hữu', '✓ Owned')}
                       </span>
                     </div>
                   ) : (
@@ -172,7 +174,7 @@ export function PublicCoursesPage() {
                         </span>
                       )}
                       <span style={{ color: '#16a34a', fontSize: '23px', fontWeight: 800, textDecoration: 'underline' }}>
-                        {course.sale_price === 0 ? 'FREE' : formatVND(course.sale_price)}
+                        {course.sale_price === 0 ? tr('MIỄN PHÍ', 'FREE') : formatVND(course.sale_price)}
                       </span>
                     </div>
                   )}
@@ -182,7 +184,7 @@ export function PublicCoursesPage() {
                     className={`btn ${owned ? 'btn-success' : 'btn-primary'} btn-block`}
                     style={{ padding: '11px', fontWeight: 700, letterSpacing: '0.4px' }}
                   >
-                    {owned ? 'LEARN' : 'VIEW DETAILS'}
+                    {owned ? tr('VÀO HỌC', 'LEARN') : tr('XEM CHI TIẾT', 'VIEW DETAILS')}
                   </Link>
                 </div>
               </div>
@@ -205,7 +207,7 @@ export function PublicCoursesPage() {
                 cursor: page === 1 ? 'default' : 'pointer'
               }}
             >
-              Previous
+              {tr('Trước', 'Previous')}
             </button>
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
               <button
@@ -237,7 +239,7 @@ export function PublicCoursesPage() {
                 cursor: page === totalPages ? 'default' : 'pointer'
               }}
             >
-              Next
+              {tr('Sau', 'Next')}
             </button>
           </div>
         </div>

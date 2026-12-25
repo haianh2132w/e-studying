@@ -2,10 +2,19 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { MessageSquare, Trash2, Star } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../services/api';
 import { StarRating } from './RatingStars';
 
-const RATING_LABELS = {
+const RATING_LABELS_VI = {
+  1: 'Kém',
+  2: 'Trung bình',
+  3: 'Khá',
+  4: 'Tốt',
+  5: 'Xuất sắc',
+};
+
+const RATING_LABELS_EN = {
   1: 'Poor',
   2: 'Fair',
   3: 'Good',
@@ -18,6 +27,8 @@ const DEFAULT_AVATAR =
 
 export default function CourseReviewsSection({ courseId, onSummaryChange }) {
   const { isLive, currentUser, notify } = useApp();
+  const { tr, isVi } = useLanguage();
+  const RATING_LABELS = isVi ? RATING_LABELS_VI : RATING_LABELS_EN;
   const [reviews, setReviews] = useState([]);
   const [summary, setSummary] = useState({
     averageRating: 0,
@@ -140,7 +151,7 @@ export default function CourseReviewsSection({ courseId, onSummaryChange }) {
           gap: '10px',
         }}
       >
-        <MessageSquare size={22} /> Student Reviews ({summary.totalReviews})
+        <MessageSquare size={22} /> {tr('Đánh giá của học viên', 'Student Reviews')} ({summary.totalReviews})
       </h2>
 
       {/* Summary Card */}
@@ -163,7 +174,7 @@ export default function CourseReviewsSection({ courseId, onSummaryChange }) {
             <StarRating value={summary.averageRating} size={18} />
           </div>
           <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-            {summary.totalReviews} {summary.totalReviews === 1 ? 'review' : 'reviews'}
+            {summary.totalReviews} {tr('đánh giá', summary.totalReviews === 1 ? 'review' : 'reviews')}
           </div>
         </div>
 
@@ -215,21 +226,21 @@ export default function CourseReviewsSection({ courseId, onSummaryChange }) {
         {!currentUser ? (
           <div style={{ fontSize: '14.5px', color: 'var(--text-muted)' }}>
             <Link to="/login" style={{ color: '#0066ff', fontWeight: 600 }}>
-              Sign in
+              {tr('Đăng nhập', 'Sign in')}
             </Link>{' '}
-            to write a review for this course.
+            {tr('để viết đánh giá cho khóa học này.', 'to write a review for this course.')}
           </div>
         ) : !canReview ? (
           <div style={{ fontSize: '14.5px', color: 'var(--text-muted)' }}>
             {currentUser.role !== 'Student'
-              ? 'Only enrolled students can submit course reviews.'
-              : 'Enroll in this course to share your rating and comment.'}
+              ? tr('Chỉ học viên đã đăng ký mới có thể gửi đánh giá.', 'Only enrolled students can submit course reviews.')
+              : tr('Hãy đăng ký khóa học này để chia sẻ đánh giá của bạn.', 'Enroll in this course to share your rating and comment.')}
           </div>
         ) : (
           <form onSubmit={handleSubmit}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
               <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>
-                {myReview ? 'Your Review' : 'Write a Review'}
+                {myReview ? tr('Đánh giá của bạn', 'Your Review') : tr('Viết đánh giá', 'Write a Review')}
               </h3>
               {myReview && (
                 <button
@@ -246,7 +257,7 @@ export default function CourseReviewsSection({ courseId, onSummaryChange }) {
                     gap: '6px',
                   }}
                 >
-                  <Trash2 size={14} /> Delete
+                  <Trash2 size={14} /> {tr('Xóa', 'Delete')}
                 </button>
               )}
             </div>
@@ -263,14 +274,14 @@ export default function CourseReviewsSection({ courseId, onSummaryChange }) {
               rows={3}
               required
               maxLength={2000}
-              placeholder="Write your comment about this course..."
+              placeholder={tr('Chia sẻ cảm nhận của bạn về khóa học này...', 'Write your comment about this course...')}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               style={{ marginBottom: '12px', resize: 'vertical' }}
             />
 
             <button type="submit" className="btn btn-primary" disabled={submitting}>
-              {submitting ? 'Saving...' : myReview ? 'Update Review' : 'Submit Review'}
+              {submitting ? tr('Đang lưu...', 'Saving...') : myReview ? tr('Cập nhật đánh giá', 'Update Review') : tr('Gửi đánh giá', 'Submit Review')}
             </button>
           </form>
         )}
@@ -279,11 +290,11 @@ export default function CourseReviewsSection({ courseId, onSummaryChange }) {
       {/* Review List */}
       {loading && reviews.length === 0 ? (
         <div className="card" style={{ padding: '24px', color: 'var(--text-muted)' }}>
-          Loading reviews...
+          {tr('Đang tải đánh giá...', 'Loading reviews...')}
         </div>
       ) : reviews.length === 0 ? (
         <div className="card" style={{ padding: '24px', color: 'var(--text-muted)', textAlign: 'center' }}>
-          No reviews yet. Be the first to review this course!
+          {tr('Chưa có đánh giá nào. Hãy là người đầu tiên đánh giá khóa học này!', 'No reviews yet. Be the first to review this course!')}
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>

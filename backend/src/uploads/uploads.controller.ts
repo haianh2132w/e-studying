@@ -1,9 +1,10 @@
 import {
-  Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Post, Res, StreamableFile,
+  Controller, Delete, Get, Headers, HttpCode, Param, ParseIntPipe, Post, Res, StreamableFile,
   UploadedFile, UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
+import { createReadStream } from 'fs';
 import type { Response } from 'express';
 import { memoryStorage } from 'multer';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
@@ -22,7 +23,7 @@ export class UploadsController {
   @UseInterceptors(
     FileInterceptor('file', {
       storage: memoryStorage(),
-      limits: { fileSize: 20 * 1024 * 1024, files: 1 },
+      limits: { fileSize: 100 * 1024 * 1024, files: 1 },
     }),
   )
   upload(
@@ -46,9 +47,44 @@ export class UploadsController {
   async download(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: AuthUser | null,
+    @Headers('range') range: string | undefined,
     @Res({ passthrough: true }) res: Response,
   ) {
     const file = await this.uploads.openLessonFile(id, user);
+
+    if (file.isVideo) {
+      if (range) {
+        const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+        if (match) {
+          const start = match[1] ? Number(match[1]) : 0;
+          const end = match[2] ? Math.min(Number(match[2]), file.fileSize - 1) : file.fileSize - 1;
+          if (start < file.fileSize && start <= end) {
+            file.stream.destroy();
+            res.status(206);
+            res.set({
+              'Content-Type': file.contentType,
+              'Content-Range': `bytes ${start}-${end}/${file.fileSize}`,
+              'Accept-Ranges': 'bytes',
+              'Content-Length': String(end - start + 1),
+              'Content-Disposition': `inline; filename*=UTF-8''${encodeURIComponent(file.fileName)}`,
+              'Cache-Control': 'private, no-store',
+              'X-Content-Type-Options': 'nosniff',
+            });
+            return new StreamableFile(createReadStream(file.path, { start, end }));
+          }
+        }
+      }
+      res.set({
+        'Content-Type': file.contentType,
+        'Content-Length': String(file.fileSize),
+        'Accept-Ranges': 'bytes',
+        'Content-Disposition': `inline; filename*=UTF-8''${encodeURIComponent(file.fileName)}`,
+        'Cache-Control': 'private, no-store',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      return new StreamableFile(file.stream);
+    }
+
     res.set({
       'Content-Type': file.contentType,
       'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(file.fileName)}`,
