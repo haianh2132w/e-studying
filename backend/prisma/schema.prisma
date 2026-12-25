@@ -88,6 +88,8 @@ model User {
   flashcardDecks    FlashcardDeck[]
   flashcardProgress FlashcardProgress[]
   courseReviews     CourseReview[]
+  supportRequests        SupportRequest[] @relation("SupportRequester")
+  handledSupportRequests SupportRequest[] @relation("SupportHandler")
 }
 
 model AuthToken {
@@ -413,4 +415,37 @@ model CourseReview {
   updatedAt DateTime @updatedAt
   @@unique([courseId, userId])
   @@index([courseId, createdAt])
+}
+
+enum SupportCategory {
+  TECHNICAL
+  PAYMENT
+  COURSE
+  ACCOUNT
+  OTHER
+}
+
+enum SupportStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
+
+model SupportRequest {
+  id          Int             @id @default(autoincrement())
+  userId      Int
+  user        User            @relation("SupportRequester", fields: [userId], references: [id], onDelete: Cascade)
+  category    SupportCategory @default(OTHER)
+  subject     String          @db.VarChar(200)
+  description String          @db.Text
+  status      SupportStatus   @default(OPEN)
+  adminNote   String?         @db.Text
+  handledById Int?
+  handledBy   User?           @relation("SupportHandler", fields: [handledById], references: [id], onDelete: SetNull)
+  resolvedAt  DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
 }
