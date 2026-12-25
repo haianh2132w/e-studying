@@ -2,7 +2,10 @@ import React from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { ShieldAlert } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+<<<<<<< HEAD
 import { useLanguage } from '../context/LanguageContext';
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 
 const ROLE_LEVEL = {
   Student: 1,
@@ -11,6 +14,7 @@ const ROLE_LEVEL = {
 };
 
 export default function RequireRole({ minRole, children }) {
+<<<<<<< HEAD
   const { currentUser, backendStatus, authLoading } = useApp();
   const { tr } = useLanguage();
 
@@ -23,6 +27,9 @@ export default function RequireRole({ minRole, children }) {
       </div>
     );
   }
+=======
+  const { currentUser } = useApp();
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 
   if (!currentUser) {
     return <Navigate to="/login" replace />;
@@ -51,6 +58,7 @@ export default function RequireRole({ minRole, children }) {
             <ShieldAlert size={34} />
           </div>
           <h1 style={{ fontSize: '24px', fontWeight: 800, marginBottom: '8px' }}>
+<<<<<<< HEAD
             {tr('403 — Không có quyền truy cập', '403 Forbidden — Access Denied')}
           </h1>
           <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '22px', lineHeight: 1.6 }}>
@@ -65,6 +73,20 @@ export default function RequireRole({ minRole, children }) {
             </Link>
             <Link to="/login" className="btn btn-light">
               {tr('Đăng nhập tài khoản khác', 'Sign in with another account')}
+=======
+            403 Forbidden — Access Denied
+          </h1>
+          <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '22px', lineHeight: 1.6 }}>
+            Your current account (<strong>{currentUser.role}</strong>) does not have permission to access this{' '}
+            <strong>{minRole}</strong> area.
+          </p>
+          <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <Link to="/" className="btn btn-primary">
+              Return Home
+            </Link>
+            <Link to="/login" className="btn btn-light">
+              Sign in with another account
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             </Link>
           </div>
         </div>

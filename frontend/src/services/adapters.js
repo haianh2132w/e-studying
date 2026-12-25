@@ -1,7 +1,14 @@
 // Adapters mapping NestJS Backend DTOs <-> Frontend UI models
+<<<<<<< HEAD
 import { coverFor } from '../utils/coverArt';
 
 const DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80';
+=======
+
+const DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80';
+const DEFAULT_COURSE_THUMB = 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&auto=format&fit=crop&q=80';
+const DEFAULT_CLASS_THUMB = 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&auto=format&fit=crop&q=80';
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 const DEFAULT_POST_THUMB = 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=80';
 
 export function normalizeRole(role) {
@@ -47,9 +54,13 @@ export function adaptCourse(c) {
     title: c.title,
     description: c.description || '',
     objectives: c.objectives || '',
+<<<<<<< HEAD
     thumbnail_url:
       c.thumbnailUrl ||
       coverFor({ title: c.title, category: c.category?.name, kind: 'course', id: c.id }),
+=======
+    thumbnail_url: c.thumbnailUrl || DEFAULT_COURSE_THUMB,
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     duration: (Number(c.durationHours || 0) * 60) || Number(c.totalMinutes || 0),
     durationHours: Number(c.durationHours || 0),
     listed_price: listed,
@@ -83,7 +94,11 @@ export function adaptClass(cls) {
         lesson_id: s.id ?? s.sessionNo,
         id: s.id ?? s.sessionNo,
         sessionNo: s.sessionNo,
+<<<<<<< HEAD
         title: s.title || `Lesson ${s.sessionNo}`,
+=======
+        title: s.title || `Session ${s.sessionNo}`,
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         objectives: s.objective,
         scheduled_at: s.scheduledAt ? String(s.scheduledAt).slice(0, 16) : '',
         status: s.status === 'COMPLETED' ? 'COMPLETED' : 'UPCOMING',
@@ -102,9 +117,13 @@ export function adaptClass(cls) {
     objectives: cls.objectives || '',
     assessment: cls.assessment || '',
     schedule: cls.schedule || '',
+<<<<<<< HEAD
     thumbnail_url:
       cls.thumbnailUrl ||
       coverFor({ title: cls.title, category: cls.category?.name, kind: 'class', id: cls.id }),
+=======
+    thumbnail_url: cls.thumbnailUrl || DEFAULT_CLASS_THUMB,
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     total_hours: Number(cls.totalHours || 0),
     number_of_students: Number(cls.studentCount ?? cls.activeStudents ?? 25),
     listed_price: listed,
@@ -248,6 +267,7 @@ export function adaptEnrollment(e) {
     type: isCourse ? 'course' : 'class',
     item_id: isCourse ? e.course.id : e.class?.id,
     title: isCourse ? e.course.title : e.class?.title || 'Class',
+<<<<<<< HEAD
     thumbnail_url:
       (isCourse ? e.course.thumbnailUrl : e.class?.thumbnailUrl) ||
       coverFor({
@@ -256,6 +276,9 @@ export function adaptEnrollment(e) {
         kind: isCourse ? 'course' : 'class',
         id: isCourse ? e.course.id : e.class?.id
       }),
+=======
+    thumbnail_url: (isCourse ? e.course.thumbnailUrl : e.class?.thumbnailUrl) || DEFAULT_COURSE_THUMB,
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     instructor_name: 'Programmize',
     price_paid: Number(e.pricePaid || 0),
     payment_method: e.payment?.method || 'QR',

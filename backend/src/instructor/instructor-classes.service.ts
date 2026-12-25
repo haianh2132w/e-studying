@@ -23,7 +23,11 @@ export class InstructorClassesService {
 
   //lớp của tôi 
   async listMine(user: AuthUser, { page, limit }: PaginationDto) {
+<<<<<<< HEAD
     const where: Prisma.ClassWhereInput = user.role === 'ADMIN' ? {} : { instructorId: user.id };
+=======
+    const where: Prisma.ClassWhereInput = { instructorId: user.id };
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     const [rows, total] = await this.prisma.$transaction([
       this.prisma.class.findMany({
         where,
@@ -33,14 +37,20 @@ export class InstructorClassesService {
         select: {
           id: true,
           title: true,
+<<<<<<< HEAD
           description: true,
           thumbnailUrl: true,
           schedule: true,
           totalHours: true,
+=======
+          thumbnailUrl: true,
+          schedule: true,
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           startDate: true,
           endDate: true,
           isActive: true,
           category: { select: { id: true, name: true } },
+<<<<<<< HEAD
           instructor: { select: { id: true, fullName: true } },
           syllabus: {
             orderBy: { sessionNo: 'asc' },
@@ -57,6 +67,8 @@ export class InstructorClassesService {
           courses: {
             select: { course: { select: { id: true, title: true } } },
           },
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           _count: {
             select: { students: { where: { status: 'ACTIVE' } }, courses: true, syllabus: true },
           },
@@ -64,6 +76,7 @@ export class InstructorClassesService {
       }),
       this.prisma.class.count({ where }),
     ]);
+<<<<<<< HEAD
     const items = rows.map(({ _count, courses, ...c }) => ({
       ...c,
       courses: courses.map((cc) => cc.course),
@@ -71,6 +84,13 @@ export class InstructorClassesService {
       coursesCount: _count.courses,
       sessionsCount: _count.syllabus,
       recordedSessionsCount: c.syllabus.filter((s) => Boolean(s.recordUrl)).length,
+=======
+    const items = rows.map(({ _count, ...c }) => ({
+      ...c,
+      activeStudents: _count.students,
+      coursesCount: _count.courses,
+      sessionsCount: _count.syllabus,
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     }));
     return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
@@ -91,6 +111,7 @@ export class InstructorClassesService {
         startDate: true,
         endDate: true,
         isActive: true,
+<<<<<<< HEAD
         syllabus: {
           orderBy: { sessionNo: 'asc' },
           select: {
@@ -104,6 +125,9 @@ export class InstructorClassesService {
             assignment: true,
           },
         },
+=======
+        syllabus: { orderBy: { sessionNo: 'asc' }, select: { sessionNo: true, objective: true } },
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         courses: { select: { course: { select: { id: true, title: true, instructorId: true } } } },
       },
     });
@@ -241,12 +265,16 @@ export class InstructorClassesService {
             data: dto.sessions.map((s, i) => ({
               classId,
               sessionNo: i + 1,
+<<<<<<< HEAD
               title: s.title?.trim() || null,
               objective: s.objective.trim(),
               status: s.status === 'COMPLETED' ? 'COMPLETED' : 'UPCOMING',
               recordUrl: s.recordUrl || null,
               materialUrl: s.materialUrl || null,
               assignment: s.assignment?.trim() || null,
+=======
+              objective: s.objective.trim(),
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             })),
           });
         }

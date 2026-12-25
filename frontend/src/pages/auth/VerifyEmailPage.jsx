@@ -2,12 +2,18 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Mail } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+<<<<<<< HEAD
 import { useLanguage } from '../../context/LanguageContext';
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import { api } from '../../services/api';
 
 export function VerifyEmailPage() {
   const { isLive, pendingRegistration, verifyRegistrationOtp, notify } = useApp();
+<<<<<<< HEAD
   const { tr } = useLanguage();
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const [email, setEmail] = useState(pendingRegistration?.email || '');
   const [otp, setOtp] = useState(pendingRegistration?.otpCode || '');
   const [error, setError] = useState('');
@@ -55,10 +61,16 @@ export function VerifyEmailPage() {
           >
             <Mail size={26} />
           </div>
+<<<<<<< HEAD
           <h2 style={{ fontSize: '21px', fontWeight: 800, color: '#0f172a' }}>{tr('Xác thực Email', 'Verify Your Email')}</h2>
           <p style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>
             {tr('Nhập mã OTP 6 chữ số đã gửi tới', 'Enter the 6-digit OTP code sent to')}{' '}
             <strong>{email || tr('email của bạn', 'your email')}</strong>
+=======
+          <h2 style={{ fontSize: '21px', fontWeight: 800, color: '#0f172a' }}>Verify Your Email</h2>
+          <p style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>
+            Enter the 6-digit OTP code sent to <strong>{email || 'your email'}</strong>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           </p>
         </div>
 
@@ -101,7 +113,11 @@ export function VerifyEmailPage() {
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
+<<<<<<< HEAD
             <label className="form-label">{tr('Email đã đăng ký', 'Registered Email')}</label>
+=======
+            <label className="form-label">Registered Email</label>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             <input
               type="email"
               className="form-control"
@@ -112,7 +128,11 @@ export function VerifyEmailPage() {
           </div>
 
           <div className="form-group">
+<<<<<<< HEAD
             <label className="form-label">{tr('Mã OTP xác thực (6 chữ số)', '6-Digit OTP Verification Code')}</label>
+=======
+            <label className="form-label">6-Digit OTP Verification Code</label>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             <input
               type="text"
               maxLength={6}
@@ -125,7 +145,11 @@ export function VerifyEmailPage() {
           </div>
 
           <button type="submit" disabled={submitting} className="btn btn-primary btn-block" style={{ padding: '11px' }}>
+<<<<<<< HEAD
             {submitting ? tr('Đang xác thực...', 'Verifying...') : tr('Xác thực & Kích hoạt tài khoản', 'Verify & Activate Account')}
+=======
+            {submitting ? 'Verifying...' : 'Verify & Activate Account'}
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           </button>
 
           {isLive && (
@@ -135,7 +159,11 @@ export function VerifyEmailPage() {
               className="btn btn-light btn-block"
               style={{ marginTop: '10px' }}
             >
+<<<<<<< HEAD
               {tr('Gửi lại mã OTP', 'Resend OTP Code')}
+=======
+              Resend OTP Code
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             </button>
           )}
         </form>

@@ -98,6 +98,7 @@ export class AuthController {
   @Post('logout')
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     await this.auth.logout(req.cookies?.refresh_token);
+<<<<<<< HEAD
     const base = {
       sameSite: 'lax' as const,
       secure: process.env.NODE_ENV === 'production',
@@ -105,6 +106,11 @@ export class AuthController {
     res.clearCookie('access_token', { ...base, httpOnly: true });
     res.clearCookie('refresh_token', { ...base, httpOnly: true, path: '/api/auth' });
     res.clearCookie('csrf_token', { ...base, httpOnly: false });
+=======
+    res.clearCookie('access_token');
+    res.clearCookie('refresh_token', { path: '/api/auth' });
+    res.clearCookie('csrf_token');
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     return { message: 'Đã đăng xuất' };
   }
 

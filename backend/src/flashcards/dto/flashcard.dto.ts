@@ -15,12 +15,15 @@ import {
 } from 'class-validator';
 
 export class FlashcardCardInputDto {
+<<<<<<< HEAD
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   id?: number;
 
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   @IsString()
   @Length(1, 2000)
   front: string;

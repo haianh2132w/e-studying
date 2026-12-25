@@ -3,7 +3,10 @@ import { Link, useParams } from 'react-router-dom';
 import { List, ArrowLeft } from 'lucide-react';
 import PublicLayout from '../../components/layout/PublicLayout';
 import { useApp } from '../../context/AppContext';
+<<<<<<< HEAD
 import { useLanguage } from '../../context/LanguageContext';
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import { sanitizeHtml } from '../../utils/security';
 import { api } from '../../services/api';
 import { adaptPost } from '../../services/adapters';
@@ -11,7 +14,10 @@ import { adaptPost } from '../../services/adapters';
 export function PosterDetailsPage() {
   const { id } = useParams();
   const { isLive, posters } = useApp();
+<<<<<<< HEAD
   const { tr, localizePost } = useLanguage();
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const [livePost, setLivePost] = useState(null);
 
   useEffect(() => {
@@ -29,6 +35,7 @@ export function PosterDetailsPage() {
     };
   }, [isLive, id]);
 
+<<<<<<< HEAD
   const localizedLivePost = livePost ? localizePost(livePost) : null;
   const post = (isLive && localizedLivePost) || posters.find((p) => Number(p.id) === Number(id)) || posters[0];
 
@@ -47,6 +54,12 @@ export function PosterDetailsPage() {
   const related =
     isLive && localizedLivePost?.related?.length
       ? localizedLivePost.related.map(localizePost)
+=======
+  const post = (isLive && livePost) || posters.find((p) => Number(p.id) === Number(id)) || posters[0];
+  const related =
+    isLive && livePost?.related?.length
+      ? livePost.related
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       : posters.filter((p) => p.status === 1 && p.id !== post.id).slice(0, 3);
 
   return (
@@ -64,7 +77,11 @@ export function PosterDetailsPage() {
             fontSize: '14px'
           }}
         >
+<<<<<<< HEAD
           <ArrowLeft size={16} /> {tr('Quay lại danh sách bài viết', 'Back to Blog List')}
+=======
+          <ArrowLeft size={16} /> Back to Blog List
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         </Link>
 
         <article className="card" style={{ overflow: 'hidden', marginBottom: '32px' }}>
@@ -96,7 +113,11 @@ export function PosterDetailsPage() {
                 <strong>{post.author_name}</strong>
               </div>
               <span>•</span>
+<<<<<<< HEAD
               <span>{tr('Xuất bản', 'Published')}: {post.created_at}</span>
+=======
+              <span>Published: {post.created_at}</span>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             </div>
 
             <div style={{ fontSize: '15.5px', lineHeight: 1.75 }} dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content) }} />
@@ -105,7 +126,11 @@ export function PosterDetailsPage() {
 
         {related.length > 0 && (
           <>
+<<<<<<< HEAD
             <h3 style={{ fontSize: '20px', fontWeight: 800, marginBottom: '16px' }}>{tr('Bài viết liên quan', 'Related Articles')}</h3>
+=======
+            <h3 style={{ fontSize: '20px', fontWeight: 800, marginBottom: '16px' }}>Related Articles</h3>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))', gap: '18px' }}>
               {related.map((r) => (
                 <Link key={r.id} to={`/poster-details/${r.id}`} className="card" style={{ padding: '16px' }}>

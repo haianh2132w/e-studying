@@ -1,5 +1,9 @@
 -- AlterTable
+<<<<<<< HEAD
 ALTER TABLE `User` ADD COLUMN `bio` TEXT NULL;
+=======
+ALTER TABLE `user` ADD COLUMN `bio` TEXT NULL;
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 
 -- CreateTable
 CREATE TABLE `AuthToken` (

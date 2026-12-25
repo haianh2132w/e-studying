@@ -127,18 +127,27 @@ body.dark-mode .btn-light {
 
 .course-card {
   background: var(--bg-card);
+<<<<<<< HEAD
   border-radius: 14px;
+=======
+  border-radius: 12px;
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   overflow: hidden;
   box-shadow: var(--card-shadow);
   border: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
+<<<<<<< HEAD
   transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+=======
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 }
 
 .course-card:hover {
   transform: translateY(-4px);
   box-shadow: var(--card-shadow-hover);
+<<<<<<< HEAD
   border-color: var(--fc-answer-border);
 }
 
@@ -147,10 +156,13 @@ body.dark-mode .btn-light {
   height: 176px;
   overflow: hidden;
   background: var(--bg-subtle);
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 }
 
 .course-card-thumb {
   width: 100%;
+<<<<<<< HEAD
   height: 176px;
   object-fit: cover;
   display: block;
@@ -163,11 +175,20 @@ body.dark-mode .btn-light {
 
 .course-card-body {
   padding: 18px 20px;
+=======
+  height: 190px;
+  object-fit: cover;
+}
+
+.course-card-body {
+  padding: 18px;
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   display: flex;
   flex-direction: column;
   flex: 1;
 }
 
+<<<<<<< HEAD
 .catalog-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
@@ -341,6 +362,8 @@ body.dark-mode .btn-light {
   }
 }
 
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 /* Forms */
 .form-group {
   margin-bottom: 16px;

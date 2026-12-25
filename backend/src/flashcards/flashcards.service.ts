@@ -244,6 +244,7 @@ export class FlashcardsService {
       });
 
       if (dto.cards) {
+<<<<<<< HEAD
         const existingCards = await tx.flashcard.findMany({
           where: { deckId },
           select: { id: true },
@@ -253,11 +254,18 @@ export class FlashcardsService {
 
         for (const [idx, c] of dto.cards.entries()) {
           const data = {
+=======
+        await tx.flashcard.deleteMany({ where: { deckId } });
+        await tx.flashcard.createMany({
+          data: dto.cards.map((c, idx) => ({
+            deckId,
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             position: idx + 1,
             front: c.front.trim(),
             back: c.back.trim(),
             hint: c.hint?.trim() || null,
             tag: c.tag?.trim() || null,
+<<<<<<< HEAD
           };
           if (c.id && existingIds.has(c.id) && !keptIds.has(c.id)) {
             keptIds.add(c.id);
@@ -271,6 +279,10 @@ export class FlashcardsService {
         if (removedIds.length > 0) {
           await tx.flashcard.deleteMany({ where: { deckId, id: { in: removedIds } } });
         }
+=======
+          })),
+        });
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       }
     });
 

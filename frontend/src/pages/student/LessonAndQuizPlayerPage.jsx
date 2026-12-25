@@ -15,16 +15,23 @@ import {
 } from 'lucide-react';
 import FlashcardStudyPlayer from '../../components/common/FlashcardStudyPlayer';
 import { useApp } from '../../context/AppContext';
+<<<<<<< HEAD
 import { useLanguage } from '../../context/LanguageContext';
 import { sanitizeHtml, safeHttpUrl } from '../../utils/security';
 import { getVideoEmbedInfo, isVideoFileName } from '../../utils/videoEmbed';
+=======
+import { sanitizeHtml, safeHttpUrl } from '../../utils/security';
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import { api } from '../../services/api';
 import { adaptCourse, adaptFlashcardDeck } from '../../services/adapters';
 
 export function LessonAndQuizPlayerPage() {
   const { courseId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
+<<<<<<< HEAD
   const { tr, localizeCourse, localizeText, localizeDeck } = useLanguage();
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const {
     isLive,
     currentUser,
@@ -64,11 +71,18 @@ export function LessonAndQuizPlayerPage() {
   }, [isLive, courseId]);
 
   const fallbackCourse = courses.find((c) => Number(c.id) === Number(courseId)) || courses[0];
+<<<<<<< HEAD
   const localizedLiveCourse = liveCourse ? localizeCourse(liveCourse) : null;
   const course = isLive && localizedLiveCourse ? localizedLiveCourse : fallbackCourse;
 
   const courseChapters = isLive && localizedLiveCourse?.chapters
     ? localizedLiveCourse.chapters.map((ch) => ({
+=======
+  const course = isLive && liveCourse ? liveCourse : fallbackCourse;
+
+  const courseChapters = isLive && liveCourse?.chapters
+    ? liveCourse.chapters.map((ch) => ({
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         chapter_id: ch.id,
         chapter_name: ch.title,
         lessons: (ch.lessons || []).map((l) => ({
@@ -85,16 +99,24 @@ export function LessonAndQuizPlayerPage() {
           title: q.title
         }))
       }))
+<<<<<<< HEAD
     : course
     ? chapters
+=======
+    : chapters
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         .filter((ch) => Number(ch.course_id) === Number(course.id))
         .sort((a, b) => a.order_index - b.order_index)
         .map((ch) => ({
           ...ch,
           lessons: lessons.filter((l) => l.chapter_id === ch.chapter_id).sort((a, b) => a.order_index - b.order_index),
           quizzes: quizzes.filter((q) => q.chapter_id === ch.chapter_id)
+<<<<<<< HEAD
         }))
     : [];
+=======
+        }));
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 
   const courseLessons = courseChapters.flatMap((ch) => ch.lessons || []);
   const courseQuizzes = courseChapters.flatMap((ch) => ch.quizzes || []);
@@ -134,9 +156,15 @@ export function LessonAndQuizPlayerPage() {
       ? {
           lesson_id: liveLesson.id,
           chapter_id: liveLesson.chapter?.id,
+<<<<<<< HEAD
           lesson_name: localizeText(liveLesson.title),
           lesson_type: liveLesson.type,
           content: localizeText(liveLesson.content || ''),
+=======
+          lesson_name: liveLesson.title,
+          lesson_type: liveLesson.type,
+          content: liveLesson.content || '',
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           video_url: liveLesson.resourceUrl || '',
           fileName: liveLesson.fileName || null,
           duration: liveLesson.durationMin
@@ -298,6 +326,7 @@ export function LessonAndQuizPlayerPage() {
     notify('Quiz submitted! Review your score and explanations below.', 'success');
   };
 
+<<<<<<< HEAD
   if (!course) {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-card)', padding: '24px' }}>
@@ -311,6 +340,8 @@ export function LessonAndQuizPlayerPage() {
     );
   }
 
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg-card)' }}>
       <div
@@ -385,6 +416,7 @@ export function LessonAndQuizPlayerPage() {
                 </button>
               </div>
 
+<<<<<<< HEAD
               {(() => {
                 const hasUploadedVideo = isLive && activeLesson.fileName && isVideoFileName(activeLesson.fileName);
                 const embedInfo = activeLesson.video_url ? getVideoEmbedInfo(activeLesson.video_url) : null;
@@ -441,6 +473,32 @@ export function LessonAndQuizPlayerPage() {
                   </div>
                 );
               })()}
+=======
+              {safeHttpUrl(activeLesson.video_url) && activeLesson.lesson_type !== 'DOCUMENT' && (
+                <div
+                  style={{
+                    background: '#000000',
+                    borderRadius: '12px',
+                    overflow: 'hidden',
+                    boxShadow: '0 10px 30px rgba(0,0,0,0.18)',
+                    marginBottom: '28px'
+                  }}
+                >
+                  {safeHttpUrl(activeLesson.video_url).endsWith('.mp4') ? (
+                    <video key={activeLesson.lesson_id} controls style={{ width: '100%', maxHeight: '480px', display: 'block' }} poster={course.thumbnail_url}>
+                      <source src={safeHttpUrl(activeLesson.video_url)} type="video/mp4" />
+                    </video>
+                  ) : (
+                    <div style={{ padding: '42px', textAlign: 'center', color: '#ffffff' }}>
+                      <p style={{ marginBottom: '12px', color: '#cbd5e1' }}>External Video / Resource Link:</p>
+                      <a href={safeHttpUrl(activeLesson.video_url)} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                        <ExternalLink size={16} /> Open {safeHttpUrl(activeLesson.video_url)}
+                      </a>
+                    </div>
+                  )}
+                </div>
+              )}
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 
               <div className="card" style={{ padding: '24px', marginBottom: '24px' }}>
                 <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#0066ff', marginBottom: '12px' }}>
@@ -631,6 +689,7 @@ export function LessonAndQuizPlayerPage() {
             <div key={ch.chapter_id}>
               <div
                 style={{
+<<<<<<< HEAD
                   padding: '13px 18px',
                   background: 'var(--fc-answer-bg)',
                   borderLeft: '4px solid var(--primary)',
@@ -644,6 +703,21 @@ export function LessonAndQuizPlayerPage() {
                 }}
               >
                 <Folder size={14} />
+=======
+                  padding: '12px 18px',
+                  background: 'rgba(148, 163, 184, 0.1)',
+                  borderBottom: '1px solid var(--border-color)',
+                  fontSize: '12px',
+                  fontWeight: 800,
+                  color: 'var(--text-muted)',
+                  textTransform: 'uppercase',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '7px'
+                }}
+              >
+                <Folder size={13} />
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 <span>{ch.chapter_name}</span>
               </div>
 
@@ -727,11 +801,19 @@ export function LessonAndQuizPlayerPage() {
               <div
                 style={{
                   padding: '12px 18px',
+<<<<<<< HEAD
                   background: 'var(--class-soft)',
                   borderBottom: '1px solid var(--border-color)',
                   fontSize: '12px',
                   fontWeight: 800,
                   color: 'var(--class-accent)',
+=======
+                  background: 'rgba(124, 58, 237, 0.08)',
+                  borderBottom: '1px solid var(--border-color)',
+                  fontSize: '12px',
+                  fontWeight: 800,
+                  color: '#7c3aed',
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                   textTransform: 'uppercase',
                   display: 'flex',
                   alignItems: 'center',
@@ -750,8 +832,13 @@ export function LessonAndQuizPlayerPage() {
                     style={{
                       padding: '14px 18px',
                       borderBottom: '1px solid var(--border-color)',
+<<<<<<< HEAD
                       borderLeft: isDeckActive ? '4px solid var(--class-accent)' : '4px solid transparent',
                       background: isDeckActive ? 'var(--class-soft)' : 'transparent',
+=======
+                      borderLeft: isDeckActive ? '4px solid #7c3aed' : '4px solid transparent',
+                      background: isDeckActive ? 'rgba(124, 58, 237, 0.12)' : 'transparent',
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -763,8 +850,13 @@ export function LessonAndQuizPlayerPage() {
                         width: '32px',
                         height: '32px',
                         borderRadius: '50%',
+<<<<<<< HEAD
                         background: 'var(--class-soft)',
                         color: 'var(--class-accent)',
+=======
+                        background: '#f3e8ff',
+                        color: '#7c3aed',
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -774,7 +866,11 @@ export function LessonAndQuizPlayerPage() {
                       <Layers size={15} />
                     </div>
                     <div>
+<<<<<<< HEAD
                       <div style={{ fontSize: '13.5px', fontWeight: 600, color: 'var(--text-main)' }}>
+=======
+                      <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#7c3aed' }}>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                         {deck.title}
                       </div>
                       <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>

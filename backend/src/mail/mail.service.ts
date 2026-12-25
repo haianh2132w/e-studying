@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+=======
+import { Injectable, Logger } from '@nestjs/common';
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import * as nodemailer from 'nodemailer';
 
 @Injectable()
@@ -7,6 +11,7 @@ export class MailService {
   private readonly transporter: nodemailer.Transporter | null;
 
   constructor() {
+<<<<<<< HEAD
     const host = process.env.MAIL_HOST?.trim();
     const port = Number(process.env.MAIL_PORT) || 587;
     const user = process.env.MAIL_USER?.trim();
@@ -27,6 +32,20 @@ export class MailService {
     if (!this.transporter && process.env.NODE_ENV === 'production') {
       throw new Error('Thiếu cấu hình MAIL_HOST: không thể chạy production mà không có dịch vụ gửi email');
     }
+=======
+    const port = Number(process.env.MAIL_PORT);
+    this.transporter = process.env.MAIL_HOST
+      ? nodemailer.createTransport({
+        host: process.env.MAIL_HOST,
+        port,
+        secure: port === 465,
+        auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS },
+      })
+      : null;
+    if (!this.transporter &&process.env.NODE_ENV==='production'){
+      throw new Error('Thiếu cấu hình MAIL_HOST:không thể chạy production mà không có dịch vụ gửi email')
+    }   
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   }
 
   async sendCode(to: string, subject: string, code: string) {
@@ -34,6 +53,7 @@ export class MailService {
       this.logger.warn(`[DEV] Mã gửi tới ${to}: ${code}`);
       return;
     }
+<<<<<<< HEAD
     try {
       await this.transporter.sendMail({
         from: process.env.MAIL_FROM || process.env.MAIL_USER,
@@ -52,5 +72,13 @@ export class MailService {
         'Không gửi được email xác thực lúc này. Vui lòng kiểm tra cấu hình SMTP hoặc thử lại sau.',
       );
     }
+=======
+    await this.transporter.sendMail({
+      from: process.env.MAIL_FROM || process.env.MAIL_USER,
+      to,
+      subject,
+      text: `Mã của bạn là ${code}. Mã hết hạn sau 10 phút. Nếu không phải bạn yêu cầu, hãy bỏ qua email này.`,
+    });
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   }
 }

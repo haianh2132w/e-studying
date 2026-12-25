@@ -1,6 +1,11 @@
+<<<<<<< HEAD
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { api, getCookie } from '../services/api';
 import { useLanguage } from './LanguageContext';
+=======
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { api, getCookie } from '../services/api';
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import {
   adaptUser,
   adaptCourse,
@@ -33,7 +38,10 @@ function clearStoredSession() {
 }
 
 export function AppProvider({ children }) {
+<<<<<<< HEAD
   const { localizeCourse, localizeClass, localizePost, localizeDeck, localizeEnrollment } = useLanguage();
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   // Backend live connection status: 'checking' | 'connected' | 'db_down' | 'offline'
   const [backendStatus, setBackendStatus] = useState('checking');
   const isLive = backendStatus === 'connected';
@@ -55,7 +63,10 @@ export function AppProvider({ children }) {
 
   const [reloginNotice, setReloginNotice] = useState('');
   const [currentUser, setCurrentUser] = useState(null);
+<<<<<<< HEAD
   const [authLoading, setAuthLoading] = useState(true);
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const [csrfToken, setCsrfToken] = useState(() => getCookie('csrf_token') || generateToken());
   const [sessionMeta, setSessionMeta] = useState(() => ({
     sessionId: 'HttpOnly-JWT-Cookie',
@@ -69,6 +80,7 @@ export function AppProvider({ children }) {
 
   const [pendingRegistration, setPendingRegistration] = useState(null);
   const [pendingResetEmail, setPendingResetEmail] = useState(null);
+<<<<<<< HEAD
   const [pendingEnrollment, setPendingEnrollmentState] = useState(() => {
     try {
       const raw = sessionStorage.getItem('programmize_pending_payment');
@@ -90,6 +102,9 @@ export function AppProvider({ children }) {
       // ignore storage quota errors
     }
   }, []);
+=======
+  const [pendingEnrollment, setPendingEnrollment] = useState(null);
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 
   const [toast, setToast] = useState(null);
 
@@ -146,6 +161,7 @@ export function AppProvider({ children }) {
       try {
         const h = await api.health();
         if (h?.status === 'ok' && h?.db === 'up') {
+<<<<<<< HEAD
           syncCsrfFromCookie();
           const [, meResult] = await Promise.all([
             refreshPublicData(),
@@ -162,6 +178,22 @@ export function AppProvider({ children }) {
             setEnrollments([]);
           }
           setBackendStatus('connected');
+=======
+          setBackendStatus('connected');
+          syncCsrfFromCookie();
+          await refreshPublicData();
+          try {
+            const me = await api.users.getMe();
+            if (me) {
+              setCurrentUser(adaptUser(me));
+              await refreshMyEnrollments();
+            }
+          } catch {
+            // Not logged into live backend yet -> show as Guest
+            setCurrentUser(null);
+            setEnrollments([]);
+          }
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           if (!silent) notify('Connected to NestJS + MySQL Backend!', 'success');
           return true;
         }
@@ -172,17 +204,26 @@ export function AppProvider({ children }) {
         setBackendStatus('offline');
         if (!silent) notify('Backend is offline. Please start the backend server.', 'error');
         return false;
+<<<<<<< HEAD
       } finally {
         setAuthLoading(false);
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       }
     },
     [notify, refreshPublicData, refreshMyEnrollments, syncCsrfFromCookie]
   );
 
   useEffect(() => {
+<<<<<<< HEAD
     // Old demo builds stored app data in localStorage; keep theme & language prefs.
     Object.keys(localStorage)
       .filter((k) => k.startsWith('programmize_') && k !== 'programmize_dark' && k !== 'programmize_lang')
+=======
+    // Old demo builds stored app data in localStorage; keep only theme pref.
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith('programmize_') && k !== 'programmize_dark')
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       .forEach((k) => localStorage.removeItem(k));
     void checkBackendHealth(true);
   }, [checkBackendHealth]);
@@ -223,6 +264,7 @@ export function AppProvider({ children }) {
   };
 
   const login = async (userOrEmail, password) => {
+<<<<<<< HEAD
     if (lockoutUntil && Date.now() < lockoutUntil) {
       const waitSec = Math.ceil((lockoutUntil - Date.now()) / 1000);
       return {
@@ -233,6 +275,8 @@ export function AppProvider({ children }) {
       };
     }
 
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     try {
       const res = await api.auth.login(userOrEmail.trim(), password);
       syncCsrfFromCookie();
@@ -258,6 +302,7 @@ export function AppProvider({ children }) {
     } catch (err) {
       const nextAttempts = failedLoginAttempts + 1;
       setFailedLoginAttempts(nextAttempts);
+<<<<<<< HEAD
       const isLocked = err.status === 429 || nextAttempts >= 5;
       if (isLocked) {
         setLockoutUntil(Date.now() + 60 * 1000);
@@ -270,6 +315,13 @@ export function AppProvider({ children }) {
           err.status === 429
             ? 'Too many failed login attempts. Please wait 60 seconds before trying again.'
             : err.message || 'Invalid username or password.'
+=======
+      return {
+        success: false,
+        locked: err.status === 429,
+        attemptsRemaining: Math.max(0, 5 - nextAttempts),
+        message: err.message || 'Invalid username or password.'
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       };
     }
   };
@@ -314,11 +366,14 @@ export function AppProvider({ children }) {
     }
     setCurrentUser(null);
     setEnrollments([]);
+<<<<<<< HEAD
     setFlashcardDecks([]);
     setFlashcardProgress({});
     setCompletedLessons({});
     setSessionCompletions({});
     setPendingEnrollment(null);
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     setCsrfToken('');
     notify('Signed out safely.', 'info');
   };
@@ -378,6 +433,7 @@ export function AppProvider({ children }) {
     }
   };
 
+<<<<<<< HEAD
   // Enrollment & Payment (Live NestJS VietQR/SePay & PayPal)
   const initiateEnrollment = async ({ type, item, paymentMethod = 'QR' }) => {
     const method = paymentMethod === 'PAYPAL' ? 'PAYPAL' : 'QR';
@@ -385,6 +441,12 @@ export function AppProvider({ children }) {
       type === 'class' ? { classId: Number(item.id), method } : { courseId: Number(item.id), method };
     const res = await api.student.enroll(payload);
     const resolvedMethod = res.method || (res.requiresPayment ? method : 'FREE');
+=======
+  // Enrollment & Payment (Live NestJS VietQR/SePay)
+  const initiateEnrollment = async ({ type, item }) => {
+    const payload = type === 'class' ? { classId: Number(item.id) } : { courseId: Number(item.id) };
+    const res = await api.student.enroll(payload);
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     const pending = {
       live: true,
       type,
@@ -394,6 +456,7 @@ export function AppProvider({ children }) {
       instructor_name: item.instructor_name,
       enrollmentId: res.enrollmentId,
       price_paid: Number(res.amount || 0),
+<<<<<<< HEAD
       total_amount: Number(res.totalAmount ?? res.amount ?? 0),
       received_amount: Number(res.receivedAmount || 0),
       expires_at: res.expiresAt || null,
@@ -409,6 +472,16 @@ export function AppProvider({ children }) {
       status: res.status === 'ACTIVE'
     };
     setPendingEnrollment(res.requiresPayment ? pending : null);
+=======
+      payment_method: res.requiresPayment ? 'VietQR / SePay' : 'FREE',
+      order_id: res.txnRef,
+      txnRef: res.txnRef,
+      qrUrl: res.qrUrl,
+      requiresPayment: res.requiresPayment,
+      status: res.status === 'ACTIVE'
+    };
+    setPendingEnrollment(pending);
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     if (!res.requiresPayment) {
       await refreshMyEnrollments();
     }
@@ -460,9 +533,14 @@ export function AppProvider({ children }) {
   };
 
   const recordFlashcardStatus = async (cardId, status) => {
+<<<<<<< HEAD
     const numericId = Number(cardId);
     if (currentUser && Number.isInteger(numericId) && numericId > 0) {
       await api.flashcards.recordProgress(numericId, status);
+=======
+    if (currentUser) {
+      await api.flashcards.recordProgress(cardId, status);
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     }
     const uid = currentUser?.id || 'guest';
     setFlashcardProgress((prev) => ({
@@ -472,9 +550,14 @@ export function AppProvider({ children }) {
   };
 
   const resetFlashcardDeckProgress = async (deckId, cardIds = []) => {
+<<<<<<< HEAD
     const numericId = Number(deckId);
     if (currentUser && Number.isInteger(numericId) && numericId > 0) {
       await api.flashcards.resetProgress(numericId);
+=======
+    if (currentUser) {
+      await api.flashcards.resetProgress(deckId);
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     }
     const uid = currentUser?.id || 'guest';
     setFlashcardProgress((prev) => {
@@ -556,12 +639,15 @@ export function AppProvider({ children }) {
     return { newlyCompletedChapter: chNowDone, newlyCompletedCourse: courseNowDone };
   };
 
+<<<<<<< HEAD
   const localizedCourses = useMemo(() => courses.map(localizeCourse), [courses, localizeCourse]);
   const localizedClasses = useMemo(() => classes.map(localizeClass), [classes, localizeClass]);
   const localizedPosters = useMemo(() => posters.map(localizePost), [posters, localizePost]);
   const localizedFlashcardDecks = useMemo(() => flashcardDecks.map(localizeDeck), [flashcardDecks, localizeDeck]);
   const localizedEnrollments = useMemo(() => enrollments.map(localizeEnrollment), [enrollments, localizeEnrollment]);
 
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   return (
     <AppContext.Provider
       value={{
@@ -572,7 +658,11 @@ export function AppProvider({ children }) {
         refreshMyEnrollments,
         users,
         setUsers,
+<<<<<<< HEAD
         courses: localizedCourses,
+=======
+        courses,
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         setCourses,
         chapters,
         setChapters,
@@ -580,6 +670,7 @@ export function AppProvider({ children }) {
         setLessons,
         quizzes,
         setQuizzes,
+<<<<<<< HEAD
         classes: localizedClasses,
         setClasses,
         posters: localizedPosters,
@@ -589,6 +680,17 @@ export function AppProvider({ children }) {
         enrollments: localizedEnrollments,
         setEnrollments,
         flashcardDecks: localizedFlashcardDecks,
+=======
+        classes,
+        setClasses,
+        posters,
+        setPosters,
+        settings,
+        setSettings,
+        enrollments,
+        setEnrollments,
+        flashcardDecks,
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         setFlashcardDecks,
         flashcardProgress,
         recordFlashcardStatus,
@@ -604,7 +706,10 @@ export function AppProvider({ children }) {
         addAuditLog,
         currentUser,
         setCurrentUser,
+<<<<<<< HEAD
         authLoading,
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         reloginNotice,
         setReloginNotice,
         expireSession,

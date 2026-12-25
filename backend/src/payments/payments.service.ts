@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import {
   BadGatewayException,
   BadRequestException,
@@ -7,11 +8,18 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
+=======
+import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException, Logger, LoggerService } from '@nestjs/common';
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
 import * as crypto from 'crypto';
 import { SepayWebhookDto } from './dto/sepay-webhook.dto.js';
+<<<<<<< HEAD
 
+=======
+import { normalizeModuleId } from 'vite/module-runner';
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 
 @Injectable()
 export class PaymentsService {
@@ -19,6 +27,7 @@ export class PaymentsService {
     private readonly prisma: PrismaService,
   ) { }
   private readonly logger = new Logger(PaymentsService.name);
+<<<<<<< HEAD
 
   getExpireAt(): Date {
     const raw = Number(process.env.PAYMENT_EXPIRE_MINUTES);
@@ -273,6 +282,8 @@ export class PaymentsService {
     return this.settle(txnRef, true, captureId);
   }
 
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   // Tạo URL ảnh QR 
   buildQrUrl(amount: Prisma.Decimal, txnRef: string): string {
     const { VIETQR_BANK_ID, VIETQR_ACCOUNT_NO, VIETQR_ACCOUNT_NAME } = process.env;
@@ -288,11 +299,15 @@ export class PaymentsService {
   }
 
   // Chốt giao dịch (dùng chung cho mọi cổng) 
+<<<<<<< HEAD
   async settle(
     txnRef: string,
     success: boolean,
     gatewayTxnNo?: string,
   ): Promise<{ status: string; alreadyProcessed?: boolean }> {
+=======
+  async settle(txnRef: string, success: boolean): Promise<{ status: string; alreadyProcessed?: boolean }> {
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     return this.prisma.$transaction(async (tx) => {
       const p = await tx.payment.findUnique({
         where: { txnRef },
@@ -304,6 +319,7 @@ export class PaymentsService {
       const { count } = await tx.payment.updateMany({
         where: { txnRef, status: 'PENDING' },
         data: success
+<<<<<<< HEAD
           ? {
               status: 'SUCCESS',
               paidAt: new Date(),
@@ -320,6 +336,13 @@ export class PaymentsService {
         });
         return { status: 'FAILED' };
       }
+=======
+          ? { status: 'SUCCESS', paidAt: new Date() }
+          : { status: 'FAILED' },
+      });
+      if (count === 0) return { status: p.status, alreadyProcessed: true };
+      if (!success) return { status: 'FAILED' };
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 
       await tx.enrollment.update({
         where: { id: p.enrollmentId },
@@ -341,6 +364,7 @@ export class PaymentsService {
   private async findOwned(userId: number, txnRef: string) {
     const p = await this.prisma.payment.findUnique({
       where: { txnRef },
+<<<<<<< HEAD
       select: {
         id: true,
         enrollmentId: true,
@@ -351,6 +375,9 @@ export class PaymentsService {
         expiresAt: true,
         enrollment: { select: { userId: true } },
       },
+=======
+      select: { status: true, method: true, enrollment: { select: { userId: true } } },
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     });
     // Không có HOẶC không phải của mình → cùng một lỗi 404 (không lộ là có tồn tại)
     if (!p || p.enrollment.userId !== userId) throw new NotFoundException('Không tìm thấy giao dịch');
@@ -359,6 +386,7 @@ export class PaymentsService {
 
   async getStatus(userId: number, txnRef: string) {
     const p = await this.findOwned(userId, txnRef);
+<<<<<<< HEAD
     const now = new Date();
     if (p.status === 'PENDING' && p.expiresAt && p.expiresAt <= now && p.receivedAmount.lte(0)) {
       await this.prisma.$transaction([
@@ -393,16 +421,26 @@ export class PaymentsService {
       qrUrl: p.method === 'QR' && p.status === 'PENDING' && remaining.gt(0) ? this.buildQrUrl(remaining, txnRef) : null,
       bankInfo: p.method === 'QR' ? this.getBankInfo() : null,
     };
+=======
+    return { status: p.status };
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   }
 
   // Chỉ dùng khi dev: giả lập "đã chuyển khoản"
   async devConfirm(userId: number, txnRef: string) {
+<<<<<<< HEAD
     if (process.env.NODE_ENV !== 'development' || process.env.ENABLE_DEV_PAYMENT_BYPASS !== 'true') {
       throw new NotFoundException();
     }
     const p = await this.findOwned(userId, txnRef);
     if (p.method !== 'QR') throw new BadRequestException('Giao dịch này không phải thanh toán QR');
     return this.settle(txnRef, true, `DEV-${Date.now()}`);
+=======
+    if (process.env.NODE_ENV !== 'development'||process.env.ENABLE_DEV_PAYMENT_BYPASS!=='true') throw new NotFoundException();
+    const p = await this.findOwned(userId, txnRef);
+    if (p.method !== 'QR') throw new BadRequestException('Giao dịch này không phải thanh toán QR');
+    return this.settle(txnRef, true);
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   }
 
   //Kiểm tra api key do sepay gửi
@@ -422,10 +460,15 @@ export class PaymentsService {
     return m ? `PRG${m[1]}${m[2].toLowerCase()}` : null;
   }
 
+<<<<<<< HEAD
   //Xử lý một thông báo từ sepay (hỗ trợ cộng dồn nhiều lần chuyển khoản + chống trùng lặp theo sepay id)
   async handleSepay(
     dto: SepayWebhookDto,
   ): Promise<{ success: boolean; message: string; receivedAmount?: string; remainingAmount?: string }> {
+=======
+  //Xử lý một thông báo từ sepay
+  async handleSepay(dto: SepayWebhookDto): Promise<{ success: boolean; message: string }> {
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     // 1. Chỉ quan tâm tiền VÀO tài khoản
     if (dto.transferType !== 'in') return { success: true, message: 'Bỏ qua: không phải tiền vào' };
 
@@ -433,6 +476,7 @@ export class PaymentsService {
     const txnRef = this.extractTxnRef(dto.content);
     if (!txnRef) return { success: true, message: 'Bỏ qua: không có mã đơn' };
 
+<<<<<<< HEAD
     const incoming = new Prisma.Decimal(dto.transferAmount);
     if (incoming.lte(0)) {
       return { success: false, message: 'Số tiền không hợp lệ' };
@@ -542,5 +586,28 @@ export class PaymentsService {
         remainingAmount: '0',
       };
     });
+=======
+    // 3. Tìm Payment tương ứng
+    const payment = await this.prisma.payment.findUnique({
+      where: { txnRef },
+      select: { amount: true, method: true },
+    });
+    if (!payment || payment.method !== 'QR') {
+      return { success: true, message: 'Bỏ qua: không khớp đơn nào' };
+    }
+
+    // 4. Đối chiếu số tiền: chuyển thiếu thì KHÔNG kích hoạt
+    if (new Prisma.Decimal(dto.transferAmount).lt(payment.amount)) {
+      this.logger.warn(`Chuyển thiếu: ${txnRef} cần ${payment.amount} nhận ${dto.transferAmount} (sepay id ${dto.id})`);
+      return { success: false, message: 'Số tiền không đủ' };
+    }
+
+    // 5. Chốt đơn (idempotent)
+    const result = await this.settle(txnRef, true);
+    return {
+      success: true,
+      message: result.alreadyProcessed ? 'Đã xử lý trước đó' : 'Đã kích hoạt',
+    };
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   }
 }

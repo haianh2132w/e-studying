@@ -1,12 +1,18 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp, validatePasswordComplexity } from '../../context/AppContext';
+<<<<<<< HEAD
 import { useLanguage } from '../../context/LanguageContext';
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import { api } from '../../services/api';
 
 export function ForgotPasswordPage() {
   const { isLive, users, setUsers, notify, addAuditLog } = useApp();
+<<<<<<< HEAD
   const { tr } = useLanguage();
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const [step, setStep] = useState(1); // 1: Email, 2: OTP + New Password (Live) or OTP -> New Password (Demo)
   const [email, setEmail] = useState('');
   const [generatedOtp, setGeneratedOtp] = useState('');
@@ -90,7 +96,11 @@ export function ForgotPasswordPage() {
             <span style={{ color: '#0066ff' }}>&lt;/&gt;</span> Programmize
           </div>
           <div style={{ fontSize: '16px', color: '#475569', marginTop: '4px' }}>
+<<<<<<< HEAD
             {step === 1 ? tr('Quên mật khẩu', 'Forgot Password') : tr('Xác thực OTP & Đặt mật khẩu mới', 'Verify OTP & Set New Password')}
+=======
+            {step === 1 ? 'Forgot Password' : 'Verify OTP & Set New Password'}
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           </div>
         </div>
 
@@ -103,7 +113,11 @@ export function ForgotPasswordPage() {
         {step === 1 ? (
           <form onSubmit={handleRequestCode}>
             <div className="form-group">
+<<<<<<< HEAD
               <label className="form-label">{tr('Email đã đăng ký', 'Registered Email Address')}</label>
+=======
+              <label className="form-label">Registered Email Address</label>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               <input
                 type="email"
                 className="form-control"
@@ -114,7 +128,11 @@ export function ForgotPasswordPage() {
               />
             </div>
             <button type="submit" disabled={submitting} className="btn btn-primary btn-block">
+<<<<<<< HEAD
               {submitting ? tr('Đang gửi...', 'Sending...') : tr('Gửi mã đặt lại', 'Send Reset Code')}
+=======
+              {submitting ? 'Sending...' : 'Send Reset Code'}
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             </button>
           </form>
         ) : (
@@ -135,7 +153,11 @@ export function ForgotPasswordPage() {
               </div>
             )}
             <div className="form-group">
+<<<<<<< HEAD
               <label className="form-label">{tr('Mã xác thực 6 chữ số', '6-Digit Reset Code')}</label>
+=======
+              <label className="form-label">6-Digit Reset Code</label>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               <input
                 type="text"
                 maxLength={6}
@@ -146,25 +168,41 @@ export function ForgotPasswordPage() {
               />
             </div>
             <div className="form-group">
+<<<<<<< HEAD
               <label className="form-label">{tr('Mật khẩu mới', 'New Password')}</label>
               <input
                 type="password"
                 className="form-control"
                 placeholder={tr('Tối thiểu 8 ký tự, chữ hoa, thường, số & ký tự đặc biệt', 'Min 8 chars, Upper, Lower, Digit & Special')}
+=======
+              <label className="form-label">New Password</label>
+              <input
+                type="password"
+                className="form-control"
+                placeholder="Min 8 chars, Upper, Lower, Digit & Special"
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 required
               />
             </div>
             <button type="submit" disabled={submitting} className="btn btn-primary btn-block">
+<<<<<<< HEAD
               {submitting ? tr('Đang cập nhật...', 'Updating...') : tr('Đặt lại mật khẩu', 'Reset Password')}
+=======
+              {submitting ? 'Updating...' : 'Reset Password'}
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             </button>
           </form>
         )}
 
         <div style={{ textAlign: 'center', marginTop: '16px', fontSize: '13.5px' }}>
           <Link to="/login" style={{ color: '#0066ff', fontWeight: 600 }}>
+<<<<<<< HEAD
             {tr('← Quay lại đăng nhập', '← Back to Login')}
+=======
+            ← Back to Login
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           </Link>
         </div>
       </div>

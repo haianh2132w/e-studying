@@ -21,6 +21,7 @@
   --toast-error: #b91c1c;
   --toast-info: #0369a1;
   --text-on-warning: #1f2937;
+<<<<<<< HEAD
 
   /* Harmonious Cobalt/Navy-Blue identity for Classes (matches primary #0066ff family) */
   --class-accent: #1d4ed8;
@@ -47,20 +48,30 @@
   --fc-answer-border: #bfdbfe;
   --fc-answer-text: #0f172a;
   --fc-answer-accent: #1d4ed8;
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 }
 
 body.dark-mode {
   --bg-page: #0b1120;
   --bg-card: #1e293b;
+<<<<<<< HEAD
   --bg-subtle: rgba(148, 163, 184, 0.08);
   --text-main: #f1f5f9;
   --text-muted: #94a3b8;
   --border-color: #334155;
   --primary-light: rgba(59, 130, 246, 0.18);
+=======
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-color: #334155;
+  --primary-light: rgba(0, 102, 255, 0.18);
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
   --focus-ring: #60a5fa;
   --primary: #3b82f6;
   --primary-dark: #2563eb;
+<<<<<<< HEAD
 
   --class-accent: #60a5fa;
   --class-solid: #2563eb;
@@ -83,4 +94,6 @@ body.dark-mode {
   --fc-answer-border: #1e40af;
   --fc-answer-text: #f1f5f9;
   --fc-answer-accent: #93c5fd;
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 }

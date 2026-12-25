@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import {
   BadRequestException,
   Injectable,
@@ -12,11 +13,16 @@ import { randomUUID } from 'crypto';
 import { createReadStream } from 'fs';
 import { access, mkdir, unlink, writeFile } from 'fs/promises';
 import { extname, join } from 'path';
+=======
+import { BadRequestException, Injectable, BadGatewayException, HttpException, Logger, NotFoundException } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import { PrismaService } from '../prisma/prisma.service.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
 import { validateImage } from '../common/utils/image-validator.js';
+<<<<<<< HEAD
 
 const AVATAR_DIR = join(process.cwd(), 'storage', 'avatars');
 const LOCAL_AVATAR_PREFIX = '/api/users/avatars/';
@@ -27,6 +33,8 @@ const AVATAR_MIME: Record<string, string> = {
   webp: 'image/webp',
 };
 
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 // Chỉ chọn trường an toàn, KHÔNG bao giờ có passwordHash
 const ME_SELECT = {
   id: true,
@@ -40,6 +48,7 @@ const ME_SELECT = {
 } as const;
 
 @Injectable()
+<<<<<<< HEAD
 export class UsersService implements OnModuleInit {
   constructor(private readonly prisma: PrismaService, private readonly cloud: CloudinaryService) { }
   private readonly logger = new Logger(UsersService.name);
@@ -59,6 +68,11 @@ export class UsersService implements OnModuleInit {
     await unlink(join(AVATAR_DIR, key)).catch(() => undefined);
   }
 
+=======
+export class UsersService {
+  constructor(private readonly prisma: PrismaService, private readonly cloud: CloudinaryService) { }
+  private readonly logger=new Logger(UsersService.name)
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   getMe(userId: number) {
     return this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: ME_SELECT });
   }
@@ -92,6 +106,7 @@ export class UsersService implements OnModuleInit {
   }
 
   async setAvatar(userId: number, file?: Express.Multer.File) {
+<<<<<<< HEAD
     const ext = validateImage(file);
     const current = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
@@ -125,6 +140,18 @@ export class UsersService implements OnModuleInit {
     }
 
     if (oldLocalKey) await this.safeUnlinkLocal(oldLocalKey);
+=======
+    validateImage(file);
+    let url: string;
+    try {
+      url = await this.cloud.uploadAvatar(file!.buffer, userId);
+    } catch (e) {
+      if (e instanceof HttpException) throw e;
+      this.logger.error('Upload avatar thất bại', e instanceof Error ? e.stack : JSON.stringify(e));
+      throw new BadGatewayException('Không tải được ảnh lên, vui lòng thử lại');
+    }
+    await this.prisma.user.update({ where: { id: userId }, data: { avatarUrl: url } });
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     return { avatarUrl: url };
   }
 
@@ -134,6 +161,7 @@ export class UsersService implements OnModuleInit {
       select: { avatarUrl: true },
     });
     if (!user.avatarUrl) throw new NotFoundException('Bạn chưa có ảnh đại diện');
+<<<<<<< HEAD
 
     const localKey = this.extractLocalKey(user.avatarUrl);
     if (localKey) {
@@ -166,3 +194,15 @@ export class UsersService implements OnModuleInit {
     };
   }
 }
+=======
+    try {
+      await this.cloud.deleteAvatar(userId);
+    } catch (e) {
+      if (e instanceof HttpException) throw e;
+      this.logger.error('Xóa ảnh trên Cloudinary thất bại', e instanceof Error ? e.stack : JSON.stringify(e));
+    }
+    await this.prisma.user.update({ where: { id: userId }, data: { avatarUrl: null } });
+    return { message: 'Đã xóa ảnh đại diện' };
+  }
+} 
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be

@@ -1,10 +1,17 @@
 import {
+<<<<<<< HEAD
   Controller, Delete, Get, Headers, HttpCode, Param, ParseIntPipe, Post, Res, StreamableFile,
+=======
+  Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Post, Res, StreamableFile,
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   UploadedFile, UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
+<<<<<<< HEAD
 import { createReadStream } from 'fs';
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import type { Response } from 'express';
 import { memoryStorage } from 'multer';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
@@ -23,7 +30,11 @@ export class UploadsController {
   @UseInterceptors(
     FileInterceptor('file', {
       storage: memoryStorage(),
+<<<<<<< HEAD
       limits: { fileSize: 100 * 1024 * 1024, files: 1 },
+=======
+      limits: { fileSize: 20 * 1024 * 1024, files: 1 },
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     }),
   )
   upload(
@@ -47,6 +58,7 @@ export class UploadsController {
   async download(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: AuthUser | null,
+<<<<<<< HEAD
     @Headers('range') range: string | undefined,
     @Res({ passthrough: true }) res: Response,
   ) {
@@ -85,6 +97,11 @@ export class UploadsController {
       return new StreamableFile(file.stream);
     }
 
+=======
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const file = await this.uploads.openLessonFile(id, user);
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     res.set({
       'Content-Type': file.contentType,
       'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(file.fileName)}`,

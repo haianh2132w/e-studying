@@ -21,14 +21,20 @@ import {
 } from 'lucide-react';
 import PublicLayout from '../../components/layout/PublicLayout';
 import { useApp, formatVND } from '../../context/AppContext';
+<<<<<<< HEAD
 import { useLanguage } from '../../context/LanguageContext';
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import { api } from '../../services/api';
 import { adaptCourse, adaptClass } from '../../services/adapters';
 
 export function PublicClassDetailsPage() {
   const { id } = useParams();
   const { isLive, classes, courses, currentUser, isEnrolled } = useApp();
+<<<<<<< HEAD
   const { tr, localizeClass } = useLanguage();
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const [liveCls, setLiveCls] = useState(null);
   const navigate = useNavigate();
 
@@ -47,6 +53,7 @@ export function PublicClassDetailsPage() {
     };
   }, [isLive, id]);
 
+<<<<<<< HEAD
   const localizedLiveCls = liveCls ? localizeClass(liveCls) : null;
   const cls = (isLive && localizedLiveCls) || classes.find((c) => Number(c.id) === Number(id)) || classes[0];
 
@@ -62,6 +69,9 @@ export function PublicClassDetailsPage() {
     );
   }
 
+=======
+  const cls = (isLive && liveCls) || classes.find((c) => Number(c.id) === Number(id)) || classes[0];
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const enrolled = isEnrolled('class', cls.id);
   const syl = cls.syllabus || {};
 
@@ -104,6 +114,7 @@ export function PublicClassDetailsPage() {
                 }}
               >
                 <div>
+<<<<<<< HEAD
                   <div style={{ color: 'var(--text-muted)' }}>{tr('Giảng viên', 'Instructor')}</div>
                   <div style={{ fontWeight: 700 }}>{cls.instructor_name}</div>
                 </div>
@@ -117,12 +128,28 @@ export function PublicClassDetailsPage() {
                   <div style={{ color: 'var(--text-muted)' }}>{tr('Bao gồm', 'Includes')}</div>
                   <div style={{ fontWeight: 700, color: 'var(--class-accent)' }}>
                     {(syl.lessons?.length || 0)} {tr('bài học', 'lessons')} • {(cls.courses?.length || cls.included_course_ids?.length || 0)} {tr('khóa học trong lộ trình', 'courses in track')}
+=======
+                  <div style={{ color: 'var(--text-muted)' }}>Instructor</div>
+                  <div style={{ fontWeight: 700 }}>{cls.instructor_name}</div>
+                </div>
+                <div>
+                  <div style={{ color: 'var(--text-muted)' }}>Duration &amp; Dates</div>
+                  <div style={{ fontWeight: 700 }}>
+                    {cls.total_hours} hrs ({cls.start_date} to {cls.end_date})
+                  </div>
+                </div>
+                <div>
+                  <div style={{ color: 'var(--text-muted)' }}>Weekly Schedule</div>
+                  <div style={{ fontWeight: 700, color: '#0066ff' }}>
+                    {cls.schedule || `${syl.days_of_week?.join(', ')} (${syl.start_time} - ${syl.end_time})`}
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                   </div>
                 </div>
               </div>
             </div>
 
             <div className="card" style={{ padding: '28px' }}>
+<<<<<<< HEAD
               <h2 style={{ fontSize: '22px', fontWeight: 800, color: 'var(--text-main)', marginBottom: '12px' }}>
                 {tr('Lộ trình & Đánh giá lớp học', 'Class Roadmap & Assessment')}
               </h2>
@@ -132,11 +159,26 @@ export function PublicClassDetailsPage() {
               {cls.assessment && (
                 <p style={{ fontSize: '14.5px', marginBottom: '18px', color: 'var(--text-muted)' }}>
                   <strong>{tr('Tiêu chí đánh giá', 'Assessment')}:</strong> {cls.assessment}
+=======
+              <h2 style={{ fontSize: '22px', fontWeight: 800, color: '#0066ff', marginBottom: '12px' }}>
+                Class Syllabus &amp; Assessment
+              </h2>
+              <p style={{ fontSize: '14.5px', marginBottom: '12px' }}>
+                <strong>Learning Objectives:</strong> {syl.objectives || cls.objectives}
+              </p>
+              {cls.assessment && (
+                <p style={{ fontSize: '14.5px', marginBottom: '18px', color: 'var(--text-muted)' }}>
+                  <strong>Assessment:</strong> {cls.assessment}
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 </p>
               )}
 
               <h3 style={{ fontSize: '17px', fontWeight: 700, marginBottom: '12px' }}>
+<<<<<<< HEAD
                 {tr('Nội dung chi tiết từng bài học', 'Lesson-by-Lesson Roadmap')}
+=======
+                Session-by-Session Curriculum Roadmap
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {(syl.lessons || []).map((item, idx) => (
@@ -175,7 +217,11 @@ export function PublicClassDetailsPage() {
                     gap: '8px'
                   }}
                 >
+<<<<<<< HEAD
                   <CheckCircle2 size={18} /> {tr('Đã sở hữu', 'Owned')}
+=======
+                  <CheckCircle2 size={18} /> Owned
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 </div>
               ) : (
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', marginBottom: '18px' }}>
@@ -185,12 +231,17 @@ export function PublicClassDetailsPage() {
                     </span>
                   )}
                   <span style={{ color: '#198754', fontSize: '30px', fontWeight: 800 }}>
+<<<<<<< HEAD
                     {cls.sale_price === 0 ? tr('MIỄN PHÍ', 'FREE') : formatVND(cls.sale_price)}
+=======
+                    {cls.sale_price === 0 ? 'FREE' : formatVND(cls.sale_price)}
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                   </span>
                 </div>
               )}
 
               <button type="button" onClick={handleEnroll} className="btn btn-success btn-block btn-lg" style={{ marginBottom: '20px' }}>
+<<<<<<< HEAD
                 {enrolled ? tr('Vào học ngay', 'Learn') : tr('🛒 Đăng ký lớp ngay', '🛒 Enroll Class Now')}
               </button>
 
@@ -205,12 +256,32 @@ export function PublicClassDetailsPage() {
                   </strong>
                 </li>
                 <li>✓ {tr('Flashcard lớp học, nộp bài thực hành & chứng nhận hoàn thành', 'Class Flashcards, Lab Submissions & Certificate')}</li>
+=======
+                {enrolled ? 'Learn' : '🛒 Enroll Class Now'}
+              </button>
+
+              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13.5px' }}>
+                <li>✓ Active Students: {cls.number_of_students}</li>
+                <li>✓ Total Hours: {cls.total_hours} hours scheduled instruction</li>
+                <li>✓ Instructor Announcements (External Meet/Zoom Links) + HD Recordings &amp; Slides</li>
+                <li>
+                  ✓ Included Courses:{' '}
+                  <strong>
+                    {(cls.courses?.length || cls.included_course_ids?.length || 0)} self-paced course(s) unlocked free
+                  </strong>
+                </li>
+                <li>✓ Class Flashcards, Lab Submissions &amp; Certificate</li>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               </ul>
 
               {(cls.courses?.length > 0 || (cls.included_course_ids?.length || 0) > 0) && (
                 <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px solid var(--border-color)' }}>
                   <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0066ff', marginBottom: '8px' }}>
+<<<<<<< HEAD
                     {tr('Các khóa học được mở khóa cùng lớp này:', 'Courses Unlocked With This Class:')}
+=======
+                    Courses Unlocked With This Class:
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '13px' }}>
                     {(isLive && cls.courses?.length > 0

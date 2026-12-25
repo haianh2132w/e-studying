@@ -24,6 +24,7 @@ const CLASS_DETAIL_SELECT = {
     startDate: true,
     endDate: true,
     instructor: { select: { id: true, fullName: true, avatarUrl: true, bio: true } },
+<<<<<<< HEAD
     syllabus: {
         orderBy: { sessionNo: 'asc' },
         select: {
@@ -37,6 +38,9 @@ const CLASS_DETAIL_SELECT = {
             assignment: true,
         },
     },
+=======
+    syllabus: { orderBy: { sessionNo: 'asc' }, select: { sessionNo: true, objective: true } },
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
     courses: { select: { course: { select: { id: true, title: true, thumbnailUrl: true } } } },
 } satisfies Prisma.ClassSelect;
 
@@ -78,11 +82,15 @@ export class EnrollmentsService {
 
         const existing = await this.prisma.enrollment.findFirst({
             where: { userId: user.id, ...(courseId ? { courseId } : { classId }) },
+<<<<<<< HEAD
             include: { payment: true },
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         });
         if (existing?.status === 'ACTIVE') throw new ConflictException('Bạn đã đăng ký rồi');
 
         const isFree = price.lte(0);
+<<<<<<< HEAD
         const requestedMethod = dto.method === 'PAYPAL' ? 'PAYPAL' : 'QR';
         const now = new Date();
         const ppConfig = this.payments.getPayPalConfig();
@@ -139,6 +147,11 @@ export class EnrollmentsService {
 
         return this.prisma.$transaction(async (tx) => {
             // Dùng lại dòng cũ (PENDING đã hết hạn/đổi giá/đổi phương thức hoặc CANCELLED) vì @@unique không cho tạo dòng thứ hai
+=======
+
+        return this.prisma.$transaction(async (tx) => {
+            // Dùng lại dòng cũ (PENDING/CANCELLED) vì @@unique không cho tạo dòng thứ hai
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             const enrollment = existing
                 ? await tx.enrollment.update({
                     where: { id: existing.id },
@@ -153,6 +166,7 @@ export class EnrollmentsService {
                     },
                 });
 
+<<<<<<< HEAD
             // Sinh mã giao dịch mới khi tạo đơn mới hoặc tạo lại đơn đã hết hạn / bị hủy / đổi phương thức
             const txnRef = this.newTxnRef();
             const method = isFree ? 'FREE' : requestedMethod;
@@ -181,6 +195,17 @@ export class EnrollmentsService {
                     paidAt,
                     expiresAt,
                 },
+=======
+            // Mỗi lần đăng ký (hoặc thử thanh toán lại) có mã giao dịch mới
+            const txnRef = this.newTxnRef();
+            const method = isFree ? 'FREE' : 'QR';
+            const status = isFree ? 'SUCCESS' : 'PENDING';
+            const paidAt = isFree ? new Date() : null;
+            await tx.payment.upsert({
+                where: { enrollmentId: enrollment.id },
+                update: { method, amount: price, status, txnRef, paidAt },
+                create: { enrollmentId: enrollment.id, method, amount: price, status, txnRef, paidAt },
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             });
 
             // Lớp miễn phí: vào danh sách học viên ngay
@@ -192,11 +217,15 @@ export class EnrollmentsService {
                 });
             }
 
+<<<<<<< HEAD
             const usd = !isFree && method === 'PAYPAL' ? this.payments.vndToUsd(price) : null;
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             return {
                 enrollmentId: enrollment.id,
                 status: enrollment.status,
                 requiresPayment: !isFree,
+<<<<<<< HEAD
                 method,
                 amount: price,
                 totalAmount: price,
@@ -213,13 +242,21 @@ export class EnrollmentsService {
                         exchangeRate: usd!.exchangeRate,
                     }
                     : null,
+=======
+                amount: price,
+                txnRef,
+                qrUrl:isFree?null:this.payments.buildQrUrl(price,txnRef)
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             };
         });
     }
 
     // Lịch sử đăng ký 
     async listEnrollments(userId: number, { page, limit }: PaginationDto) {
+<<<<<<< HEAD
         await this.payments.expireStalePayments(userId);
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         const where = { userId };
         const [items, total] = await this.prisma.$transaction([
             this.prisma.enrollment.findMany({
@@ -234,6 +271,7 @@ export class EnrollmentsService {
                     enrolledAt: true,
                     course: { select: { id: true, title: true, thumbnailUrl: true } },
                     class: { select: { id: true, title: true, thumbnailUrl: true, startDate: true, endDate: true } },
+<<<<<<< HEAD
                     payment: {
                         select: {
                             method: true,
@@ -245,6 +283,9 @@ export class EnrollmentsService {
                             paidAt: true,
                         },
                     },
+=======
+                    payment: { select: { method: true, status: true, paidAt: true } },
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 },
             }),
             this.prisma.enrollment.count({ where }),
@@ -293,6 +334,7 @@ export class EnrollmentsService {
 
     //  Lớp học của tôi
     async listMyClasses(userId: number, { page, limit }: PaginationDto) {
+<<<<<<< HEAD
         const where: Prisma.ClassStudentWhereInput = {
             userId,
             status: 'ACTIVE',
@@ -301,6 +343,9 @@ export class EnrollmentsService {
                 enrollments: { some: { userId, status: 'ACTIVE' } },
             },
         };
+=======
+        const where = { userId, class: { isActive: true } };
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         const [rows, total] = await this.prisma.$transaction([
             this.prisma.classStudent.findMany({
                 where,

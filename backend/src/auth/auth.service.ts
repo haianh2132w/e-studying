@@ -63,6 +63,7 @@ export class AuthService {
 
     async register(dto: RegisterDto) {
         const email = dto.email.toLowerCase().trim();
+<<<<<<< HEAD
         const username = dto.username.trim();
         const existingUsers = await this.prisma.user.findMany({
             where: { OR: [{ email }, { username }] },
@@ -93,10 +94,17 @@ export class AuthService {
         if (hasBlockingUser) {
             throw new ConflictException('Email hoặc username đã được sử dụng');
         }
+=======
+        const existing = await this.prisma.user.findFirst({
+            where: { OR: [{ email }, { username: dto.username }] },
+        });
+        if (existing) throw new ConflictException('Email hoặc username đã được sử dụng');
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 
         const role = await this.prisma.setting.findFirstOrThrow({
             where: { type: 'ROLE', name: 'STUDENT' },
         });
+<<<<<<< HEAD
         const passwordHash = await bcrypt.hash(dto.password, 12);
         const staleUnverifiedIds = existingUsers.map((u) => u.id);
 
@@ -127,6 +135,18 @@ export class AuthService {
             await this.prisma.user.delete({ where: { id: user.id } }).catch(() => undefined);
             throw err;
         }
+=======
+        const user = await this.prisma.user.create({
+            data: {
+                email,
+                username: dto.username,
+                fullName: dto.fullName,
+                passwordHash: await bcrypt.hash(dto.password, 12),
+                roleId: role.id,
+            },
+        });
+        await this.issueCode(user.id, user.email, 'VERIFY_EMAIL');
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         return { message: 'Đăng ký thành công. Vui lòng kiểm tra email để lấy mã xác thực.' };
     }
 
@@ -292,6 +312,7 @@ export class AuthService {
                 throw new ForbiddenException('Tài khoản đã bị vô hiệu hóa');
             }
             if (!user.emailVerified || (!user.avatarUrl && safePicture)) {
+<<<<<<< HEAD
                 const resetPasswordHash = !user.emailVerified
                     ? await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12)
                     : undefined;
@@ -302,10 +323,17 @@ export class AuthService {
                             emailVerified: true,
                             passwordHash: resetPasswordHash,
                         }),
+=======
+                user = await this.prisma.user.update({
+                    where: { id: user.id },
+                    data: {
+                        ...(!user.emailVerified && { emailVerified: true }),
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                         ...(!user.avatarUrl && safePicture && { avatarUrl: safePicture }),
                     },
                     include: { role: true },
                 });
+<<<<<<< HEAD
                 if (resetPasswordHash) {
                     const now = new Date();
                     await this.prisma.$transaction([
@@ -319,6 +347,8 @@ export class AuthService {
                         }),
                     ]);
                 }
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             }
         } else {
             const role = await this.prisma.setting.findFirstOrThrow({

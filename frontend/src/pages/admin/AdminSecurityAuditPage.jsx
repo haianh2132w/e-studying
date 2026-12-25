@@ -1,15 +1,24 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+<<<<<<< HEAD
 import { RefreshCw, LogOut, ShieldAlert } from 'lucide-react';
 import AdminShell from '../../components/layout/AdminShell';
 import { useApp } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
+=======
+import { RefreshCw, LogOut } from 'lucide-react';
+import DashboardLayout from '../../components/layout/DashboardLayout';
+import { useApp } from '../../context/AppContext';
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import { api } from '../../services/api';
 import { adaptAuditLog } from '../../services/adapters';
 
 export function AdminSecurityAuditPage() {
   const { isLive, auditLogs, csrfToken, sessionMeta, rotateSession, expireSession, notify } = useApp();
+<<<<<<< HEAD
   const { tr } = useLanguage();
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const [liveLogs, setLiveLogs] = useState([]);
   const navigate = useNavigate();
 
@@ -43,6 +52,7 @@ export function AdminSecurityAuditPage() {
   ];
 
   return (
+<<<<<<< HEAD
     <AdminShell>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
         <div>
@@ -57,6 +67,17 @@ export function AdminSecurityAuditPage() {
           </p>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+=======
+    <DashboardLayout mode="admin">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
+        <div>
+          <h1 style={{ fontSize: '28px', fontWeight: 800, color: '#0066ff' }}>🛡️ Security Architecture &amp; Audit Logs</h1>
+          <p style={{ fontSize: '13.5px', color: 'var(--text-muted)' }}>
+            Real-time inspection of NestJS Guards, CSRF Token, and Database AuditLog stream.
+          </p>
+        </div>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           <button
             type="button"
             className="btn btn-primary btn-sm"
@@ -66,7 +87,11 @@ export function AdminSecurityAuditPage() {
               notify('Session rotated & CSRF token refreshed!', 'success');
             }}
           >
+<<<<<<< HEAD
             <RefreshCw size={15} /> {tr('Làm mới phiên & Nhật ký', 'Rotate Session & Refresh')}
+=======
+            <RefreshCw size={15} /> Rotate Session &amp; Refresh Logs
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           </button>
           <button
             type="button"
@@ -76,21 +101,36 @@ export function AdminSecurityAuditPage() {
               navigate('/login');
             }}
           >
+<<<<<<< HEAD
             <LogOut size={15} /> {tr('Thu hồi phiên', 'Revoke Session')}
+=======
+            <LogOut size={15} /> Revoke Session &amp; Force Re-login
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           </button>
         </div>
       </div>
 
+<<<<<<< HEAD
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginBottom: '24px' }}>
         <div className="card" style={{ padding: '20px', borderTop: '3px solid var(--primary)' }}>
           <div style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--primary)', marginBottom: '6px' }}>
+=======
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '24px' }}>
+        <div className="card" style={{ padding: '20px' }}>
+          <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0066ff', marginBottom: '6px' }}>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             ACTIVE AUTH SESSION (HttpOnly JWT + Refresh Rotation)
           </div>
           <code style={{ fontSize: '14px', fontWeight: 700 }}>{isLive ? 'HttpOnly Cookie (Protected from JS)' : sessionMeta.sessionId}</code>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '6px' }}>Last Rotated: {sessionMeta.lastRotatedAt}</div>
         </div>
+<<<<<<< HEAD
         <div className="card" style={{ padding: '20px', borderTop: '3px solid #16a34a' }}>
           <div style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--badge-green-text)', marginBottom: '6px' }}>
+=======
+        <div className="card" style={{ padding: '20px' }}>
+          <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#16a34a', marginBottom: '6px' }}>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             DOUBLE-SUBMIT CSRF TOKEN (x-csrf-token)
           </div>
           <code style={{ fontSize: '14px', fontWeight: 700 }}>{csrfToken || '(login to generate)'}</code>
@@ -98,11 +138,16 @@ export function AdminSecurityAuditPage() {
         </div>
       </div>
 
+<<<<<<< HEAD
       <div className="card" style={{ overflow: 'hidden', marginBottom: '26px', borderLeft: '4px solid var(--primary)' }}>
         <div style={{ background: 'var(--fc-answer-bg)', borderBottom: '1px solid var(--fc-answer-border)', color: 'var(--fc-answer-accent)', padding: '14px 20px', fontSize: '15px', fontWeight: 800 }}>
           {tr('Nhật ký thao tác hệ thống', 'Audit Log Stream')} ({logs.length})
         </div>
         <div style={{ padding: '18px 20px', overflowX: 'auto' }}>
+=======
+      <div className="card" style={{ padding: '22px', marginBottom: '26px' }}>
+        <h2 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '14px' }}>📋 Audit Log Stream ({logs.length} records)</h2>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         <table className="data-table">
           <thead>
             <tr>
@@ -119,7 +164,11 @@ export function AdminSecurityAuditPage() {
                 <td style={{ fontSize: '12.5px', whiteSpace: 'nowrap' }}>{log.timestamp}</td>
                 <td><code>{log.event}</code></td>
                 <td>
+<<<<<<< HEAD
                   <span className="badge-pill" style={{ background: log.severity === 'CRITICAL' ? 'var(--badge-red-bg)' : log.severity === 'WARNING' ? 'var(--badge-amber-bg)' : 'var(--badge-blue-bg)', color: log.severity === 'CRITICAL' ? 'var(--badge-red-text)' : log.severity === 'WARNING' ? 'var(--badge-amber-text)' : 'var(--badge-blue-text)' }}>
+=======
+                  <span className="badge-pill" style={{ background: log.severity === 'CRITICAL' ? '#dc2626' : log.severity === 'WARNING' ? '#f59e0b' : '#0284c7', color: '#fff' }}>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                     {log.severity}
                   </span>
                 </td>
@@ -129,6 +178,7 @@ export function AdminSecurityAuditPage() {
             ))}
           </tbody>
         </table>
+<<<<<<< HEAD
         </div>
       </div>
 
@@ -137,6 +187,12 @@ export function AdminSecurityAuditPage() {
           {tr('Ma trận phòng vệ Bảo mật (Backend + Frontend)', 'Backend + Frontend Security Defense Matrix')}
         </div>
         <div style={{ padding: '18px 20px', overflowX: 'auto' }}>
+=======
+      </div>
+
+      <div className="card" style={{ padding: '22px' }}>
+        <h2 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '14px' }}>🔒 Backend + Frontend Security Defense Matrix</h2>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         <table className="data-table">
           <thead>
             <tr>
@@ -154,13 +210,22 @@ export function AdminSecurityAuditPage() {
                 <td style={{ textAlign: 'left', fontWeight: 700 }}>{row.feature}</td>
                 <td style={{ textAlign: 'left' }}><code>{row.files}</code></td>
                 <td style={{ textAlign: 'left', fontSize: '12.5px' }}><code>{row.methods}</code></td>
+<<<<<<< HEAD
                 <td style={{ textAlign: 'left', color: 'var(--badge-green-text)', fontWeight: 600 }}>{row.defense}</td>
+=======
+                <td style={{ textAlign: 'left', color: '#15803d', fontWeight: 600 }}>{row.defense}</td>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               </tr>
             ))}
           </tbody>
         </table>
+<<<<<<< HEAD
         </div>
       </div>
     </AdminShell>
+=======
+      </div>
+    </DashboardLayout>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   );
 }

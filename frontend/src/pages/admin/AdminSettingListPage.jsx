@@ -3,19 +3,29 @@ import {
   PlusCircle,
   Edit3,
   Ban,
+<<<<<<< HEAD
   X,
   Tag
 } from 'lucide-react';
 import AdminShell from '../../components/layout/AdminShell';
 import { useApp } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
+=======
+  X
+} from 'lucide-react';
+import DashboardLayout from '../../components/layout/DashboardLayout';
+import { useApp } from '../../context/AppContext';
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import { api } from '../../services/api';
 import { adaptSetting } from '../../services/adapters';
 
 
 export function AdminSettingListPage() {
   const { isLive, settings, setSettings, notify, refreshPublicData } = useApp();
+<<<<<<< HEAD
   const { tr } = useLanguage();
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const [liveSettings, setLiveSettings] = useState([]);
   const [modal, setModal] = useState(null);
   const [form, setForm] = useState({ setting_name: '', description: '' });
@@ -85,6 +95,7 @@ export function AdminSettingListPage() {
   };
 
   return (
+<<<<<<< HEAD
     <AdminShell>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
         <div>
@@ -104,20 +115,45 @@ export function AdminSettingListPage() {
           onClick={() => { setForm({ setting_name: '', description: '' }); setModal({ mode: 'add' }); }}
         >
           <PlusCircle size={15} /> {tr('Thêm danh mục mới', 'Add Category Setting')}
+=======
+    <DashboardLayout mode="admin">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <div>
+          <h1 style={{ fontSize: '28px', fontWeight: 800, color: '#0066ff' }}>🏷️ Setting List (Roles &amp; Categories)</h1>
+          <p style={{ fontSize: '13.5px', color: 'var(--text-muted)' }}>Master data configurations for Roles and Categories.</p>
+        </div>
+        <button
+          type="button"
+          className="btn btn-success btn-sm"
+          onClick={() => { setForm({ setting_name: '', description: '' }); setModal({ mode: 'add' }); }}
+        >
+          <PlusCircle size={15} /> Add Category Setting
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         </button>
       </div>
 
       <div className="card" style={{ padding: '22px' }}>
+<<<<<<< HEAD
         <div style={{ overflowX: 'auto' }}>
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         <table className="data-table">
           <thead>
             <tr>
               <th>ID</th>
+<<<<<<< HEAD
               <th style={{ textAlign: 'left' }}>{tr('TÊN DANH MỤC', 'SETTING NAME')}</th>
               <th>{tr('LOẠI', 'TYPE')}</th>
               <th style={{ textAlign: 'left' }}>{tr('MÔ TẢ', 'DESCRIPTION')}</th>
               <th>{tr('TRẠNG THÁI', 'STATUS')}</th>
               <th>{tr('THAO TÁC', 'ACTIONS')}</th>
+=======
+              <th style={{ textAlign: 'left' }}>SETTING NAME</th>
+              <th>TYPE</th>
+              <th style={{ textAlign: 'left' }}>DESCRIPTION</th>
+              <th>STATUS</th>
+              <th>ACTIONS</th>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             </tr>
           </thead>
           <tbody>
@@ -125,9 +161,15 @@ export function AdminSettingListPage() {
               <tr key={s.setting_id}>
                 <td>{s.setting_id}</td>
                 <td style={{ textAlign: 'left', fontWeight: 700 }}>{s.setting_name}</td>
+<<<<<<< HEAD
                 <td><span className="badge-pill" style={{ background: 'var(--primary-light)', color: 'var(--primary)' }}>{s.type || s.type_name}</span></td>
                 <td style={{ textAlign: 'left', color: 'var(--text-muted)' }}>{s.description}</td>
                 <td><span className={`badge-pill ${s.status === 1 ? 'badge-active' : 'badge-inactive'}`}>{s.status === 1 ? tr('Hoạt động', 'Active') : tr('Đang ẩn', 'Inactive')}</span></td>
+=======
+                <td><span className="badge-pill" style={{ background: '#eef5ff', color: '#0066ff' }}>{s.type || s.type_name}</span></td>
+                <td style={{ textAlign: 'left', color: 'var(--text-muted)' }}>{s.description}</td>
+                <td><span className={`badge-pill ${s.status === 1 ? 'badge-active' : 'badge-inactive'}`}>{s.status === 1 ? 'Active' : 'Inactive'}</span></td>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 <td>
                   <div className="action-btn-group">
                     <button type="button" className="action-icon-btn edit" onClick={() => { setForm({ setting_name: s.setting_name, description: s.description }); setModal({ mode: 'edit', setting: s }); }}><Edit3 size={14} /></button>
@@ -138,7 +180,10 @@ export function AdminSettingListPage() {
             ))}
           </tbody>
         </table>
+<<<<<<< HEAD
         </div>
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
       </div>
 
       {modal && (
@@ -167,7 +212,11 @@ export function AdminSettingListPage() {
           </div>
         </div>
       )}
+<<<<<<< HEAD
     </AdminShell>
+=======
+    </DashboardLayout>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   );
 }
 

@@ -19,14 +19,20 @@ import {
 import PublicLayout from '../../components/layout/PublicLayout';
 import FlashcardStudyPlayer from '../../components/common/FlashcardStudyPlayer';
 import { useApp } from '../../context/AppContext';
+<<<<<<< HEAD
 import { useLanguage } from '../../context/LanguageContext';
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 import { api } from '../../services/api';
 import { adaptFlashcardDeck } from '../../services/adapters';
 
 const EMPTY_CARD = { front: '', back: '', hint: '', tag: '' };
 
 export function FlashcardsPage() {
+<<<<<<< HEAD
   const { tr, localizeDeck } = useLanguage();
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   const {
     isLive,
     currentUser,
@@ -107,10 +113,14 @@ export function FlashcardsPage() {
     });
   }, [flashcardDecks, currentUser, isEnrolled]);
 
+<<<<<<< HEAD
   const rawDecks = useMemo(
     () => (isLive ? liveDecks.map(localizeDeck) : accessibleDemoDecks),
     [isLive, liveDecks, accessibleDemoDecks, localizeDeck]
   );
+=======
+  const rawDecks = isLive ? liveDecks : accessibleDemoDecks;
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 
   const getMasteredCount = useCallback(
     (deck) =>
@@ -253,6 +263,7 @@ export function FlashcardsPage() {
       class_id: deck.class_id ? String(deck.class_id) : '',
       cards:
         deck.cards?.length > 0
+<<<<<<< HEAD
           ? deck.cards.map((c) => ({
               id: c.id ?? c.card_id,
               front: c.front,
@@ -260,6 +271,9 @@ export function FlashcardsPage() {
               hint: c.hint || '',
               tag: c.tag || ''
             }))
+=======
+          ? deck.cards.map((c) => ({ front: c.front, back: c.back, hint: c.hint || '', tag: c.tag || '' }))
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
           : [{ ...EMPTY_CARD }]
     });
     setDeckModal({ mode: 'edit', deck });
@@ -298,9 +312,12 @@ export function FlashcardsPage() {
           title: form.title.trim(),
           description: form.description.trim() || undefined,
           cards: validCards.map((c) => ({
+<<<<<<< HEAD
             ...(deckModal.mode === 'edit' && Number.isInteger(Number(c.id)) && Number(c.id) > 0
               ? { id: Number(c.id) }
               : {}),
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             front: c.front.trim(),
             back: c.back.trim(),
             hint: c.hint.trim() || undefined,
@@ -434,8 +451,13 @@ export function FlashcardsPage() {
                 width: '60px',
                 height: '60px',
                 borderRadius: '50%',
+<<<<<<< HEAD
                 background: 'var(--primary-light)',
                 color: 'var(--primary)',
+=======
+                background: '#eef5ff',
+                color: '#0066ff',
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -445,6 +467,7 @@ export function FlashcardsPage() {
               <Lock size={28} />
             </div>
             <h1 style={{ fontSize: '25px', fontWeight: 800, marginBottom: '10px' }}>
+<<<<<<< HEAD
               {tr('Đăng ký khóa học để luyện Flashcard', 'Enroll in a Course to Access Flashcards')}
             </h1>
             <p style={{ color: 'var(--text-muted)', fontSize: '14.5px', lineHeight: 1.6, maxWidth: '480px', margin: '0 auto 22px' }}>
@@ -456,6 +479,16 @@ export function FlashcardsPage() {
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
               <Link to="/login" className="btn btn-primary">{tr('Đăng nhập', 'Sign In')}</Link>
               <Link to="/public-courses" className="btn btn-outline-primary">{tr('Khám phá khóa học', 'Browse Courses')}</Link>
+=======
+              Enroll in a Course to Access Flashcards
+            </h1>
+            <p style={{ color: 'var(--text-muted)', fontSize: '14.5px', lineHeight: 1.6, maxWidth: '480px', margin: '0 auto 22px' }}>
+              Sign in and enroll in any course or class to practice its flashcards and build your own revision sets.
+            </p>
+            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
+              <Link to="/login" className="btn btn-primary">Sign In</Link>
+              <Link to="/public-courses" className="btn btn-outline-primary">Browse Courses</Link>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             </div>
           </div>
         </div>
@@ -489,6 +522,7 @@ export function FlashcardsPage() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+<<<<<<< HEAD
           <div style={{ minWidth: '130px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11.5px', marginBottom: '4px' }}>
               <span style={{ color: 'var(--badge-green-text)', fontWeight: 600 }}>{mastered}/{total} {tr('đã thuộc', 'mastered')}</span>
@@ -496,6 +530,15 @@ export function FlashcardsPage() {
             </div>
             <div style={{ height: '6px', background: 'var(--border-color)', borderRadius: '99px', overflow: 'hidden' }}>
               <div style={{ width: `${pct}%`, height: '100%', background: 'var(--class-solid)' }} />
+=======
+          <div style={{ minWidth: '125px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11.5px', marginBottom: '4px' }}>
+              <span style={{ color: '#16a34a', fontWeight: 600 }}>{mastered}/{total} mastered</span>
+              <span style={{ color: 'var(--text-muted)' }}>{pct}%</span>
+            </div>
+            <div style={{ height: '5px', background: 'rgba(148,163,184,0.22)', borderRadius: '99px', overflow: 'hidden' }}>
+              <div style={{ width: `${pct}%`, height: '100%', background: '#16a34a' }} />
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             </div>
           </div>
 
@@ -507,7 +550,11 @@ export function FlashcardsPage() {
                   className="btn btn-light btn-sm"
                   style={{ padding: '5px 8px' }}
                   onClick={() => openEditModal(deck)}
+<<<<<<< HEAD
                   title={tr('Sửa bộ thẻ', 'Edit Deck')}
+=======
+                  title="Edit Deck"
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 >
                   <Edit3 size={13} />
                 </button>
@@ -516,14 +563,22 @@ export function FlashcardsPage() {
                   className="btn btn-danger btn-sm"
                   style={{ padding: '5px 8px' }}
                   onClick={() => void handleDeleteDeck(deck)}
+<<<<<<< HEAD
                   title={tr('Xóa bộ thẻ', 'Delete Deck')}
+=======
+                  title="Delete Deck"
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 >
                   <Trash2 size={13} />
                 </button>
               </>
             )}
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setActiveDeck(deck)}>
+<<<<<<< HEAD
               <PlayCircle size={14} /> {tr('Ôn tập', 'Study')}
+=======
+              <PlayCircle size={14} /> Study
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
             </button>
           </div>
         </div>
@@ -558,6 +613,7 @@ export function FlashcardsPage() {
               }}
             >
               <div>
+<<<<<<< HEAD
                 <h1 style={{ fontSize: '26px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-main)' }}>
                   <Layers size={25} color="var(--primary)" /> {tr('Thẻ ghi nhớ (Flashcards)', 'Flashcards')}
                 </h1>
@@ -568,12 +624,28 @@ export function FlashcardsPage() {
                   <span>•</span>
                   <span style={{ color: 'var(--badge-green-text)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                     <CheckCircle2 size={13} /> {totalMasteredCount}/{totalCardCount} {tr('thẻ đã thuộc', 'cards mastered')} ({overallPct}%)
+=======
+                <h1 style={{ fontSize: '26px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <Layers size={26} color="#0066ff" /> Flashcards
+                </h1>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px', fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px', flexWrap: 'wrap' }}>
+                  <span><strong>{courseGroups.length}</strong> courses</span>
+                  <span>•</span>
+                  <span><strong>{totalDeckCount}</strong> decks</span>
+                  <span>•</span>
+                  <span style={{ color: '#16a34a', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                    <CheckCircle2 size={13} /> {totalMasteredCount}/{totalCardCount} cards mastered ({overallPct}%)
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                   </span>
                 </div>
               </div>
 
               <button type="button" className="btn btn-primary btn-sm" onClick={() => openCreateModal()}>
+<<<<<<< HEAD
                 <Plus size={15} /> {tr('Tạo bộ thẻ mới', 'New Deck')}
+=======
+                <Plus size={15} /> New Deck
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
               </button>
             </div>
 
@@ -582,7 +654,11 @@ export function FlashcardsPage() {
               {/* Left Sidebar: Course Filter */}
               <aside className="card" style={{ padding: '12px', position: 'sticky', top: '86px' }}>
                 <div style={{ fontSize: '11.5px', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', padding: '4px 10px 8px' }}>
+<<<<<<< HEAD
                   {tr('Thư mục thẻ', 'Folders')}
+=======
+                  Folders
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 </div>
 
                 <button
@@ -591,9 +667,15 @@ export function FlashcardsPage() {
                   style={sidebarItemStyle(selectedFolder === 'all')}
                 >
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+<<<<<<< HEAD
                     <Layers size={15} /> {tr('Tất cả khóa học', 'All Enrolled Courses')}
                   </span>
                   <span style={{ fontSize: '11.5px', opacity: 0.8 }}>{courseGroups.length}</span>
+=======
+                    <Layers size={15} /> All Enrolled Courses
+                  </span>
+                  <span style={{ fontSize: '12px', opacity: 0.75 }}>{courseGroups.length}</span>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 </button>
 
                 <button
@@ -602,15 +684,25 @@ export function FlashcardsPage() {
                   style={sidebarItemStyle(selectedFolder === 'personal')}
                 >
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+<<<<<<< HEAD
                     <Folder size={15} /> {tr('Bộ thẻ cá nhân', 'Personal Decks')}
                   </span>
                   <span style={{ fontSize: '11.5px', opacity: 0.8 }}>{personalDecks.length}</span>
+=======
+                    <Folder size={15} /> Personal Decks
+                  </span>
+                  <span style={{ fontSize: '12px', opacity: 0.75 }}>{personalDecks.length}</span>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                 </button>
 
                 {courseGroups.length > 0 && (
                   <>
                     <div style={{ fontSize: '11.5px', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', padding: '14px 10px 8px', borderTop: '1px solid var(--border-color)', marginTop: '8px' }}>
+<<<<<<< HEAD
                       {tr('Theo khóa học', 'By Course')}
+=======
+                      By Course
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', maxHeight: '420px', overflowY: 'auto' }}>
                       {courseGroups.map((g) => {
@@ -649,7 +741,11 @@ export function FlashcardsPage() {
                     type="text"
                     className="form-control"
                     style={{ paddingLeft: '38px' }}
+<<<<<<< HEAD
                     placeholder={tr('Tìm theo khóa học, chương hoặc tên bộ thẻ...', 'Filter by course, chapter, or deck title...')}
+=======
+                    placeholder="Filter by course, chapter, or deck title..."
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                   />
@@ -695,12 +791,17 @@ export function FlashcardsPage() {
                               justifyContent: 'space-between',
                               gap: '12px',
                               cursor: isSingleCourse ? 'default' : 'pointer',
+<<<<<<< HEAD
                               background: 'var(--bg-subtle)',
+=======
+                              background: 'rgba(148,163,184,0.06)',
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                               flexWrap: 'wrap'
                             }}
                           >
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                               {!isSingleCourse && (
+<<<<<<< HEAD
                                 isExpanded ? <ChevronDown size={16} color="var(--primary)" /> : <ChevronRight size={16} color="var(--text-muted)" />
                               )}
                               <BookOpen size={17} color="var(--primary)" />
@@ -708,6 +809,15 @@ export function FlashcardsPage() {
                                 <span style={{ fontWeight: 700, fontSize: '15.5px', color: 'var(--text-main)' }}>{group.course_name}</span>
                                 <span style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginLeft: '10px' }}>
                                   {group.decks.length} {tr('bộ thẻ', group.decks.length === 1 ? 'deck' : 'decks')} • {group.totalCards} {tr('thẻ', 'cards')} • {groupPct}% {tr('đã thuộc', 'mastered')}
+=======
+                                isExpanded ? <ChevronDown size={16} color="#0066ff" /> : <ChevronRight size={16} color="#64748b" />
+                              )}
+                              <BookOpen size={17} color="#0066ff" />
+                              <div>
+                                <span style={{ fontWeight: 700, fontSize: '15.5px' }}>{group.course_name}</span>
+                                <span style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginLeft: '10px' }}>
+                                  {group.decks.length} {group.decks.length === 1 ? 'deck' : 'decks'} • {group.totalCards} cards • {groupPct}% mastered
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                                 </span>
                               </div>
                             </div>
@@ -718,9 +828,15 @@ export function FlashcardsPage() {
                                   type="button"
                                   className="btn btn-outline-primary btn-sm"
                                   onClick={() => setActiveDeck(group.fullReviewDeck)}
+<<<<<<< HEAD
                                   title={tr('Ôn tổng hợp toàn bộ flashcard và câu hỏi quiz của khóa học này', 'Study all chapter cards + quiz concepts for this course')}
                                 >
                                   <Award size={13} /> {tr('Ôn tổng hợp', 'Full Review')} ({group.fullReviewDeck.cards.length})
+=======
+                                  title="Study all chapter cards + quiz concepts for this course"
+                                >
+                                  <Award size={13} /> Full Review ({group.fullReviewDeck.cards.length})
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                                 </button>
                               )}
                               {isStaff && (
@@ -729,7 +845,11 @@ export function FlashcardsPage() {
                                   className="btn btn-light btn-sm"
                                   onClick={() => openCreateModal(group.course_id)}
                                 >
+<<<<<<< HEAD
                                   <Plus size={13} /> {tr('Thêm bộ thẻ', 'Add Deck')}
+=======
+                                  <Plus size={13} /> Add Deck
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                                 </button>
                               )}
                             </div>
@@ -749,18 +869,31 @@ export function FlashcardsPage() {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
+<<<<<<< HEAD
                             background: 'var(--bg-subtle)'
                           }}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                             <Folder size={17} color="var(--class-accent)" />
                             <span style={{ fontWeight: 700, fontSize: '15.5px', color: 'var(--text-main)' }}>{tr('Bộ thẻ cá nhân của tôi', 'My Personal Decks')}</span>
+=======
+                            background: 'rgba(148,163,184,0.06)'
+                          }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <Folder size={17} color="#7c3aed" />
+                            <span style={{ fontWeight: 700, fontSize: '15.5px' }}>My Personal Decks</span>
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                             <span style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>
                               ({visiblePersonalDecks.length})
                             </span>
                           </div>
                           <button type="button" className="btn btn-light btn-sm" onClick={() => openCreateModal()}>
+<<<<<<< HEAD
                             <Plus size={13} /> {tr('Thêm bộ thẻ cá nhân', 'Add Personal Deck')}
+=======
+                            <Plus size={13} /> Add Personal Deck
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
                           </button>
                         </div>
                         {visiblePersonalDecks.map(renderDeckRow)}
@@ -953,6 +1086,7 @@ const sidebarItemStyle = (active) => ({
   padding: '8px 10px',
   borderRadius: '7px',
   border: 'none',
+<<<<<<< HEAD
   borderLeft: active ? '3px solid var(--primary)' : '3px solid transparent',
   background: active ? 'var(--primary-light)' : 'transparent',
   color: active ? 'var(--primary)' : 'var(--text-main)',
@@ -961,4 +1095,12 @@ const sidebarItemStyle = (active) => ({
   cursor: 'pointer',
   marginBottom: '2px',
   transition: 'background 0.15s ease'
+=======
+  background: active ? 'rgba(0, 102, 255, 0.12)' : 'transparent',
+  color: active ? '#0066ff' : 'var(--text-main)',
+  fontWeight: active ? 700 : 500,
+  fontSize: '13.5px',
+  cursor: 'pointer',
+  marginBottom: '2px'
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
 });

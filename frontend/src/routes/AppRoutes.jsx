@@ -38,12 +38,18 @@ import {
 } from '../pages/student';
 
 import {
+<<<<<<< HEAD
   InstructorDashboardPage,
   InstructorCourseListPage,
   InstructorCourseDetailsPage,
   InstructorChapterDetailsPage,
   InstructorClassListPage,
   InstructorClassDetailsPage,
+=======
+  InstructorCourseListPage,
+  InstructorChapterDetailsPage,
+  InstructorClassListPage,
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
   InstructorClassStudentsPage
 } from '../pages/instructor';
 
@@ -159,6 +165,7 @@ export default function AppRoutes() {
 
       {/* Instructor CMS Routes */}
       <Route
+<<<<<<< HEAD
         path="/instructor/dashboard"
         element={
           <RequireRole minRole="Instructor">
@@ -167,6 +174,8 @@ export default function AppRoutes() {
         }
       />
       <Route
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         path="/instructor/courses"
         element={
           <RequireRole minRole="Instructor">
@@ -175,6 +184,7 @@ export default function AppRoutes() {
         }
       />
       <Route
+<<<<<<< HEAD
         path="/instructor/course/:courseId"
         element={
           <RequireRole minRole="Instructor">
@@ -183,6 +193,8 @@ export default function AppRoutes() {
         }
       />
       <Route
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         path="/instructor/chapter/:chapterId"
         element={
           <RequireRole minRole="Instructor">
@@ -199,6 +211,7 @@ export default function AppRoutes() {
         }
       />
       <Route
+<<<<<<< HEAD
         path="/instructor/class/:classId"
         element={
           <RequireRole minRole="Instructor">
@@ -207,6 +220,8 @@ export default function AppRoutes() {
         }
       />
       <Route
+=======
+>>>>>>> c876f630a4d66606278075ea5e9d6fb148cee5be
         path="/instructor/class/:classId/students"
         element={
           <RequireRole minRole="Instructor">
