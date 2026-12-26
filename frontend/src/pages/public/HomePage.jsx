@@ -309,11 +309,11 @@ export function HomePage() {
                 <div
                   key={course.id}
                   className="highlight-course-card"
-                  style={{ height: '225px' }}
+                  style={{ height: '238px' }}
                   onClick={() => navigate(owned ? `/learn/${course.id}` : `/public-course-details/${course.id}`)}
                 >
                   <img src={course.thumbnail_url} alt={course.title} />
-                  <div className="highlight-course-overlay" style={{ justifyContent: 'space-between' }}>
+                  <div className="highlight-course-overlay" style={{ justifyContent: 'space-between', padding: '16px 18px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
                       <span className="badge-pill" style={{ background: 'rgba(15, 23, 42, 0.72)', color: '#ffffff', fontSize: '11px' }}>
                         {course.category_name}
@@ -326,34 +326,34 @@ export function HomePage() {
                     </div>
 
                     <div>
-                      <h3 className="line-clamp-2" style={{ fontSize: '16.5px', fontWeight: 700, marginBottom: '5px', color: '#ffffff', lineHeight: 1.35 }}>
+                      <h3 className="line-clamp-2" style={{ fontSize: '15.5px', fontWeight: 700, marginBottom: '4px', color: '#ffffff', lineHeight: 1.35, minHeight: '42px' }}>
                         {course.title}
                       </h3>
-                      <div style={{ fontSize: '12px', color: '#cbd5e1', marginBottom: '6px' }}>
+                      <div style={{ fontSize: '12px', color: '#cbd5e1', marginBottom: '8px', height: '18px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {course.instructor_name} • {course.durationHours || Math.round((course.duration || 0) / 60)} {tr('giờ', 'hrs')}
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                      <div style={{ height: '24px', display: 'flex', alignItems: 'center', marginBottom: '8px' }}>
                         <RatingBadge averageRating={course.averageRating} reviewCount={course.reviewCount} dark />
-                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', fontSize: '14px' }}>
-                          {owned ? (
-                            <span className="badge-pill" style={{ background: 'rgba(22, 163, 74, 0.92)', color: '#ffffff', fontSize: '11.5px' }}>
-                              {tr('✓ Vào học', '✓ Learn')}
-                            </span>
-                          ) : course.sale_price === 0 ? (
-                            <span style={{ color: '#86efac', fontWeight: 800 }}>{tr('MIỄN PHÍ', 'FREE')}</span>
-                          ) : (
-                            <>
-                              {course.listed_price > course.sale_price && (
-                                <span style={{ textDecoration: 'line-through', color: '#cbd5e1', fontSize: '12px' }}>
-                                  {formatVND(course.listed_price)}
-                                </span>
-                              )}
-                              <span style={{ color: '#fde047', fontWeight: 800 }}>
-                                {formatVND(course.sale_price)}
+                      </div>
+                      <div style={{ height: '26px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', whiteSpace: 'nowrap' }}>
+                        {owned ? (
+                          <span className="badge-pill" style={{ background: 'rgba(22, 163, 74, 0.92)', color: '#ffffff', fontSize: '11.5px' }}>
+                            {tr('✓ Vào học', '✓ Learn')}
+                          </span>
+                        ) : course.sale_price === 0 ? (
+                          <span style={{ color: '#86efac', fontWeight: 800 }}>{tr('MIỄN PHÍ', 'FREE')}</span>
+                        ) : (
+                          <>
+                            {course.listed_price > course.sale_price && (
+                              <span style={{ textDecoration: 'line-through', color: '#cbd5e1', fontSize: '12px' }}>
+                                {formatVND(course.listed_price)}
                               </span>
-                            </>
-                          )}
-                        </div>
+                            )}
+                            <span style={{ color: '#fde047', fontWeight: 800 }}>
+                              {formatVND(course.sale_price)}
+                            </span>
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>

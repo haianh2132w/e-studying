@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Star } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 
 export function StarRating({ value = 0, size = 16, interactive = false, onChange }) {
   const [hovered, setHovered] = useState(0);
@@ -43,6 +44,7 @@ export function StarRating({ value = 0, size = 16, interactive = false, onChange
 }
 
 export function RatingBadge({ averageRating = 0, reviewCount = 0, dark = false }) {
+  const { tr } = useLanguage();
   const hasReviews = Number(reviewCount) > 0;
   return (
     <div
@@ -50,15 +52,26 @@ export function RatingBadge({ averageRating = 0, reviewCount = 0, dark = false }
         display: 'inline-flex',
         alignItems: 'center',
         gap: '5px',
-        fontSize: '13px',
+        height: '24px',
+        boxSizing: 'border-box',
+        padding: '0 8px',
+        borderRadius: '6px',
+        fontSize: '11.5px',
         fontWeight: 600,
+        lineHeight: 1.2,
+        whiteSpace: 'nowrap',
+        flexShrink: 0,
+        width: 'fit-content',
+        background: dark ? 'rgba(15, 23, 42, 0.72)' : 'rgba(148, 163, 184, 0.14)',
+        border: dark ? '1px solid rgba(255, 255, 255, 0.16)' : '1px solid var(--border-color)',
         color: dark ? '#f8fafc' : 'var(--text-main)',
       }}
     >
       <Star
-        size={14}
+        size={12}
         color="#f59e0b"
         fill={hasReviews ? '#f59e0b' : 'transparent'}
+        style={{ flexShrink: 0 }}
       />
       {hasReviews ? (
         <>
@@ -68,8 +81,8 @@ export function RatingBadge({ averageRating = 0, reviewCount = 0, dark = false }
           </span>
         </>
       ) : (
-        <span style={{ color: dark ? '#cbd5e1' : 'var(--text-muted)', fontWeight: 500 }}>
-          No reviews yet
+        <span style={{ color: dark ? '#e2e8f0' : 'var(--text-muted)', fontWeight: 500 }}>
+          {tr('Chưa đánh giá', 'No reviews yet')}
         </span>
       )}
     </div>
