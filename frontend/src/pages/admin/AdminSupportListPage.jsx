@@ -589,10 +589,10 @@ export function AdminSupportListPage() {
                     value={nextStatus}
                     onChange={(e) => setNextStatus(e.target.value)}
                   >
-                    <option value="OPEN">{tr('Chờ xử lý (Open)', 'Open')}</option>
-                    <option value="IN_PROGRESS">{tr('Đang xử lý (In Progress)', 'In Progress')}</option>
-                    <option value="RESOLVED">{tr('Đã giải quyết (Resolved)', 'Resolved')}</option>
-                    <option value="REJECTED">{tr('Từ chối (Rejected)', 'Rejected')}</option>
+                    <option value="OPEN">{tr('Chờ xử lý', 'Open')}</option>
+                    <option value="IN_PROGRESS">{tr('Đang xử lý', 'In Progress')}</option>
+                    <option value="RESOLVED">{tr('Đã giải quyết', 'Resolved')}</option>
+                    <option value="REJECTED">{tr('Từ chối', 'Rejected')}</option>
                   </select>
                 </div>
 
