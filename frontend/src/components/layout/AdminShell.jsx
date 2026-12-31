@@ -8,7 +8,8 @@ import {
   Tag,
   FileText,
   ShieldAlert,
-  LifeBuoy
+  LifeBuoy,
+  GraduationCap
 } from 'lucide-react';
 import PublicLayout from './PublicLayout';
 import { useLanguage } from '../../context/LanguageContext';
@@ -27,6 +28,7 @@ export default function AdminShell({ children }) {
       label: tr('Đào tạo & Nội dung', 'Catalog & Content'),
       items: [
         { to: '/admin/courses', label: tr('Khóa học', 'Courses'), icon: <BookOpen size={16} /> },
+        { to: '/admin/course-students', label: tr('Học viên khóa học', 'Course Students'), icon: <GraduationCap size={16} /> },
         { to: '/admin/classes', label: tr('Lớp học', 'Classes'), icon: <Layers size={16} /> },
         { to: '/admin/settings', label: tr('Danh mục', 'Categories'), icon: <Tag size={16} /> },
         { to: '/admin/posters', label: tr('Bài viết', 'Posts'), icon: <FileText size={16} /> }

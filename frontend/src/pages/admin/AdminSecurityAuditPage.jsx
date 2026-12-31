@@ -8,26 +8,23 @@ import { api } from '../../services/api';
 import { adaptAuditLog } from '../../services/adapters';
 
 export function AdminSecurityAuditPage() {
-  const { isLive, auditLogs, csrfToken, sessionMeta, rotateSession, expireSession, notify } = useApp();
+  const { csrfToken, sessionMeta, rotateSession, expireSession, notify } = useApp();
   const { tr } = useLanguage();
-  const [liveLogs, setLiveLogs] = useState([]);
+  const [logs, setLogs] = useState([]);
   const navigate = useNavigate();
 
   const loadLogs = useCallback(async () => {
-    if (!isLive) return;
     try {
       const res = await api.admin.auditLogs({ page: 1, limit: 50 });
-      setLiveLogs((res.items || []).map(adaptAuditLog));
+      setLogs((res.items || []).map(adaptAuditLog));
     } catch (err) {
       notify(err.message, 'error');
     }
-  }, [isLive, notify]);
+  }, [notify]);
 
   useEffect(() => {
     void loadLogs();
   }, [loadLogs]);
-
-  const logs = isLive ? liveLogs : auditLogs;
 
   const securityMatrix = [
     { id: 1, feature: 'Bcrypt Password Hashing', files: 'auth.service.ts, users.service.ts', methods: 'bcrypt.hash(pw, 12), dummyHash timing defense', defense: 'Password theft, Rainbow tables, User enumeration' },
@@ -62,7 +59,7 @@ export function AdminSecurityAuditPage() {
             className="btn btn-primary btn-sm"
             onClick={async () => {
               await rotateSession();
-              if (isLive) await loadLogs();
+              await loadLogs();
               notify('Session rotated & CSRF token refreshed!', 'success');
             }}
           >
@@ -86,7 +83,7 @@ export function AdminSecurityAuditPage() {
           <div style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--primary)', marginBottom: '6px' }}>
             ACTIVE AUTH SESSION (HttpOnly JWT + Refresh Rotation)
           </div>
-          <code style={{ fontSize: '14px', fontWeight: 700 }}>{isLive ? 'HttpOnly Cookie (Protected from JS)' : sessionMeta.sessionId}</code>
+          <code style={{ fontSize: '14px', fontWeight: 700 }}>HttpOnly Cookie (Protected from JS)</code>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '6px' }}>Last Rotated: {sessionMeta.lastRotatedAt}</div>
         </div>
         <div className="card" style={{ padding: '20px', borderTop: '3px solid #16a34a' }}>

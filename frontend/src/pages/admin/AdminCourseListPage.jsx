@@ -14,7 +14,8 @@ import {
   X,
   Download,
   BookOpen,
-  Video
+  Video,
+  Users
 } from 'lucide-react';
 import AdminShell from '../../components/layout/AdminShell';
 import { useApp, formatVND } from '../../context/AppContext';
@@ -24,11 +25,11 @@ import { adaptUser, adaptCourse, adaptSetting } from '../../services/adapters';
 
 
 export function AdminCourseListPage() {
-  const { isLive, courses, setCourses, users, settings, notify, refreshPublicData } = useApp();
+  const { notify, refreshPublicData } = useApp();
   const { tr, localizeCourse } = useLanguage();
   const [liveCourses, setLiveCourses] = useState([]);
-  const [liveInstructors, setLiveInstructors] = useState([]);
-  const [liveCategories, setLiveCategories] = useState([]);
+  const [instructors, setInstructors] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [courseModal, setCourseModal] = useState(null);
@@ -47,7 +48,6 @@ export function AdminCourseListPage() {
   });
 
   const loadLive = useCallback(async () => {
-    if (!isLive) return;
     try {
       const [cRes, uRes, sRes] = await Promise.all([
         api.admin.listCourses({ page: 1, limit: 50, ...(search ? { q: search } : {}) }),
@@ -55,20 +55,18 @@ export function AdminCourseListPage() {
         api.admin.listSettings({ page: 1, limit: 50, type: 'CATEGORY', isActive: true })
       ]);
       setLiveCourses((cRes.items || []).map(adaptCourse));
-      setLiveInstructors((uRes.items || []).map(adaptUser));
-      setLiveCategories((sRes.items || []).map(adaptSetting));
+      setInstructors((uRes.items || []).map(adaptUser));
+      setCategories((sRes.items || []).map(adaptSetting));
     } catch (err) {
       notify(err.message, 'error');
     }
-  }, [isLive, search, notify]);
+  }, [search, notify]);
 
   useEffect(() => {
     void loadLive();
   }, [loadLive]);
 
-  const instructors = isLive ? liveInstructors : users.filter((u) => u.role === 'Instructor');
-  const categories = isLive ? liveCategories : settings.filter((s) => s.type_name === 'Course Category' && s.status === 1);
-  const rawList = isLive ? liveCourses.map(localizeCourse) : courses.filter((c) => c.title.toLowerCase().includes(search.toLowerCase()));
+  const rawList = liveCourses.map(localizeCourse);
   const list = rawList.filter((c) => categoryFilter === 'All' || c.category_name === categoryFilter);
 
   const openAdd = () => {
@@ -103,98 +101,43 @@ export function AdminCourseListPage() {
 
   const handleSaveCourse = async (e) => {
     e.preventDefault();
-    if (isLive) {
-      try {
-        const price = Number(form.listed_price) || 0;
-        const sale = Number(form.sale_price);
-        const payload = {
-          title: form.course_name.trim(),
-          description: form.description || undefined,
-          durationHours: Number(form.durationHours) || 0,
-          price,
-          ...(sale > 0 && sale < price ? { salePrice: sale } : {}),
-          categoryId: Number(form.category_id),
-          instructorId: Number(form.instructor_id)
-        };
-        if (courseModal.mode === 'add') {
-          await api.admin.createCourse(payload);
-          notify('Course created successfully!', 'success');
-        } else {
-          await api.admin.updateCourse(courseModal.course.id, payload);
-          notify('Course updated successfully!', 'success');
-        }
-        await loadLive();
-        await refreshPublicData();
-        setCourseModal(null);
-      } catch (err) {
-        notify(err.message, 'error');
-      }
-      return;
-    }
-
-    const chosenInst = instructors.find((x) => String(x.id) === String(form.instructor_id));
-    const chosenCat = categories.find((x) => String(x.setting_id) === String(form.category_id));
-    const resolvedInstructorId = Number(form.instructor_id || chosenInst?.id || 0);
-    const resolvedInstructorName = chosenInst?.fullName || form.instructor_name;
-    const resolvedCategoryId = Number(form.category_id || chosenCat?.setting_id || 0);
-    const resolvedCategoryName = chosenCat?.setting_name || form.category_name;
-
-    if (courseModal.mode === 'add') {
-      const next = {
-        id: Math.max(0, ...courses.map((c) => c.id)) + 1,
+    try {
+      const price = Number(form.listed_price) || 0;
+      const sale = Number(form.sale_price);
+      const payload = {
         title: form.course_name.trim(),
-        category_id: resolvedCategoryId,
-        category_name: resolvedCategoryName,
-        listed_price: Number(form.listed_price),
-        sale_price: Number(form.sale_price),
-        instructor_id: resolvedInstructorId,
-        instructor_name: resolvedInstructorName,
-        duration: Number(form.durationHours) * 60,
-        thumbnail_url: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&auto=format&fit=crop&q=80',
-        description: form.description,
-        status: 1
+        description: form.description || undefined,
+        durationHours: Number(form.durationHours) || 0,
+        price,
+        ...(sale > 0 && sale < price ? { salePrice: sale } : {}),
+        categoryId: Number(form.category_id),
+        instructorId: Number(form.instructor_id)
       };
-      setCourses((prev) => [...prev, next]);
-      notify('New course created!', 'success');
-    } else {
-      setCourses((prev) =>
-        prev.map((c) =>
-          c.id === courseModal.course.id
-            ? {
-                ...c,
-                ...form,
-                title: form.course_name.trim(),
-                category_id: resolvedCategoryId,
-                category_name: resolvedCategoryName,
-                instructor_id: resolvedInstructorId,
-                instructor_name: resolvedInstructorName,
-                listed_price: Number(form.listed_price),
-                sale_price: Number(form.sale_price),
-                duration: Number(form.durationHours) * 60
-              }
-            : c
-        )
-      );
-      notify('Course updated!', 'success');
+      if (courseModal.mode === 'add') {
+        await api.admin.createCourse(payload);
+        notify('Course created successfully!', 'success');
+      } else {
+        await api.admin.updateCourse(courseModal.course.id, payload);
+        notify('Course updated successfully!', 'success');
+      }
+      await loadLive();
+      await refreshPublicData();
+      setCourseModal(null);
+    } catch (err) {
+      notify(err.message, 'error');
     }
-    setCourseModal(null);
   };
 
   const handleToggleStatus = async (c) => {
     const nextActive = c.status !== 1;
-    if (isLive) {
-      try {
-        await api.admin.setCourseStatus(c.id, nextActive);
-        await loadLive();
-        await refreshPublicData();
-        notify('Course status updated!', 'info');
-      } catch (err) {
-        notify(err.message, 'error');
-      }
-      return;
+    try {
+      await api.admin.setCourseStatus(c.id, nextActive);
+      await loadLive();
+      await refreshPublicData();
+      notify('Course status updated!', 'info');
+    } catch (err) {
+      notify(err.message, 'error');
     }
-    setCourses((prev) => prev.map((item) => (item.id === c.id ? { ...item, status: nextActive ? 1 : 0 } : item)));
-    notify('Course visibility toggled!', 'info');
   };
 
   const handleImportCoursesFile = async (e) => {
@@ -229,12 +172,10 @@ export function AdminCourseListPage() {
           </p>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          {isLive && (
-            <a href={api.instructor.templateUrl('courses')} className="btn btn-light btn-sm">
-              <Download size={14} /> {tr('Tệp mẫu .xlsx', 'Template .xlsx')}
-            </a>
-          )}
-          <button type="button" className="btn btn-light btn-sm" onClick={() => (isLive ? fileRef.current?.click() : notify('Imported demo courses!', 'success'))}>
+          <a href={api.instructor.templateUrl('courses')} className="btn btn-light btn-sm">
+            <Download size={14} /> {tr('Tệp mẫu .xlsx', 'Template .xlsx')}
+          </a>
+          <button type="button" className="btn btn-light btn-sm" onClick={() => fileRef.current?.click()}>
             <FileSpreadsheet size={15} color="#16a34a" /> {tr('Nhập Excel (.xlsx)', 'Import (.xlsx)')}
           </button>
           <button type="button" className="btn btn-primary btn-sm" onClick={openAdd}>
@@ -326,6 +267,14 @@ export function AdminCourseListPage() {
                 <td><span className={`badge-pill ${c.status === 1 ? 'badge-active' : 'badge-inactive'}`}>{c.status === 1 ? tr('Đang mở', 'Active') : tr('Đang ẩn', 'Inactive')}</span></td>
                 <td>
                   <div className="action-btn-group">
+                    <Link
+                      to={`/admin/course-students?courseId=${c.id}`}
+                      className="btn btn-light btn-sm"
+                      style={{ padding: '4px 9px', fontSize: '12px' }}
+                      title={tr('Xem & quản lý học viên khóa học', 'View & manage course students')}
+                    >
+                      <Users size={13} /> {tr('Học viên', 'Students')} ({c.activeEnrollments ?? 0})
+                    </Link>
                     <Link
                       to={`/instructor/course/${c.id}`}
                       className="btn btn-outline-primary btn-sm"

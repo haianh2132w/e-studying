@@ -268,6 +268,9 @@ export const api = {
       fd.append('file', file);
       return request('/admin/courses/import', { method: 'POST', body: fd, isFormData: true });
     },
+    listCourseStudents: (params) => request('/admin/course-students', { params }),
+    addCourseStudent: (payload) => request('/admin/course-students', { method: 'POST', body: payload }),
+    removeCourseStudent: (enrollmentId) => request(`/admin/course-students/${enrollmentId}`, { method: 'DELETE' }),
     listClasses: (params) => request('/admin/classes', { params }),
     createClass: (payload) => request('/admin/classes', { method: 'POST', body: payload }),
     updateClass: (id, payload) => request(`/admin/classes/${id}`, { method: 'PATCH', body: payload }),

@@ -23,11 +23,11 @@ import { adaptUser, adaptClass, adaptSetting } from '../../services/adapters';
 
 
 export function AdminClassListPage() {
-  const { isLive, classes, setClasses, users, settings, notify, refreshPublicData } = useApp();
+  const { notify, refreshPublicData } = useApp();
   const { tr, localizeClass } = useLanguage();
   const [liveClasses, setLiveClasses] = useState([]);
-  const [liveInstructors, setLiveInstructors] = useState([]);
-  const [liveCategories, setLiveCategories] = useState([]);
+  const [instructors, setInstructors] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [classModal, setClassModal] = useState(null);
@@ -47,7 +47,6 @@ export function AdminClassListPage() {
   });
 
   const loadLive = useCallback(async () => {
-    if (!isLive) return;
     try {
       const [cRes, uRes, sRes] = await Promise.all([
         api.admin.listClasses({ page: 1, limit: 50 }),
@@ -55,20 +54,18 @@ export function AdminClassListPage() {
         api.admin.listSettings({ page: 1, limit: 50, type: 'CATEGORY', isActive: true })
       ]);
       setLiveClasses((cRes.items || []).map(adaptClass));
-      setLiveInstructors((uRes.items || []).map(adaptUser));
-      setLiveCategories((sRes.items || []).map(adaptSetting));
+      setInstructors((uRes.items || []).map(adaptUser));
+      setCategories((sRes.items || []).map(adaptSetting));
     } catch (err) {
       notify(err.message, 'error');
     }
-  }, [isLive, notify]);
+  }, [notify]);
 
   useEffect(() => {
     void loadLive();
   }, [loadLive]);
 
-  const instructors = isLive ? liveInstructors : users.filter((u) => u.role === 'Instructor');
-  const categories = isLive ? liveCategories : settings.filter((s) => s.type_name === 'Course Category' && s.status === 1);
-  const rawList = isLive ? liveClasses.map(localizeClass) : classes;
+  const rawList = liveClasses.map(localizeClass);
   const list = rawList.filter((cls) => {
     const q = search.trim().toLowerCase();
     const matchText = !q || (cls.title || '').toLowerCase().includes(q) || (cls.instructor_name || '').toLowerCase().includes(q);
@@ -110,104 +107,46 @@ export function AdminClassListPage() {
 
   const handleSaveClass = async (e) => {
     e.preventDefault();
-    if (isLive) {
-      try {
-        const price = Number(form.listed_price) || 0;
-        const sale = Number(form.sale_price);
-        const payload = {
-          title: form.full_title.trim(),
-          description: form.description || undefined,
-          schedule: form.schedule || undefined,
-          totalHours: Number(form.total_hours) || 0,
-          price,
-          ...(sale > 0 && sale < price ? { salePrice: sale } : {}),
-          startDate: form.start_date,
-          endDate: form.end_date,
-          categoryId: Number(form.category_id),
-          instructorId: Number(form.instructor_id)
-        };
-        if (classModal.mode === 'add') {
-          await api.admin.createClass(payload);
-          notify('Class created successfully!', 'success');
-        } else {
-          await api.admin.updateClass(classModal.cls.id, payload);
-          notify('Class updated successfully!', 'success');
-        }
-        await loadLive();
-        await refreshPublicData();
-        setClassModal(null);
-      } catch (err) {
-        notify(err.message, 'error');
-      }
-      return;
-    }
-
-    const chosenInst = instructors.find((x) => String(x.id) === String(form.instructor_id));
-    const chosenCat = categories.find((x) => String(x.setting_id) === String(form.category_id));
-    const resolvedInstructorId = Number(form.instructor_id || chosenInst?.id || 0);
-    const resolvedInstructorName = chosenInst?.fullName || instructors[0]?.fullName || 'Instructor';
-    const resolvedCategoryId = Number(form.category_id || chosenCat?.setting_id || 0);
-    const resolvedCategoryName = chosenCat?.setting_name || categories[0]?.setting_name || 'General';
-
-    if (classModal.mode === 'add') {
-      const next = {
-        id: Math.max(0, ...classes.map((c) => c.id)) + 1,
+    try {
+      const price = Number(form.listed_price) || 0;
+      const sale = Number(form.sale_price);
+      const payload = {
         title: form.full_title.trim(),
-        full_title: form.full_title.trim(),
-        ...form,
-        category_id: resolvedCategoryId,
-        category_name: resolvedCategoryName,
-        instructor_id: resolvedInstructorId,
-        instructor_name: resolvedInstructorName,
-        listed_price: Number(form.listed_price),
-        sale_price: Number(form.sale_price),
-        total_hours: Number(form.total_hours),
-        thumbnail_url: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&auto=format&fit=crop&q=80',
-        enrolled_students: [],
-        status: 1
+        description: form.description || undefined,
+        schedule: form.schedule || undefined,
+        totalHours: Number(form.total_hours) || 0,
+        price,
+        ...(sale > 0 && sale < price ? { salePrice: sale } : {}),
+        startDate: form.start_date,
+        endDate: form.end_date,
+        categoryId: Number(form.category_id),
+        instructorId: Number(form.instructor_id)
       };
-      setClasses((prev) => [...prev, next]);
-      notify('Class created!', 'success');
-    } else {
-      setClasses((prev) =>
-        prev.map((c) =>
-          c.id === classModal.cls.id
-            ? {
-                ...c,
-                ...form,
-                title: form.full_title.trim(),
-                full_title: form.full_title.trim(),
-                category_id: resolvedCategoryId,
-                category_name: resolvedCategoryName,
-                instructor_id: resolvedInstructorId,
-                instructor_name: resolvedInstructorName,
-                listed_price: Number(form.listed_price),
-                sale_price: Number(form.sale_price),
-                total_hours: Number(form.total_hours)
-              }
-            : c
-        )
-      );
-      notify('Class updated!', 'success');
+      if (classModal.mode === 'add') {
+        await api.admin.createClass(payload);
+        notify('Class created successfully!', 'success');
+      } else {
+        await api.admin.updateClass(classModal.cls.id, payload);
+        notify('Class updated successfully!', 'success');
+      }
+      await loadLive();
+      await refreshPublicData();
+      setClassModal(null);
+    } catch (err) {
+      notify(err.message, 'error');
     }
-    setClassModal(null);
   };
 
   const handleToggleStatus = async (cls) => {
     const nextActive = cls.status !== 1;
-    if (isLive) {
-      try {
-        await api.admin.setClassStatus(cls.id, nextActive);
-        await loadLive();
-        await refreshPublicData();
-        notify('Class status updated!', 'info');
-      } catch (err) {
-        notify(err.message, 'error');
-      }
-      return;
+    try {
+      await api.admin.setClassStatus(cls.id, nextActive);
+      await loadLive();
+      await refreshPublicData();
+      notify('Class status updated!', 'info');
+    } catch (err) {
+      notify(err.message, 'error');
     }
-    setClasses((prev) => prev.map((c) => (c.id === cls.id ? { ...c, status: nextActive ? 1 : 0 } : c)));
-    notify('Class status toggled!', 'info');
   };
 
   const handleImportClassesFile = async (e) => {
@@ -242,12 +181,10 @@ export function AdminClassListPage() {
           </p>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          {isLive && (
-            <a href={api.instructor.templateUrl('classes')} className="btn btn-light btn-sm">
-              <Download size={14} /> {tr('Tệp mẫu .xlsx', 'Template .xlsx')}
-            </a>
-          )}
-          <button type="button" className="btn btn-light btn-sm" onClick={() => (isLive ? fileRef.current?.click() : notify('Imported demo classes!', 'success'))}>
+          <a href={api.instructor.templateUrl('classes')} className="btn btn-light btn-sm">
+            <Download size={14} /> {tr('Tệp mẫu .xlsx', 'Template .xlsx')}
+          </a>
+          <button type="button" className="btn btn-light btn-sm" onClick={() => fileRef.current?.click()}>
             <FileSpreadsheet size={15} color="#16a34a" /> {tr('Nhập Excel (.xlsx)', 'Import (.xlsx)')}
           </button>
           <button type="button" className="btn btn-primary btn-sm" onClick={openAdd}>

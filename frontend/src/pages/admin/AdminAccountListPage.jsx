@@ -24,13 +24,13 @@ import { adaptUser, toBackendRole } from '../../services/adapters';
 
 
 export function AdminAccountListPage() {
-  const { isLive, users, setUsers, currentUser, setCurrentUser, refreshPublicData, notify, addAuditLog } = useApp();
+  const { currentUser, setCurrentUser, refreshPublicData, notify } = useApp();
   const { tr } = useLanguage();
-  const [liveUsers, setLiveUsers] = useState([]);
+  const [list, setList] = useState([]);
   const [roleFilter, setRoleFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
   const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
+  const [page] = useState(1);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [accountModal, setAccountModal] = useState(null);
   const fileRef = useRef(null);
@@ -45,7 +45,6 @@ export function AdminAccountListPage() {
   });
 
   const loadLiveUsers = useCallback(async () => {
-    if (!isLive) return;
     try {
       const res = await api.admin.listUsers({
         page,
@@ -54,41 +53,25 @@ export function AdminAccountListPage() {
         ...(roleFilter !== 'All' ? { role: toBackendRole(roleFilter) } : {}),
         ...(statusFilter !== 'All' ? { isActive: statusFilter === 'Active' } : {})
       });
-      setLiveUsers((res.items || []).map(adaptUser));
+      setList((res.items || []).map(adaptUser));
     } catch (err) {
       notify(err.message, 'error');
     }
-  }, [isLive, page, search, roleFilter, statusFilter, notify]);
+  }, [page, search, roleFilter, statusFilter, notify]);
 
   useEffect(() => {
     void loadLiveUsers();
   }, [loadLiveUsers]);
 
-  const list = isLive
-    ? liveUsers
-    : users.filter((u) => {
-        const matchRole = roleFilter === 'All' || u.role === roleFilter;
-        const matchStatus = statusFilter === 'All' || (statusFilter === 'Active' && u.status === 1) || (statusFilter === 'Inactive' && u.status === 0);
-        const matchSearch = u.fullName.toLowerCase().includes(search.toLowerCase()) || u.username.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase());
-        return matchRole && matchStatus && matchSearch;
-      });
-
   const handleToggleStatus = async (user) => {
     const nextActive = user.status !== 1;
-    if (isLive) {
-      try {
-        await api.admin.setUserStatus(user.id, nextActive);
-        await loadLiveUsers();
-        notify(`Changed ${user.username} status to ${nextActive ? 'Active' : 'Inactive'}`, 'info');
-      } catch (err) {
-        notify(err.message, 'error');
-      }
-      return;
+    try {
+      await api.admin.setUserStatus(user.id, nextActive);
+      await loadLiveUsers();
+      notify(`Changed ${user.username} status to ${nextActive ? 'Active' : 'Inactive'}`, 'info');
+    } catch (err) {
+      notify(err.message, 'error');
     }
-
-    setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, status: nextActive ? 1 : 0 } : u)));
-    addAuditLog('USER_UPDATED', 'WARNING', `Toggled ${user.username} status`);
-    notify(`Account ${user.username} updated!`, 'info');
   };
 
   const openAddModal = () => {
@@ -103,99 +86,48 @@ export function AdminAccountListPage() {
 
   const handleSaveAccount = async (e) => {
     e.preventDefault();
-    if (isLive) {
-      try {
-        if (accountModal.mode === 'add') {
-          await api.admin.createUser({
-            email: form.email.trim(),
-            username: form.username.trim(),
-            fullName: form.fullname.trim(),
-            password: form.password_plain,
-            role: toBackendRole(form.role)
-          });
-          notify('New account created!', 'success');
-        } else {
-          await api.admin.updateUser(accountModal.user.id, {
-            fullName: form.fullname.trim(),
-            username: form.username.trim(),
-            email: form.email.trim(),
-            role: toBackendRole(form.role)
-          });
-          await refreshPublicData();
-          if (currentUser && Number(accountModal.user.id) === Number(currentUser.id)) {
-            const me = await api.users.getMe();
-            if (me) setCurrentUser(adaptUser(me));
-          }
-          notify('Account updated!', 'success');
+    try {
+      if (accountModal.mode === 'add') {
+        await api.admin.createUser({
+          email: form.email.trim(),
+          username: form.username.trim(),
+          fullName: form.fullname.trim(),
+          password: form.password_plain,
+          role: toBackendRole(form.role)
+        });
+        notify('New account created!', 'success');
+      } else {
+        await api.admin.updateUser(accountModal.user.id, {
+          fullName: form.fullname.trim(),
+          username: form.username.trim(),
+          email: form.email.trim(),
+          role: toBackendRole(form.role)
+        });
+        await refreshPublicData();
+        if (currentUser && Number(accountModal.user.id) === Number(currentUser.id)) {
+          const me = await api.users.getMe();
+          if (me) setCurrentUser(adaptUser(me));
         }
-        await loadLiveUsers();
-        setAccountModal(null);
-      } catch (err) {
-        notify(err.message, 'error');
+        notify('Account updated!', 'success');
       }
-      return;
+      await loadLiveUsers();
+      setAccountModal(null);
+    } catch (err) {
+      notify(err.message, 'error');
     }
-
-    const trimmedUsername = form.username.trim();
-    const trimmedEmail = form.email.trim();
-    const trimmedFullname = form.fullname.trim();
-    const editingId = accountModal.mode === 'edit' ? Number(accountModal.user.id) : null;
-
-    const duplicateUsername = users.some(
-      (u) => Number(u.id) !== editingId && u.username.toLowerCase() === trimmedUsername.toLowerCase()
-    );
-    if (duplicateUsername) {
-      notify(`Username "${trimmedUsername}" is already taken by another account!`, 'error');
-      return;
-    }
-
-    const duplicateEmail = users.some(
-      (u) => Number(u.id) !== editingId && u.email.toLowerCase() === trimmedEmail.toLowerCase()
-    );
-    if (duplicateEmail) {
-      notify(`Email "${trimmedEmail}" is already used by another account!`, 'error');
-      return;
-    }
-
-    if (accountModal.mode === 'add') {
-      const newUser = {
-        id: Math.max(0, ...users.map((u) => u.id)) + 1,
-        fullName: trimmedFullname,
-        username: trimmedUsername,
-        email: trimmedEmail,
-        avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
-        password_plain: form.password_plain,
-        role: form.role,
-        status: Number(form.status)
-      };
-      setUsers((prev) => [...prev, newUser]);
-      notify('New user account created!', 'success');
-    } else {
-      setUsers((prev) =>
-        prev.map((u) =>
-          u.id === accountModal.user.id
-            ? { ...u, fullName: trimmedFullname, username: trimmedUsername, email: trimmedEmail, role: form.role, status: Number(form.status) }
-            : u
-        )
-      );
-      notify('Account updated and synced across courses/classes!', 'success');
-    }
-    setAccountModal(null);
   };
 
   const handleImportUsersFile = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (isLive) {
-      try {
-        const res = await api.admin.importUsers(file);
-        await loadLiveUsers();
-        setToolsOpen(false);
-        notify(`Accounts imported successfully (${res.imported ?? 'OK'})!`, 'success');
-      } catch (err) {
-        notify(err.message, 'error');
-      }
+    try {
+      const res = await api.admin.importUsers(file);
+      await loadLiveUsers();
+      setToolsOpen(false);
+      notify(`Accounts imported successfully (${res.imported ?? 'OK'})!`, 'success');
+    } catch (err) {
+      notify(err.message, 'error');
     }
   };
 
@@ -221,14 +153,12 @@ export function AdminAccountListPage() {
             </button>
             {toolsOpen && (
               <div style={{ position: 'absolute', right: 0, top: '40px', width: '220px', background: 'var(--bg-card)', borderRadius: '8px', boxShadow: '0 10px 25px rgba(0,0,0,0.14)', border: '1px solid var(--border-color)', padding: '6px 0', zIndex: 100 }}>
-                {isLive && (
-                  <a href={api.instructor.templateUrl('users')} style={{ width: '100%', padding: '9px 14px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-main)' }}>
-                    <Download size={15} color="var(--primary)" /> {tr('Tệp mẫu users.xlsx', 'Template users.xlsx')}
-                  </a>
-                )}
+                <a href={api.instructor.templateUrl('users')} style={{ width: '100%', padding: '9px 14px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-main)' }}>
+                  <Download size={15} color="var(--primary)" /> {tr('Tệp mẫu users.xlsx', 'Template users.xlsx')}
+                </a>
                 <button
                   type="button"
-                  onClick={() => (isLive ? fileRef.current?.click() : notify('Imported demo accounts!', 'success'))}
+                  onClick={() => fileRef.current?.click()}
                   style={{ width: '100%', padding: '9px 14px', background: 'transparent', border: 'none', textAlign: 'left', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-main)' }}
                 >
                   <FileSpreadsheet size={15} color="#16a34a" /> {tr('Nhập Excel (.xlsx)', 'Import Accounts (.xlsx)')}
