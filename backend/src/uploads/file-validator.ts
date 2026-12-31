@@ -64,16 +64,17 @@ export const IMAGE_TYPES: Record<string, AllowedType> = {
 
 // Trả về đuôi file chuẩn hóa nếu hợp lệ, ngược lại ném 400
 export function validateUpload(
-    file: { originalname: string; mimetype: string; buffer: Buffer; size: number },
+    file: { originalname: string; mimetype: string; buffer: Buffer; size: number } | undefined,
     allowed: Record<string, AllowedType>,
 ): string {
+    if (!file) throw new BadRequestException('Thiếu file (tên trường phải là file)');
     if (file.size === 0) throw new BadRequestException('File rỗng');
 
     const dot = file.originalname.lastIndexOf('.');
     let ext = dot >= 0 ? file.originalname.slice(dot + 1).toLowerCase() : '';
     if (ext === 'jpeg') ext = 'jpg';
 
-    const type = allowed[ext];
+    const type = Object.hasOwn(allowed, ext) ? allowed[ext] : undefined;
     if (!type) {
         throw new BadRequestException(`Định dạng không được hỗ trợ. Cho phép: ${Object.keys(allowed).join(', ')}`);
     }

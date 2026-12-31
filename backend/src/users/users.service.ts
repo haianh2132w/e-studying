@@ -16,7 +16,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
-import { validateImage } from '../common/utils/image-validator.js';
+import { IMAGE_TYPES, validateUpload } from '../uploads/file-validator.js';
 
 const AVATAR_DIR = join(process.cwd(), 'storage', 'avatars');
 const LOCAL_AVATAR_PREFIX = '/api/users/avatars/';
@@ -92,7 +92,7 @@ export class UsersService implements OnModuleInit {
   }
 
   async setAvatar(userId: number, file?: Express.Multer.File) {
-    const ext = validateImage(file);
+    const ext = validateUpload(file, IMAGE_TYPES);
     const current = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
       select: { avatarUrl: true },

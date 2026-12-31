@@ -8,6 +8,8 @@ import { AdminCoursesService } from './course-class/admin-courses.service.js';
 import { AdminClassesService } from './course-class/admin-classes.service.js';
 import { AdminCoursesController } from './course-class/admin-courses.controller.js';
 import { AdminClassesController } from './course-class/admin-classes.controller.js';
+import { AdminCourseStudentsService } from './course-class/admin-course-students.service.js';
+import { AdminCourseStudentsController } from './course-class/admin-course-students.controller.js';
 import { AdminSettingsService } from './admin-settings.service.js';
 import { AdminPostsService } from './audit-post/admin-posts.service.js';
 import { AdminAuditService } from './audit-post/admin-audit.service.js';
@@ -20,6 +22,7 @@ import { AdminManageController } from './admin-manage.controller.js';
         AdminRefsService,
         AdminCoursesService,
         AdminClassesService,
+        AdminCourseStudentsService,
         AdminSettingsService,
         AdminPostsService,
         AdminAuditService,
@@ -29,6 +32,7 @@ import { AdminManageController } from './admin-manage.controller.js';
         AdminUsersController,
         AdminCoursesController,
         AdminClassesController,
+        AdminCourseStudentsController,
         AdminManageController,
     ],
 })

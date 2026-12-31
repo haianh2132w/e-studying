@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AdminRefsService } from '../admin-refs.service.js';
+import { paginateResult } from '../../common/dto/pagination.dto.js';
 import {
   AdminListQueryDto,
   CreateCourseDto,
@@ -73,7 +74,7 @@ export class AdminCoursesService {
       chaptersCount: _count.chapters,
       activeEnrollments: _count.enrollments,
     }));
-    return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
+    return paginateResult(items, total, page, limit);
   }
 
   async getOne(id: number) {
