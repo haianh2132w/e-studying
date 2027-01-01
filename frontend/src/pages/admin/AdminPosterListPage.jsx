@@ -8,48 +8,37 @@ import { adaptPost } from '../../services/adapters';
 
 
 export function AdminPosterListPage() {
-  const { isLive, posters, setPosters, notify, addAuditLog, refreshPublicData } = useApp();
+  const { notify, refreshPublicData } = useApp();
   const { tr } = useLanguage();
-  const [livePosts, setLivePosts] = useState([]);
+  const [list, setList] = useState([]);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteReason, setDeleteReason] = useState('Community guideline violation');
 
   const loadLive = useCallback(async () => {
-    if (!isLive) return;
     try {
       const res = await api.admin.listPosts({ page: 1, limit: 50 });
-      setLivePosts((res.items || []).map(adaptPost));
+      setList((res.items || []).map(adaptPost));
     } catch (err) {
       notify(err.message, 'error');
     }
-  }, [isLive, notify]);
+  }, [notify]);
 
   useEffect(() => {
     void loadLive();
   }, [loadLive]);
 
-  const list = isLive ? livePosts : posters;
-
   const confirmDelete = async (e) => {
     e.preventDefault();
     if (!deleteTarget) return;
-    if (isLive) {
-      try {
-        await api.admin.deletePost(deleteTarget.id, deleteReason.trim());
-        await loadLive();
-        await refreshPublicData();
-        notify(`Deleted post "${deleteTarget.title}" and recorded Audit Log.`, 'info');
-        setDeleteTarget(null);
-      } catch (err) {
-        notify(err.message, 'error');
-      }
-      return;
+    try {
+      await api.admin.deletePost(deleteTarget.id, deleteReason.trim());
+      await loadLive();
+      await refreshPublicData();
+      notify(`Deleted post "${deleteTarget.title}" and recorded Audit Log.`, 'info');
+      setDeleteTarget(null);
+    } catch (err) {
+      notify(err.message, 'error');
     }
-
-    setPosters((prev) => prev.filter((p) => p.id !== deleteTarget.id));
-    addAuditLog('DELETE_POST', 'WARNING', `Deleted poster "${deleteTarget.title}" (${deleteReason})`);
-    notify(`Deleted poster "${deleteTarget.title}".`, 'info');
-    setDeleteTarget(null);
   };
 
   return (

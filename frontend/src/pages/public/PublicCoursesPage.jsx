@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import PublicLayout from '../../components/layout/PublicLayout';
 import { RatingBadge } from '../../components/common/RatingStars';
+import CustomSelect from '../../components/common/CustomSelect';
 import { useApp, formatVND } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -78,7 +79,14 @@ export function PublicCoursesPage() {
       .sort((a, b) => {
         if (priceSort === 'asc') return a.sale_price - b.sale_price;
         if (priceSort === 'desc') return b.sale_price - a.sale_price;
-        if (priceSort === 'featured') return Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || a.id - b.id;
+        if (priceSort === 'featured') {
+          return (
+            Number(b.averageRating || 0) - Number(a.averageRating || 0) ||
+            Number(b.reviewCount || 0) - Number(a.reviewCount || 0) ||
+            Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
+            a.id - b.id
+          );
+        }
         return a.id - b.id;
       });
   }, [activeCourses, search, selectedCategory, selectedInstructor, priceSort]);
@@ -146,28 +154,32 @@ export function PublicCoursesPage() {
               />
             </div>
 
-            <select
-              className="form-control"
+            <CustomSelect
+              ariaLabel={tr('Lọc theo giảng viên', 'Filter by instructor')}
               value={selectedInstructor}
-              onChange={(e) => {
-                setSelectedInstructor(e.target.value);
+              onChange={(val) => {
+                setSelectedInstructor(val);
                 setPage(1);
               }}
-            >
-              <option value="All">{tr('Tất cả giảng viên', 'All Instructors')}</option>
-              {instructors.map((inst) => (
-                <option key={inst} value={inst}>
-                  {inst}
-                </option>
-              ))}
-            </select>
+              searchable
+              searchPlaceholder={tr('Tìm giảng viên...', 'Search instructors...')}
+              options={[
+                { value: 'All', label: tr('Tất cả giảng viên', 'All Instructors') },
+                ...instructors.map((inst) => ({ value: inst, label: inst })),
+              ]}
+            />
 
-            <select className="form-control" value={priceSort} onChange={(e) => setPriceSort(e.target.value)}>
-              <option value="featured">{tr('Sắp xếp: Nổi bật', 'Sort by: Featured')}</option>
-              <option value="default">{tr('Mặc định', 'Default')}</option>
-              <option value="asc">{tr('Giá: Thấp đến Cao', 'Price: Low to High')}</option>
-              <option value="desc">{tr('Giá: Cao đến Thấp', 'Price: High to Low')}</option>
-            </select>
+            <CustomSelect
+              ariaLabel={tr('Sắp xếp khóa học', 'Sort courses')}
+              value={priceSort}
+              onChange={(val) => setPriceSort(val)}
+              options={[
+                { value: 'featured', label: tr('Đánh giá: Cao nhất', 'Rating: Highest') },
+                { value: 'default', label: tr('Mặc định', 'Default') },
+                { value: 'asc', label: tr('Giá: Thấp đến Cao', 'Price: Low to High') },
+                { value: 'desc', label: tr('Giá: Cao đến Thấp', 'Price: High to Low') },
+              ]}
+            />
           </div>
         </div>
 

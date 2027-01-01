@@ -56,7 +56,8 @@ import {
   AdminSettingListPage,
   AdminPosterListPage,
   AdminSecurityAuditPage,
-  AdminSupportListPage
+  AdminSupportListPage,
+  AdminCourseStudentsPage
 } from '../pages/admin';
 
 export default function AppRoutes() {
@@ -240,6 +241,14 @@ export default function AppRoutes() {
         element={
           <RequireRole minRole="Admin">
             <AdminCourseListPage />
+          </RequireRole>
+        }
+      />
+      <Route
+        path="/admin/course-students"
+        element={
+          <RequireRole minRole="Admin">
+            <AdminCourseStudentsPage />
           </RequireRole>
         }
       />

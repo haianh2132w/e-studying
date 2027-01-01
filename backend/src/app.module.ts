@@ -15,7 +15,6 @@ import { CategoriesModule } from './categories/categories.module.js';
 import { CoursesModule } from './courses/courses.module.js';
 import { ClassesModule } from './classes/classes.module.js';
 import { PostsModule } from './posts/posts.module.js';
-import { HomeModule } from './home/home.module.js';
 import { AccessModule } from './access/access.module.js';
 import { LessonsModule } from './lessons/lessons.module.js';
 import { EnrollmentsModule } from './enrollments/enrollments.module.js';
@@ -48,7 +47,6 @@ import { SupportModule } from './support/support.module.js';
     CoursesModule,
     ClassesModule,
     PostsModule,
-    HomeModule,
     AccessModule,
     LessonsModule,
     EnrollmentsModule,

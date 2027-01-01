@@ -8,3 +8,16 @@ export class PaginationDto {
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(50)
   limit: number = 12;
 }
+
+export const paginateResult = <T>(
+  items: T[],
+  total: number,
+  page: number,
+  limit: number,
+) => ({
+  items,
+  total,
+  page,
+  limit,
+  totalPages: Math.ceil(total / limit),
+});

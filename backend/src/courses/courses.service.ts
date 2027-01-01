@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { paginateResult } from '../common/dto/pagination.dto.js';
 import { CourseQueryDto } from './dto/course-query.dto.js';
 
 @Injectable()
@@ -69,7 +70,7 @@ export class CoursesService {
       ...(statsMap.get(c.id) ?? { averageRating: 0, reviewCount: 0 }),
     }));
 
-    return { items: enriched, total, page, limit, totalPages: Math.ceil(total / limit) };
+    return paginateResult(enriched, total, page, limit);
   }
 
   async getById(id: number) {

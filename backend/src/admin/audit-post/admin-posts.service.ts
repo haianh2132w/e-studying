@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AuthUser } from '../../common/types/auth-user.js';
+import { paginateResult } from '../../common/dto/pagination.dto.js';
 import { AdminPostQueryDto } from '../dto/admin-audit-post.dto.js';
 
 const POST_SUMMARY = {
@@ -38,7 +39,7 @@ export class AdminPostsService {
       }),
       this.prisma.post.count({ where }),
     ]);
-    return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
+    return paginateResult(items, total, page, limit);
   }
 
   // Xem nội dung đầy đủ để quyết định có vi phạm hay không

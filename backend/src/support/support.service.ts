@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { AuthUser } from '../common/types/auth-user.js';
+import { paginateResult } from '../common/dto/pagination.dto.js';
 import {
   AdminSupportQueryDto,
   CreateSupportRequestDto,
@@ -72,7 +73,7 @@ export class SupportService {
       this.prisma.supportRequest.count({ where }),
     ]);
 
-    return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
+    return paginateResult(items, total, page, limit);
   }
 
   async listAdmin(query: AdminSupportQueryDto) {
@@ -126,11 +127,7 @@ export class SupportService {
     }
 
     return {
-      items,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
+      ...paginateResult(items, total, page, limit),
       summary,
     };
   }

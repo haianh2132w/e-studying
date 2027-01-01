@@ -6,3 +6,4 @@ export { AdminSettingListPage } from './AdminSettingListPage';
 export { AdminPosterListPage } from './AdminPosterListPage';
 export { AdminSecurityAuditPage } from './AdminSecurityAuditPage';
 export { AdminSupportListPage } from './AdminSupportListPage';
+export { AdminCourseStudentsPage } from './AdminCourseStudentsPage';

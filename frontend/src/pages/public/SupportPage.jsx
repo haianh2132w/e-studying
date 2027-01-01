@@ -5,75 +5,18 @@ import {
   Send,
   Lock,
   Shield,
-  Clock,
-  CheckCircle2,
-  AlertCircle,
-  XCircle,
   MessageSquare,
   ChevronLeft,
   ChevronRight,
   RefreshCw,
 } from 'lucide-react';
 import PublicLayout from '../../components/layout/PublicLayout';
+import CustomSelect from '../../components/common/CustomSelect';
 import { useApp } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../services/api';
-
-const CATEGORIES = [
-  { value: 'TECHNICAL', vi: 'Lỗi kỹ thuật', en: 'Technical Issue' },
-  { value: 'PAYMENT', vi: 'Thanh toán & Đăng ký', en: 'Payment & Enrollment' },
-  { value: 'COURSE', vi: 'Nội dung khóa học / lớp học', en: 'Course / Class Content' },
-  { value: 'ACCOUNT', vi: 'Tài khoản & Đăng nhập', en: 'Account & Login' },
-  { value: 'OTHER', vi: 'Khác', en: 'Other' },
-];
-
-const STATUS_META = {
-  OPEN: {
-    vi: 'Chờ xử lý',
-    en: 'Open',
-    bg: '#eff6ff',
-    color: '#1d4ed8',
-    border: '#bfdbfe',
-    icon: Clock,
-  },
-  IN_PROGRESS: {
-    vi: 'Đang xử lý',
-    en: 'In Progress',
-    bg: '#fffbeb',
-    color: '#b45309',
-    border: '#fde68a',
-    icon: AlertCircle,
-  },
-  RESOLVED: {
-    vi: 'Đã giải quyết',
-    en: 'Resolved',
-    bg: '#f0fdf4',
-    color: '#15803d',
-    border: '#bbf7d0',
-    icon: CheckCircle2,
-  },
-  REJECTED: {
-    vi: 'Từ chối',
-    en: 'Rejected',
-    bg: '#fef2f2',
-    color: '#b91c1c',
-    border: '#fecaca',
-    icon: XCircle,
-  },
-};
-
-const formatDateTime = (value) => {
-  if (!value) return '—';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return String(value);
-  return d.toLocaleString('vi-VN', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-};
+import { formatDateTime } from '../../utils/format';
+import { SUPPORT_CATEGORIES as CATEGORIES, SUPPORT_STATUS_META as STATUS_META } from '../../utils/supportMeta';
 
 export function SupportPage() {
   const { currentUser, authLoading, backendStatus, notify } = useApp();
@@ -332,18 +275,15 @@ export function SupportPage() {
                     <label className="form-label" htmlFor="support-category">
                       {tr('Loại vấn đề', 'Category')}
                     </label>
-                    <select
+                    <CustomSelect
                       id="support-category"
-                      className="form-control"
                       value={category}
-                      onChange={(e) => setCategory(e.target.value)}
-                    >
-                      {CATEGORIES.map((c) => (
-                        <option key={c.value} value={c.value}>
-                          {tr(c.vi, c.en)}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => setCategory(val)}
+                      options={CATEGORIES.map((c) => ({
+                        value: c.value,
+                        label: tr(c.vi, c.en),
+                      }))}
+                    />
                   </div>
 
                   <div className="form-group" style={{ marginBottom: 0 }}>
@@ -417,19 +357,19 @@ export function SupportPage() {
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <select
-                    aria-label={tr('Lọc theo trạng thái', 'Filter by status')}
-                    className="form-control"
-                    style={{ width: 'auto', minWidth: '160px', padding: '7px 12px' }}
+                  <CustomSelect
+                    ariaLabel={tr('Lọc theo trạng thái', 'Filter by status')}
                     value={statusFilter}
-                    onChange={(e) => handleFilterChange(e.target.value)}
-                  >
-                    <option value="All">{tr('Tất cả trạng thái', 'All statuses')}</option>
-                    <option value="OPEN">{tr('Chờ xử lý', 'Open')}</option>
-                    <option value="IN_PROGRESS">{tr('Đang xử lý', 'In Progress')}</option>
-                    <option value="RESOLVED">{tr('Đã giải quyết', 'Resolved')}</option>
-                    <option value="REJECTED">{tr('Từ chối', 'Rejected')}</option>
-                  </select>
+                    onChange={(val) => handleFilterChange(val)}
+                    style={{ width: 'auto', minWidth: '175px' }}
+                    options={[
+                      { value: 'All', label: tr('Tất cả trạng thái', 'All statuses'), dot: '#94a3b8' },
+                      { value: 'OPEN', label: tr('Chờ xử lý', 'Open'), dot: '#2563eb' },
+                      { value: 'IN_PROGRESS', label: tr('Đang xử lý', 'In Progress'), dot: '#d97706' },
+                      { value: 'RESOLVED', label: tr('Đã giải quyết', 'Resolved'), dot: '#16a34a' },
+                      { value: 'REJECTED', label: tr('Từ chối', 'Rejected'), dot: '#dc2626' },
+                    ]}
+                  />
                   <button
                     type="button"
                     className="btn btn-light btn-sm"

@@ -14,74 +14,53 @@ import { adaptSetting } from '../../services/adapters';
 
 
 export function AdminSettingListPage() {
-  const { isLive, settings, setSettings, notify, refreshPublicData } = useApp();
+  const { notify, refreshPublicData } = useApp();
   const { tr } = useLanguage();
-  const [liveSettings, setLiveSettings] = useState([]);
+  const [list, setList] = useState([]);
   const [modal, setModal] = useState(null);
   const [form, setForm] = useState({ setting_name: '', description: '' });
 
   const loadLive = useCallback(async () => {
-    if (!isLive) return;
     try {
       const res = await api.admin.listSettings({ page: 1, limit: 50 });
-      setLiveSettings((res.items || []).map(adaptSetting));
+      setList((res.items || []).map(adaptSetting));
     } catch (err) {
       notify(err.message, 'error');
     }
-  }, [isLive, notify]);
+  }, [notify]);
 
   useEffect(() => {
     void loadLive();
   }, [loadLive]);
 
-  const list = isLive ? liveSettings : settings;
-
   const handleSave = async (e) => {
     e.preventDefault();
-    if (isLive) {
-      try {
-        if (modal.mode === 'add') {
-          await api.admin.createSetting({ type: 'CATEGORY', name: form.setting_name.trim(), description: form.description || undefined });
-          notify('Category created successfully!', 'success');
-        } else {
-          await api.admin.updateSetting(modal.setting.setting_id, { name: form.setting_name.trim(), description: form.description || undefined });
-          notify('Setting updated successfully!', 'success');
-        }
-        await loadLive();
-        await refreshPublicData();
-        setModal(null);
-      } catch (err) {
-        notify(err.message, 'error');
+    try {
+      if (modal.mode === 'add') {
+        await api.admin.createSetting({ type: 'CATEGORY', name: form.setting_name.trim(), description: form.description || undefined });
+        notify('Category created successfully!', 'success');
+      } else {
+        await api.admin.updateSetting(modal.setting.setting_id, { name: form.setting_name.trim(), description: form.description || undefined });
+        notify('Setting updated successfully!', 'success');
       }
-      return;
+      await loadLive();
+      await refreshPublicData();
+      setModal(null);
+    } catch (err) {
+      notify(err.message, 'error');
     }
-
-    if (modal.mode === 'add') {
-      const next = { setting_id: Math.max(0, ...settings.map((s) => s.setting_id)) + 1, setting_name: form.setting_name, type_name: 'Course Category', value: `CAT_${Date.now()}`, priority: 1, status: 1, description: form.description };
-      setSettings((prev) => [...prev, next]);
-      notify('New setting added!', 'success');
-    } else {
-      setSettings((prev) => prev.map((s) => (s.setting_id === modal.setting.setting_id ? { ...s, ...form } : s)));
-      notify('Setting updated!', 'success');
-    }
-    setModal(null);
   };
 
   const handleToggle = async (s) => {
     const nextActive = s.status !== 1;
-    if (isLive) {
-      try {
-        await api.admin.setSettingStatus(s.setting_id, nextActive);
-        await loadLive();
-        await refreshPublicData();
-        notify('Setting status updated!', 'info');
-      } catch (err) {
-        notify(err.message, 'error');
-      }
-      return;
+    try {
+      await api.admin.setSettingStatus(s.setting_id, nextActive);
+      await loadLive();
+      await refreshPublicData();
+      notify('Setting status updated!', 'info');
+    } catch (err) {
+      notify(err.message, 'error');
     }
-    setSettings((prev) => prev.map((item) => (item.setting_id === s.setting_id ? { ...item, status: nextActive ? 1 : 0 } : item)));
-    notify('Setting status toggled!', 'info');
   };
 
   return (

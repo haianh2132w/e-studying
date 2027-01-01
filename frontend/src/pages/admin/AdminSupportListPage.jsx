@@ -6,72 +6,18 @@ import {
   Clock,
   AlertCircle,
   CheckCircle2,
-  XCircle,
   Inbox,
   ChevronLeft,
   ChevronRight,
   X,
 } from 'lucide-react';
 import AdminShell from '../../components/layout/AdminShell';
+import CustomSelect from '../../components/common/CustomSelect';
 import { useApp } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../services/api';
-
-const CATEGORIES = [
-  { value: 'TECHNICAL', vi: 'Lỗi kỹ thuật', en: 'Technical' },
-  { value: 'PAYMENT', vi: 'Thanh toán', en: 'Payment' },
-  { value: 'COURSE', vi: 'Khóa / Lớp học', en: 'Course / Class' },
-  { value: 'ACCOUNT', vi: 'Tài khoản', en: 'Account' },
-  { value: 'OTHER', vi: 'Khác', en: 'Other' },
-];
-
-const STATUS_META = {
-  OPEN: {
-    vi: 'Chờ xử lý',
-    en: 'Open',
-    bg: '#eff6ff',
-    color: '#1d4ed8',
-    border: '#bfdbfe',
-    icon: Clock,
-  },
-  IN_PROGRESS: {
-    vi: 'Đang xử lý',
-    en: 'In Progress',
-    bg: '#fffbeb',
-    color: '#b45309',
-    border: '#fde68a',
-    icon: AlertCircle,
-  },
-  RESOLVED: {
-    vi: 'Đã giải quyết',
-    en: 'Resolved',
-    bg: '#f0fdf4',
-    color: '#15803d',
-    border: '#bbf7d0',
-    icon: CheckCircle2,
-  },
-  REJECTED: {
-    vi: 'Từ chối',
-    en: 'Rejected',
-    bg: '#fef2f2',
-    color: '#b91c1c',
-    border: '#fecaca',
-    icon: XCircle,
-  },
-};
-
-const formatDateTime = (value) => {
-  if (!value) return '—';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return String(value);
-  return d.toLocaleString('vi-VN', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-};
+import { formatDateTime } from '../../utils/format';
+import { SUPPORT_CATEGORIES as CATEGORIES, SUPPORT_STATUS_META as STATUS_META } from '../../utils/supportMeta';
 
 export function AdminSupportListPage() {
   const { notify } = useApp();
@@ -323,52 +269,54 @@ export function AdminSupportListPage() {
             />
           </div>
 
-          <select
-            className="form-control"
-            style={{ width: 'auto', minWidth: '145px' }}
+          <CustomSelect
+            ariaLabel={tr('Lọc theo trạng thái', 'Filter by status')}
             value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
+            onChange={(val) => {
+              setStatusFilter(val);
               setPage(1);
             }}
-          >
-            <option value="All">{tr('Mọi trạng thái', 'All statuses')}</option>
-            <option value="OPEN">{tr('Chờ xử lý', 'Open')}</option>
-            <option value="IN_PROGRESS">{tr('Đang xử lý', 'In Progress')}</option>
-            <option value="RESOLVED">{tr('Đã giải quyết', 'Resolved')}</option>
-            <option value="REJECTED">{tr('Từ chối', 'Rejected')}</option>
-          </select>
+            style={{ width: 'auto', minWidth: '165px' }}
+            options={[
+              { value: 'All', label: tr('Mọi trạng thái', 'All statuses'), dot: '#94a3b8' },
+              { value: 'OPEN', label: tr('Chờ xử lý', 'Open'), dot: '#2563eb' },
+              { value: 'IN_PROGRESS', label: tr('Đang xử lý', 'In Progress'), dot: '#d97706' },
+              { value: 'RESOLVED', label: tr('Đã giải quyết', 'Resolved'), dot: '#16a34a' },
+              { value: 'REJECTED', label: tr('Từ chối', 'Rejected'), dot: '#dc2626' },
+            ]}
+          />
 
-          <select
-            className="form-control"
-            style={{ width: 'auto', minWidth: '145px' }}
+          <CustomSelect
+            ariaLabel={tr('Lọc theo phân loại', 'Filter by category')}
             value={categoryFilter}
-            onChange={(e) => {
-              setCategoryFilter(e.target.value);
+            onChange={(val) => {
+              setCategoryFilter(val);
               setPage(1);
             }}
-          >
-            <option value="All">{tr('Mọi phân loại', 'All categories')}</option>
-            {CATEGORIES.map((c) => (
-              <option key={c.value} value={c.value}>
-                {tr(c.vi, c.en)}
-              </option>
-            ))}
-          </select>
+            style={{ width: 'auto', minWidth: '155px' }}
+            options={[
+              { value: 'All', label: tr('Mọi phân loại', 'All categories') },
+              ...CATEGORIES.map((c) => ({
+                value: c.value,
+                label: tr(c.vi, c.en),
+              })),
+            ]}
+          />
 
-          <select
-            className="form-control"
-            style={{ width: 'auto', minWidth: '135px' }}
+          <CustomSelect
+            ariaLabel={tr('Lọc theo vai trò', 'Filter by role')}
             value={roleFilter}
-            onChange={(e) => {
-              setRoleFilter(e.target.value);
+            onChange={(val) => {
+              setRoleFilter(val);
               setPage(1);
             }}
-          >
-            <option value="All">{tr('Mọi vai trò', 'All roles')}</option>
-            <option value="STUDENT">{tr('Học viên', 'Student')}</option>
-            <option value="INSTRUCTOR">{tr('Giảng viên', 'Instructor')}</option>
-          </select>
+            style={{ width: 'auto', minWidth: '145px' }}
+            options={[
+              { value: 'All', label: tr('Mọi vai trò', 'All roles') },
+              { value: 'STUDENT', label: tr('Học viên', 'Student') },
+              { value: 'INSTRUCTOR', label: tr('Giảng viên', 'Instructor') },
+            ]}
+          />
 
           <button
             type="button"
@@ -583,17 +531,17 @@ export function AdminSupportListPage() {
                   <label className="form-label" htmlFor="handle-status">
                     {tr('Trạng thái xử lý', 'Resolution status')}
                   </label>
-                  <select
+                  <CustomSelect
                     id="handle-status"
-                    className="form-control"
                     value={nextStatus}
-                    onChange={(e) => setNextStatus(e.target.value)}
-                  >
-                    <option value="OPEN">{tr('Chờ xử lý', 'Open')}</option>
-                    <option value="IN_PROGRESS">{tr('Đang xử lý', 'In Progress')}</option>
-                    <option value="RESOLVED">{tr('Đã giải quyết', 'Resolved')}</option>
-                    <option value="REJECTED">{tr('Từ chối', 'Rejected')}</option>
-                  </select>
+                    onChange={(val) => setNextStatus(val)}
+                    options={[
+                      { value: 'OPEN', label: tr('Chờ xử lý', 'Open'), dot: '#2563eb' },
+                      { value: 'IN_PROGRESS', label: tr('Đang xử lý', 'In Progress'), dot: '#d97706' },
+                      { value: 'RESOLVED', label: tr('Đã giải quyết', 'Resolved'), dot: '#16a34a' },
+                      { value: 'REJECTED', label: tr('Từ chối', 'Rejected'), dot: '#dc2626' },
+                    ]}
+                  />
                 </div>
 
                 <div className="form-group" style={{ marginBottom: 0 }}>
