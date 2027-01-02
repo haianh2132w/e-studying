@@ -172,4 +172,164 @@ export class AdminDashboardService {
       generatedAt: new Date().toISOString(),
     };
   }
+
+  async getRevenue(yearParam?: number, monthParam?: number) {
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth() + 1;
+    const year = yearParam ?? currentYear;
+    const month = monthParam ?? (year === currentYear ? currentMonth : 12);
+
+    const [range, payments] = await Promise.all([
+      this.prisma.payment.aggregate({
+        where: { status: 'SUCCESS', paidAt: { not: null } },
+        _min: { paidAt: true },
+        _max: { paidAt: true },
+      }),
+      this.prisma.payment.findMany({
+        where: {
+          status: 'SUCCESS',
+          paidAt: {
+            gte: new Date(year - 1, 11, 1),
+            lt: new Date(year + 1, 0, 1),
+          },
+        },
+        select: {
+          amount: true,
+          paidAt: true,
+          method: true,
+          enrollment: {
+            select: {
+              courseId: true,
+              classId: true,
+              course: { select: { title: true } },
+              class: { select: { title: true } },
+            },
+          },
+        },
+      }),
+    ]);
+
+    const minYear = Math.min(range._min.paidAt?.getFullYear() ?? currentYear, currentYear - 1);
+    const maxYear = Math.max(range._max.paidAt?.getFullYear() ?? currentYear, currentYear);
+    const availableYears: number[] = [];
+    for (let y = maxYear; y >= minYear; y -= 1) {
+      availableYears.push(y);
+    }
+
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const monthTotals = Array.from<number>({ length: 12 }).fill(0);
+    const monthOrders = Array.from<number>({ length: 12 }).fill(0);
+    const dailyTotals = Array.from<number>({ length: daysInMonth }).fill(0);
+    const dailyOrders = Array.from<number>({ length: daysInMonth }).fill(0);
+    const byMethod: Record<string, number> = { QR: 0, PAYPAL: 0, VNPAY: 0, FREE: 0 };
+    const itemMap = new Map<
+      string,
+      { type: 'course' | 'class'; id: number; title: string; revenue: number; orders: number }
+    >();
+    let prevDecRevenue = 0;
+
+    for (const p of payments) {
+      if (!p.paidAt) continue;
+      const amt = Number(p.amount);
+      const pYear = p.paidAt.getFullYear();
+      const pMonthIdx = p.paidAt.getMonth();
+
+      if (pYear === year - 1 && pMonthIdx === 11) {
+        prevDecRevenue += amt;
+        continue;
+      }
+      if (pYear !== year) continue;
+
+      monthTotals[pMonthIdx] += amt;
+      monthOrders[pMonthIdx] += 1;
+
+      if (pMonthIdx + 1 === month) {
+        const dayIdx = p.paidAt.getDate() - 1;
+        if (dayIdx >= 0 && dayIdx < daysInMonth) {
+          dailyTotals[dayIdx] += amt;
+          dailyOrders[dayIdx] += 1;
+        }
+        byMethod[p.method] = (byMethod[p.method] ?? 0) + amt;
+
+        const enr = p.enrollment;
+        if (enr.courseId !== null) {
+          const key = `course:${enr.courseId}`;
+          const cur = itemMap.get(key) ?? {
+            type: 'course',
+            id: enr.courseId,
+            title: enr.course?.title ?? '',
+            revenue: 0,
+            orders: 0,
+          };
+          cur.revenue += amt;
+          cur.orders += 1;
+          itemMap.set(key, cur);
+        } else if (enr.classId !== null) {
+          const key = `class:${enr.classId}`;
+          const cur = itemMap.get(key) ?? {
+            type: 'class',
+            id: enr.classId,
+            title: enr.class?.title ?? '',
+            revenue: 0,
+            orders: 0,
+          };
+          cur.revenue += amt;
+          cur.orders += 1;
+          itemMap.set(key, cur);
+        }
+      }
+    }
+
+    const calcGrowthPct = (cur: number, prev: number): number | null => {
+      if (prev <= 0) return null;
+      return Math.round(((cur - prev) / prev) * 1000) / 10;
+    };
+
+    const yearTotal = monthTotals.reduce((a, b) => a + b, 0);
+    const yearOrders = monthOrders.reduce((a, b) => a + b, 0);
+    const selectedRev = monthTotals[month - 1] ?? 0;
+    const selectedOrders = monthOrders[month - 1] ?? 0;
+    const selectedPrevRev = month === 1 ? prevDecRevenue : (monthTotals[month - 2] ?? 0);
+    const topItems = [...itemMap.values()]
+      .sort((a, b) => b.revenue - a.revenue)
+      .slice(0, 5);
+
+    return {
+      year,
+      month,
+      availableYears,
+      yearTotal,
+      yearOrders,
+      monthly: Array.from({ length: 12 }, (_, idx) => {
+        const rev = monthTotals[idx];
+        const prevRev = idx === 0 ? prevDecRevenue : monthTotals[idx - 1];
+        return {
+          year,
+          month: idx + 1,
+          label: monthNames[idx],
+          revenue: rev,
+          orders: monthOrders[idx],
+          prevRevenue: prevRev,
+          growthPct: calcGrowthPct(rev, prevRev),
+        };
+      }),
+      selectedMonth: {
+        year,
+        month,
+        revenue: selectedRev,
+        orders: selectedOrders,
+        prevRevenue: selectedPrevRev,
+        growthPct: calcGrowthPct(selectedRev, selectedPrevRev),
+        daily: Array.from({ length: daysInMonth }, (_, i) => {
+          const day = i + 1;
+          const date = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          return { date, day, revenue: dailyTotals[i], orders: dailyOrders[i] };
+        }),
+        byMethod,
+        topItems,
+      },
+    };
+  }
 }
