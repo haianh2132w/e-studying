@@ -29,7 +29,13 @@ describe('file-validator', () => {
     expect(Object.keys(LESSON_FILE_TYPES)).toEqual(['pdf', 'docx', 'pptx', 'mp4', 'webm']);
   });
 
-  it('rejects empty files, unsupported extensions, mismatched mime, and invalid magic bytes', () => {
+  it('rejects missing files, prototype-key extensions, empty files, unsupported extensions, mismatched mime, and invalid magic bytes', () => {
+    expect(() => validateUpload(undefined, IMAGE_TYPES)).toThrow(BadRequestException);
+
+    expect(() =>
+      validateUpload({ originalname: 'avatar.constructor', mimetype: 'image/jpeg', buffer: JPG_BUF, size: JPG_BUF.length }, IMAGE_TYPES),
+    ).toThrow(BadRequestException);
+
     expect(() =>
       validateUpload({ originalname: 'a.pdf', mimetype: 'application/pdf', buffer: Buffer.alloc(0), size: 0 }, DOC_TYPES),
     ).toThrow(BadRequestException);
