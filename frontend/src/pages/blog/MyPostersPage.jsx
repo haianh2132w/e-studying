@@ -16,7 +16,7 @@ import { api } from '../../services/api';
 import { adaptPost } from '../../services/adapters';
 
 export function MyPostersPage({ defaultTab = 'published' }) {
-  const { settings, currentUser, notify, refreshPublicData } = useApp();
+  const { settings, currentUser, notify, refreshPublicData, openAuthModal } = useApp();
   const { tr, localizePost } = useLanguage();
   const [tab, setTab] = useState(defaultTab === 'drafts' ? 'drafts' : 'published');
   const [editingPost, setEditingPost] = useState(null);
@@ -68,9 +68,14 @@ export function MyPostersPage({ defaultTab = 'published' }) {
       <PublicLayout>
         <div className="container-main" style={{ textAlign: 'center', padding: '60px 20px' }}>
           <h2>{tr('Vui lòng đăng nhập để quản lý bài viết và bản nháp của bạn.', 'Please log in to manage your blog posts and drafts.')}</h2>
-          <Link to="/login" className="btn btn-primary" style={{ marginTop: '16px' }}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            style={{ marginTop: '16px' }}
+            onClick={() => openAuthModal('login')}
+          >
             {tr('Đăng nhập', 'Go to Login')}
-          </Link>
+          </button>
         </div>
       </PublicLayout>
     );

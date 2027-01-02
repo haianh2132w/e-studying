@@ -12,7 +12,7 @@ import { useApp } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
 
 export function BlogListPage() {
-  const { posters, currentUser } = useApp();
+  const { posters, currentUser, openAuthModal } = useApp();
   const { tr } = useLanguage();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
@@ -31,7 +31,7 @@ export function BlogListPage() {
 
   const handleProtectedAction = (path) => {
     if (!currentUser) {
-      navigate('/login');
+      openAuthModal('login', { redirectTo: path });
       return;
     }
     navigate(path);

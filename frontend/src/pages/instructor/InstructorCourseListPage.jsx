@@ -15,7 +15,7 @@ import { api } from '../../services/api';
 import { coverFor, courseCover } from '../../utils/coverArt';
 
 export function InstructorCourseListPage() {
-  const { isLive, courses, chapters, currentUser, notify } = useApp();
+  const { isLive, courses, currentUser, notify } = useApp();
   const { tr, localizeText } = useLanguage();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
@@ -55,24 +55,21 @@ export function InstructorCourseListPage() {
       }))
     : courses
         .filter((c) => !currentUser || currentUser.role === 'Admin' || Number(c.instructor_id) === Number(currentUser.id))
-        .map((c) => {
-          const chList = chapters.filter((ch) => Number(ch.course_id) === Number(c.id));
-          return {
-            id: c.id,
-            title: localizeText(c.title),
-            thumbnail_url: courseCover(c),
-            category: c.category_name || 'General',
-            status: c.status,
-            chaptersCount: chList.length,
-            chaptersWithVideoCount: 0,
-            chaptersMissingVideoCount: chList.length,
-            lessonsCount: 0,
-            videosCount: 0,
-            missingVideosCount: 0,
-            activeEnrollments: 0,
-            reviewsCount: 0
-          };
-        })
+        .map((c) => ({
+          id: c.id,
+          title: localizeText(c.title),
+          thumbnail_url: courseCover(c),
+          category: c.category_name || 'General',
+          status: c.status,
+          chaptersCount: 0,
+          chaptersWithVideoCount: 0,
+          chaptersMissingVideoCount: 0,
+          lessonsCount: 0,
+          videosCount: 0,
+          missingVideosCount: 0,
+          activeEnrollments: 0,
+          reviewsCount: 0
+        }))
   ).filter((c) => {
     const matchCat = categoryFilter === 'All' || c.category === categoryFilter;
     const matchStatus =

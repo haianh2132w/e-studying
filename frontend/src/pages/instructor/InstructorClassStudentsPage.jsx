@@ -28,7 +28,7 @@ import { api } from '../../services/api';
 
 export function InstructorClassStudentsPage() {
   const { classId } = useParams();
-  const { isLive, classes, setClasses, users, notify } = useApp();
+  const { isLive, classes, notify } = useApp();
   const { tr, localizeText } = useLanguage();
   const [liveClassInfo, setLiveClassInfo] = useState(null);
   const [liveStudents, setLiveStudents] = useState([]);
@@ -82,80 +82,40 @@ export function InstructorClassStudentsPage() {
       });
 
   const handleToggleStudentStatus = async (stu) => {
-    if (isLive) {
-      try {
-        const next = stu.status === 1 ? 'INACTIVE' : 'ACTIVE';
-        await api.instructor.updateClassStudent(Number(classId), stu.id, next);
-        await loadLiveStudents();
-        notify(`Student status updated to ${next}`, 'info');
-      } catch (err) {
-        notify(err.message, 'error');
-      }
-      return;
+    try {
+      const next = stu.status === 1 ? 'INACTIVE' : 'ACTIVE';
+      await api.instructor.updateClassStudent(Number(classId), stu.id, next);
+      await loadLiveStudents();
+      notify(`Student status updated to ${next}`, 'info');
+    } catch (err) {
+      notify(err.message, 'error');
     }
-
-    setClasses((prev) =>
-      prev.map((c) =>
-        c.id !== cls.id
-          ? c
-          : {
-              ...c,
-              enrolled_students: (c.enrolled_students || []).map((s) =>
-                s.id === stu.id ? { ...s, status: s.status === 1 ? 0 : 1 } : s
-              )
-            }
-      )
-    );
-    notify('Student status toggled!', 'info');
   };
 
   const handleAddStudent = async (e) => {
     e.preventDefault();
-    if (isLive) {
-      try {
-        await api.instructor.addClassStudent(Number(classId), studentIdentifier.trim());
-        await loadLiveStudents();
-        setStudentIdentifier('');
-        setAddStudentModal(false);
-        notify('Student added to class!', 'success');
-      } catch (err) {
-        notify(err.message, 'error');
-      }
-      return;
+    try {
+      await api.instructor.addClassStudent(Number(classId), studentIdentifier.trim());
+      await loadLiveStudents();
+      setStudentIdentifier('');
+      setAddStudentModal(false);
+      notify('Student added to class!', 'success');
+    } catch (err) {
+      notify(err.message, 'error');
     }
-
-    const q = studentIdentifier.trim().toLowerCase();
-    const existingUser = users.find((u) => u.username.toLowerCase() === q || u.email.toLowerCase() === q);
-    const newEntry = {
-      enrollment_id: Date.now(),
-      id: existingUser?.id || Date.now(),
-      fullName: existingUser?.fullName || studentIdentifier,
-      email: existingUser?.email || `${q}@student.local`,
-      status: 1,
-      enrolled_at: new Date().toISOString().replace('T', ' ').substring(0, 19),
-      payment_method: 'Instructor Enrolled'
-    };
-    setClasses((prev) =>
-      prev.map((c) => (c.id === cls.id ? { ...c, enrolled_students: [...(c.enrolled_students || []), newEntry] } : c))
-    );
-    setStudentIdentifier('');
-    setAddStudentModal(false);
-    notify(`Enrolled ${newEntry.fullName}!`, 'success');
   };
 
   const handleImportFile = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (isLive) {
-      try {
-        const res = await api.instructor.importClassStudents(Number(classId), file);
-        await loadLiveStudents();
-        setToolsOpen(false);
-        notify(`Import completed: ${res.imported ?? res.added ?? 'OK'} row(s)!`, 'success');
-      } catch (err) {
-        notify(err.message, 'error');
-      }
+    try {
+      const res = await api.instructor.importClassStudents(Number(classId), file);
+      await loadLiveStudents();
+      setToolsOpen(false);
+      notify(`Import completed: ${res.imported ?? res.added ?? 'OK'} row(s)!`, 'success');
+    } catch (err) {
+      notify(err.message, 'error');
     }
   };
 

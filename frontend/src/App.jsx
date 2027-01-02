@@ -3,6 +3,7 @@ import { HashRouter } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
 import { AppProvider } from './context/AppContext';
 import ToastContainer from './components/common/ToastContainer';
+import AuthModal from './components/auth/AuthModal';
 import AppRoutes from './routes/AppRoutes';
 
 export default function App() {
@@ -11,6 +12,7 @@ export default function App() {
       <AppProvider>
         <HashRouter>
           <ToastContainer />
+          <AuthModal />
           <AppRoutes />
         </HashRouter>
       </AppProvider>

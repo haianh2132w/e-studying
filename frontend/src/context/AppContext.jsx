@@ -38,16 +38,11 @@ export function AppProvider({ children }) {
   const [backendStatus, setBackendStatus] = useState('checking');
   const isLive = backendStatus === 'connected';
 
-  const [users, setUsers] = useState([]);
   const [courses, setCourses] = useState([]);
-  const [chapters, setChapters] = useState([]);
-  const [lessons, setLessons] = useState([]);
-  const [quizzes, setQuizzes] = useState([]);
   const [classes, setClasses] = useState([]);
   const [posters, setPosters] = useState([]);
   const [settings, setSettings] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
-  const [auditLogs, setAuditLogs] = useState([]);
   const [flashcardDecks, setFlashcardDecks] = useState([]);
   const [flashcardProgress, setFlashcardProgress] = useState({});
   const [sessionCompletions, setSessionCompletions] = useState({});
@@ -68,7 +63,32 @@ export function AppProvider({ children }) {
   const [lockoutUntil, setLockoutUntil] = useState(null);
 
   const [pendingRegistration, setPendingRegistration] = useState(null);
-  const [pendingResetEmail, setPendingResetEmail] = useState(null);
+  const [authModal, setAuthModal] = useState({
+    open: false,
+    mode: 'login', // 'login' | 'register' | 'forgot' | 'verify'
+    redirectTo: null
+  });
+
+  const openAuthModal = useCallback((mode = 'login', options = {}) => {
+    setAuthModal({
+      open: true,
+      mode,
+      redirectTo:
+        typeof options.redirectTo === 'string' &&
+        options.redirectTo.startsWith('/') &&
+        !options.redirectTo.startsWith('//')
+          ? options.redirectTo
+          : null
+    });
+  }, []);
+
+  const switchAuthModalMode = useCallback((mode) => {
+    setAuthModal((prev) => ({ ...prev, mode }));
+  }, []);
+
+  const closeAuthModal = useCallback(() => {
+    setAuthModal((prev) => ({ ...prev, open: false, redirectTo: null }));
+  }, []);
   const [pendingEnrollment, setPendingEnrollmentState] = useState(() => {
     try {
       const raw = sessionStorage.getItem('programmize_pending_payment');
@@ -187,12 +207,6 @@ export function AppProvider({ children }) {
     void checkBackendHealth(true);
   }, [checkBackendHealth]);
 
-  const addAuditLog = useCallback((event, severity, details, actorOverride) => {
-    const actor = actorOverride || (currentUser ? `${currentUser.fullName} (${currentUser.role})` : 'Guest');
-    const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 19);
-    setAuditLogs((prev) => [{ id: Date.now(), timestamp, event, severity, actor, details }, ...prev]);
-  }, [currentUser]);
-
   const expireSession = useCallback(
     async (reason = 'Your session has expired. Please log in again.') => {
       try {
@@ -222,6 +236,29 @@ export function AppProvider({ children }) {
     }
   };
 
+  const finalizeAuth = async (resUser, welcomeMessage) => {
+    syncCsrfFromCookie();
+    let adapted = adaptUser(resUser);
+    try {
+      const me = await api.users.getMe();
+      if (me) adapted = adaptUser(me);
+    } catch {
+      // keep res.user
+    }
+    setCurrentUser(adapted);
+    setReloginNotice('');
+    setFailedLoginAttempts(0);
+    setLockoutUntil(null);
+    setSessionMeta((prev) => ({
+      ...prev,
+      sessionId: 'HttpOnly-JWT-Cookie',
+      lastRotatedAt: new Date().toLocaleTimeString()
+    }));
+    await refreshMyEnrollments();
+    notify(welcomeMessage(adapted), 'success');
+    return { success: true, user: adapted };
+  };
+
   const login = async (userOrEmail, password) => {
     if (lockoutUntil && Date.now() < lockoutUntil) {
       const waitSec = Math.ceil((lockoutUntil - Date.now()) / 1000);
@@ -235,26 +272,7 @@ export function AppProvider({ children }) {
 
     try {
       const res = await api.auth.login(userOrEmail.trim(), password);
-      syncCsrfFromCookie();
-      let adapted = adaptUser(res.user);
-      try {
-        const me = await api.users.getMe();
-        if (me) adapted = adaptUser(me);
-      } catch {
-        // keep res.user
-      }
-      setCurrentUser(adapted);
-      setReloginNotice('');
-      setFailedLoginAttempts(0);
-      setLockoutUntil(null);
-      setSessionMeta((prev) => ({
-        ...prev,
-        sessionId: 'HttpOnly-JWT-Cookie',
-        lastRotatedAt: new Date().toLocaleTimeString()
-      }));
-      await refreshMyEnrollments();
-      notify(`Signed in successfully! Welcome back, ${adapted.fullName}`, 'success');
-      return { success: true, user: adapted };
+      return await finalizeAuth(res.user, (u) => `Signed in successfully! Welcome back, ${u.fullName}`);
     } catch (err) {
       const nextAttempts = failedLoginAttempts + 1;
       setFailedLoginAttempts(nextAttempts);
@@ -277,26 +295,7 @@ export function AppProvider({ children }) {
   const loginWithGoogle = async (credential) => {
     try {
       const res = await api.auth.googleLogin(credential);
-      syncCsrfFromCookie();
-      let adapted = adaptUser(res.user);
-      try {
-        const me = await api.users.getMe();
-        if (me) adapted = adaptUser(me);
-      } catch {
-        // keep res.user
-      }
-      setCurrentUser(adapted);
-      setReloginNotice('');
-      setFailedLoginAttempts(0);
-      setLockoutUntil(null);
-      setSessionMeta((prev) => ({
-        ...prev,
-        sessionId: 'HttpOnly-JWT-Cookie',
-        lastRotatedAt: new Date().toLocaleTimeString()
-      }));
-      await refreshMyEnrollments();
-      notify(`Signed in with Google! Welcome, ${adapted.fullName}`, 'success');
-      return { success: true, user: adapted };
+      return await finalizeAuth(res.user, (u) => `Signed in with Google! Welcome, ${u.fullName}`);
     } catch (err) {
       return {
         success: false,
@@ -505,55 +504,15 @@ export function AppProvider({ children }) {
     return list.includes(Number(lessonId));
   };
 
-  const getChapterCompletionInfo = (chapterId) => {
-    const chLessons = lessons.filter((l) => Number(l.chapter_id) === Number(chapterId));
-    const totalCount = chLessons.length;
-    if (!currentUser || totalCount === 0) {
-      return { completedCount: 0, totalCount, isCompleted: totalCount === 0 };
-    }
-    const list = completedLessons[String(currentUser.id)] || [];
-    const completedCount = chLessons.filter((l) => list.includes(Number(l.lesson_id))).length;
-    return { completedCount, totalCount, isCompleted: completedCount >= totalCount };
-  };
-
-  const getCourseCompletionInfo = (courseId) => {
-    const chIds = new Set(
-      chapters.filter((ch) => Number(ch.course_id) === Number(courseId)).map((ch) => Number(ch.chapter_id))
-    );
-    const courseLessons = lessons.filter((l) => chIds.has(Number(l.chapter_id)));
-    const totalCount = courseLessons.length;
-    if (!currentUser || totalCount === 0) {
-      return { completedCount: 0, totalCount, percent: 0, isCompleted: false };
-    }
-    const list = completedLessons[String(currentUser.id)] || [];
-    const completedCount = courseLessons.filter((l) => list.includes(Number(l.lesson_id))).length;
-    const percent = Math.round((completedCount / totalCount) * 100);
-    return { completedCount, totalCount, percent, isCompleted: completedCount >= totalCount };
-  };
-
-  const markLessonComplete = (lessonId, chapterId, courseId) => {
+  const markLessonComplete = (lessonId) => {
     if (!currentUser) return { newlyCompletedChapter: false, newlyCompletedCourse: false };
     const uidKey = String(currentUser.id);
     const prevList = completedLessons[uidKey] || [];
     const numericId = Number(lessonId);
-    if (prevList.includes(numericId)) {
-      return { newlyCompletedChapter: false, newlyCompletedCourse: false };
+    if (!prevList.includes(numericId)) {
+      setCompletedLessons((prev) => ({ ...prev, [uidKey]: [...prevList, numericId] }));
     }
-    const nextList = [...prevList, numericId];
-    setCompletedLessons((prev) => ({ ...prev, [uidKey]: nextList }));
-
-    const chLessons = lessons.filter((l) => Number(l.chapter_id) === Number(chapterId));
-    const chNowDone =
-      chLessons.length > 0 && chLessons.every((l) => nextList.includes(Number(l.lesson_id)));
-
-    const chIds = new Set(
-      chapters.filter((ch) => Number(ch.course_id) === Number(courseId)).map((ch) => Number(ch.chapter_id))
-    );
-    const courseLessons = lessons.filter((l) => chIds.has(Number(l.chapter_id)));
-    const courseNowDone =
-      courseLessons.length > 0 && courseLessons.every((l) => nextList.includes(Number(l.lesson_id)));
-
-    return { newlyCompletedChapter: chNowDone, newlyCompletedCourse: courseNowDone };
+    return { newlyCompletedChapter: false, newlyCompletedCourse: false };
   };
 
   const localizedCourses = useMemo(() => courses.map(localizeCourse), [courses, localizeCourse]);
@@ -567,27 +526,14 @@ export function AppProvider({ children }) {
       value={{
         backendStatus,
         isLive,
-        checkBackendHealth,
         refreshPublicData,
         refreshMyEnrollments,
-        users,
-        setUsers,
         courses: localizedCourses,
-        setCourses,
-        chapters,
-        setChapters,
-        lessons,
-        setLessons,
-        quizzes,
-        setQuizzes,
         classes: localizedClasses,
         setClasses,
         posters: localizedPosters,
-        setPosters,
         settings,
-        setSettings,
         enrollments: localizedEnrollments,
-        setEnrollments,
         flashcardDecks: localizedFlashcardDecks,
         setFlashcardDecks,
         flashcardProgress,
@@ -598,10 +544,6 @@ export function AppProvider({ children }) {
         completedLessons,
         isLessonCompleted,
         markLessonComplete,
-        getChapterCompletionInfo,
-        getCourseCompletionInfo,
-        auditLogs,
-        addAuditLog,
         currentUser,
         setCurrentUser,
         authLoading,
@@ -609,7 +551,6 @@ export function AppProvider({ children }) {
         setReloginNotice,
         expireSession,
         csrfToken,
-        syncCsrfFromCookie,
         sessionMeta,
         rotateSession,
         failedLoginAttempts,
@@ -622,8 +563,10 @@ export function AppProvider({ children }) {
         startRegistration,
         verifyRegistrationOtp,
         pendingRegistration,
-        pendingResetEmail,
-        setPendingResetEmail,
+        authModal,
+        openAuthModal,
+        switchAuthModalMode,
+        closeAuthModal,
         pendingEnrollment,
         setPendingEnrollment,
         initiateEnrollment,

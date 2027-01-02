@@ -27,7 +27,7 @@ import { adaptCourse, adaptClass } from '../../services/adapters';
 
 export function PublicClassDetailsPage() {
   const { id } = useParams();
-  const { isLive, classes, courses, currentUser, isEnrolled } = useApp();
+  const { isLive, classes, courses, currentUser, isEnrolled, openAuthModal } = useApp();
   const { tr, localizeClass } = useLanguage();
   const [liveCls, setLiveCls] = useState(null);
   const navigate = useNavigate();
@@ -67,7 +67,7 @@ export function PublicClassDetailsPage() {
 
   const handleEnroll = () => {
     if (!currentUser) {
-      navigate('/login');
+      openAuthModal('login', { redirectTo: `/enrollment?type=class&id=${cls.id}` });
       return;
     }
     if (enrolled) {

@@ -24,7 +24,7 @@ import ThemeToggle from '../common/ThemeToggle';
 import LanguageToggle from '../common/LanguageToggle';
 
 export default function PublicLayout({ children, hideFooter = false }) {
-  const { currentUser, logout, courses, classes, posters, isEnrolled } = useApp();
+  const { currentUser, logout, courses, classes, posters, isEnrolled, openAuthModal } = useApp();
   const { tr } = useLanguage();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -207,12 +207,20 @@ export default function PublicLayout({ children, hideFooter = false }) {
 
           {!currentUser ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Link to="/login" className="btn btn-outline-primary">
+              <button
+                type="button"
+                className="btn btn-outline-primary"
+                onClick={() => openAuthModal('login')}
+              >
                 {tr('Đăng nhập', 'Sign in')}
-              </Link>
-              <Link to="/register" className="btn btn-primary">
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => openAuthModal('register')}
+              >
                 {tr('Đăng ký', 'Register')}
-              </Link>
+              </button>
             </div>
           ) : (
             <div ref={dropdownRef} style={{ position: 'relative' }}>

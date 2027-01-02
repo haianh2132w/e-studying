@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
 import { MessageSquare, Trash2, Star } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -26,7 +25,7 @@ const DEFAULT_AVATAR =
   'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80';
 
 export default function CourseReviewsSection({ courseId, onSummaryChange }) {
-  const { isLive, currentUser, notify } = useApp();
+  const { isLive, currentUser, notify, openAuthModal } = useApp();
   const { tr, isVi } = useLanguage();
   const RATING_LABELS = isVi ? RATING_LABELS_VI : RATING_LABELS_EN;
   const [reviews, setReviews] = useState([]);
@@ -225,9 +224,13 @@ export default function CourseReviewsSection({ courseId, onSummaryChange }) {
       <div className="card" style={{ padding: '22px 24px', marginBottom: '22px' }}>
         {!currentUser ? (
           <div style={{ fontSize: '14.5px', color: 'var(--text-muted)' }}>
-            <Link to="/login" style={{ color: '#0066ff', fontWeight: 600 }}>
+            <button
+              type="button"
+              className="auth-link-btn"
+              onClick={() => openAuthModal('login')}
+            >
               {tr('Đăng nhập', 'Sign in')}
-            </Link>{' '}
+            </button>{' '}
             {tr('để viết đánh giá cho khóa học này.', 'to write a review for this course.')}
           </div>
         ) : !canReview ? (

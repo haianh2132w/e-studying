@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   LifeBuoy,
   Send,
@@ -19,9 +19,8 @@ import { formatDateTime } from '../../utils/format';
 import { SUPPORT_CATEGORIES as CATEGORIES, SUPPORT_STATUS_META as STATUS_META } from '../../utils/supportMeta';
 
 export function SupportPage() {
-  const { currentUser, authLoading, backendStatus, notify } = useApp();
+  const { currentUser, authLoading, backendStatus, notify, openAuthModal } = useApp();
   const { tr } = useLanguage();
-  const navigate = useNavigate();
 
   const [category, setCategory] = useState('TECHNICAL');
   const [subject, setSubject] = useState('');
@@ -188,13 +187,17 @@ export function SupportPage() {
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={() => navigate('/login', { state: { from: '/support' } })}
+                onClick={() => openAuthModal('login', { redirectTo: '/support' })}
               >
                 {tr('Đăng nhập để gửi yêu cầu', 'Sign in to submit request')}
               </button>
-              <Link to="/register" className="btn btn-outline-primary">
+              <button
+                type="button"
+                className="btn btn-outline-primary"
+                onClick={() => openAuthModal('register', { redirectTo: '/support' })}
+              >
                 {tr('Đăng ký tài khoản', 'Create an account')}
-              </Link>
+              </button>
             </div>
           </div>
         ) : currentUser.role === 'Admin' ? (

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate, Link } from 'react-router-dom';
+import { Navigate, Link, useLocation } from 'react-router-dom';
 import { ShieldAlert } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -11,8 +11,10 @@ const ROLE_LEVEL = {
 };
 
 export default function RequireRole({ minRole, children }) {
-  const { currentUser, backendStatus, authLoading } = useApp();
+  const { currentUser, backendStatus, authLoading, openAuthModal } = useApp();
   const { tr } = useLanguage();
+  const location = useLocation();
+  const fromPath = `${location.pathname}${location.search}`;
 
   if (authLoading || backendStatus === 'checking') {
     return (
@@ -25,7 +27,7 @@ export default function RequireRole({ minRole, children }) {
   }
 
   if (!currentUser) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" state={{ from: fromPath }} replace />;
   }
 
   const userLevel = ROLE_LEVEL[currentUser.role] || 0;
@@ -63,9 +65,13 @@ export default function RequireRole({ minRole, children }) {
             <Link to="/" className="btn btn-primary">
               {tr('Về trang chủ', 'Return Home')}
             </Link>
-            <Link to="/login" className="btn btn-light">
+            <button
+              type="button"
+              className="btn btn-light"
+              onClick={() => openAuthModal('login', { redirectTo: fromPath })}
+            >
               {tr('Đăng nhập tài khoản khác', 'Sign in with another account')}
-            </Link>
+            </button>
           </div>
         </div>
       </div>

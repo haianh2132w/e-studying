@@ -186,7 +186,6 @@ export const api = {
   instructor: {
     myCourses: (params) => request('/instructor/courses', { params }),
     courseStudents: (courseId, params) => request(`/instructor/courses/${courseId}/students`, { params }),
-    listChapters: (courseId) => request(`/instructor/courses/${courseId}/chapters`),
     createChapter: (courseId, payload) => request(`/instructor/courses/${courseId}/chapters`, { method: 'POST', body: payload }),
     getChapter: (chapterId) => request(`/instructor/chapters/${chapterId}`),
     updateChapter: (chapterId, payload) => request(`/instructor/chapters/${chapterId}`, { method: 'PATCH', body: payload }),
@@ -250,6 +249,7 @@ export const api = {
 
   admin: {
     dashboard: () => request('/admin/dashboard'),
+    revenue: (params) => request('/admin/revenue', { params }),
     listUsers: (params) => request('/admin/users', { params }),
     createUser: (payload) => request('/admin/users', { method: 'POST', body: payload }),
     updateUser: (id, payload) => request(`/admin/users/${id}`, { method: 'PATCH', body: payload }),
@@ -288,7 +288,6 @@ export const api = {
     deletePost: (id, reason) => request(`/admin/posts/${id}`, { method: 'DELETE', body: { reason } }),
     auditLogs: (params) => request('/admin/audit-logs', { params }),
     listSupportRequests: (params) => request('/admin/support-requests', { params }),
-    getSupportRequest: (id) => request(`/admin/support-requests/${id}`),
     handleSupportRequest: (id, payload) => request(`/admin/support-requests/${id}`, { method: 'PATCH', body: payload }),
   },
 };

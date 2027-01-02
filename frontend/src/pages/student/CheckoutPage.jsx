@@ -16,7 +16,7 @@ export function CheckoutPage() {
   const type = searchParams.get('type') || 'course';
   const id = Number(searchParams.get('id')) || 1;
 
-  const { courses, classes, currentUser, initiateEnrollment, notify } = useApp();
+  const { courses, classes, currentUser, initiateEnrollment, notify, openAuthModal } = useApp();
   const { tr } = useLanguage();
   const [paymentMethod, setPaymentMethod] = useState('QR'); // 'QR' | 'PAYPAL'
   const [submitting, setSubmitting] = useState(false);
@@ -46,7 +46,7 @@ export function CheckoutPage() {
   const handleCompleteEnrollment = async (e) => {
     e.preventDefault();
     if (!currentUser) {
-      navigate('/login');
+      openAuthModal('login');
       return;
     }
     setSubmitting(true);

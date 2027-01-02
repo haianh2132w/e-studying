@@ -29,7 +29,7 @@ const DEFAULT_COURSE_THUMB =
 
 export function InstructorCourseDetailsPage() {
   const { courseId } = useParams();
-  const { isLive, courses, chapters, setChapters, lessons, setLessons, currentUser, notify } = useApp();
+  const { isLive, currentUser, notify } = useApp();
   const { tr, localizeText } = useLanguage();
 
   const [loading, setLoading] = useState(true);
@@ -66,39 +66,6 @@ export function InstructorCourseDetailsPage() {
 
   const loadCourseData = useCallback(async () => {
     if (!courseId) return;
-    if (!isLive) {
-      const found = courses.find((c) => Number(c.id) === Number(courseId));
-      setCourseInfo(found || null);
-      const chs = chapters
-        .filter((ch) => Number(ch.course_id) === Number(courseId))
-        .sort((a, b) => (a.order_index || 0) - (b.order_index || 0))
-        .map((ch) => ({
-          id: ch.chapter_id,
-          title: ch.chapter_name,
-          description: ch.description || '',
-          position: ch.order_index,
-          status: ch.status === 1 ? 'PUBLISHED' : 'DRAFT',
-          lessons: lessons
-            .filter((l) => Number(l.chapter_id) === Number(ch.chapter_id))
-            .sort((a, b) => (a.order_index || 0) - (b.order_index || 0))
-            .map((l) => ({
-              id: l.lesson_id,
-              title: l.lesson_name,
-              type: l.lesson_type || 'VIDEO',
-              resourceUrl: l.video_url || '',
-              fileName: '',
-              durationMin: l.duration || 0,
-              position: l.order_index,
-              isPreview: Boolean(l.is_preview),
-              status: l.status === 1 ? 'PUBLISHED' : 'DRAFT',
-              content: l.content || ''
-            })),
-          quizzes: []
-        }));
-      setChapterDetails(chs);
-      setLoading(false);
-      return;
-    }
 
     setLoading(true);
     try {
@@ -143,7 +110,7 @@ export function InstructorCourseDetailsPage() {
     } finally {
       setLoading(false);
     }
-  }, [courseId, isLive, courses, chapters, lessons, notify]);
+  }, [courseId, notify]);
 
   useEffect(() => {
     void loadCourseData();
@@ -179,71 +146,37 @@ export function InstructorCourseDetailsPage() {
   const handleSaveChapter = async (e) => {
     e.preventDefault();
     if (!chapterName.trim()) return;
-    if (isLive) {
-      try {
-        if (chapterModal.mode === 'add') {
-          await api.instructor.createChapter(Number(courseId), {
-            title: chapterName.trim(),
-            description: chapterDesc.trim() || undefined,
-            status: chapterStatus
-          });
-          notify(tr('Đã thêm chương mới thành công!', 'Chapter created successfully!'), 'success');
-        } else {
-          await api.instructor.updateChapter(chapterModal.chapterId, {
-            title: chapterName.trim(),
-            description: chapterDesc.trim() || undefined,
-            status: chapterStatus
-          });
-          notify(tr('Đã cập nhật chương thành công!', 'Chapter updated successfully!'), 'success');
-        }
-        setChapterModal(null);
-        await loadCourseData();
-      } catch (err) {
-        notify(err.message, 'error');
+    try {
+      if (chapterModal.mode === 'add') {
+        await api.instructor.createChapter(Number(courseId), {
+          title: chapterName.trim(),
+          description: chapterDesc.trim() || undefined,
+          status: chapterStatus
+        });
+        notify(tr('Đã thêm chương mới thành công!', 'Chapter created successfully!'), 'success');
+      } else {
+        await api.instructor.updateChapter(chapterModal.chapterId, {
+          title: chapterName.trim(),
+          description: chapterDesc.trim() || undefined,
+          status: chapterStatus
+        });
+        notify(tr('Đã cập nhật chương thành công!', 'Chapter updated successfully!'), 'success');
       }
-      return;
+      setChapterModal(null);
+      await loadCourseData();
+    } catch (err) {
+      notify(err.message, 'error');
     }
-
-    if (chapterModal.mode === 'add') {
-      const nextId = Math.max(100, ...chapters.map((c) => c.chapter_id)) + 1;
-      setChapters((prev) => [
-        ...prev,
-        {
-          chapter_id: nextId,
-          course_id: Number(courseId),
-          chapter_name: chapterName.trim(),
-          description: chapterDesc.trim(),
-          order_index: chapterDetails.length + 1,
-          status: 1
-        }
-      ]);
-      notify(tr('Đã thêm chương mới!', 'Chapter created!'), 'success');
-    } else {
-      setChapters((prev) =>
-        prev.map((c) =>
-          Number(c.chapter_id) === Number(chapterModal.chapterId)
-            ? { ...c, chapter_name: chapterName.trim(), description: chapterDesc.trim() }
-            : c
-        )
-      );
-      notify(tr('Đã cập nhật chương!', 'Chapter updated!'), 'success');
-    }
-    setChapterModal(null);
   };
 
   const handleDeleteChapter = async (chapterId) => {
-    if (isLive) {
-      try {
-        await api.instructor.deleteChapter(chapterId);
-        notify(tr('Đã xóa chương.', 'Chapter deleted.'), 'info');
-        await loadCourseData();
-      } catch (err) {
-        notify(err.message, 'error');
-      }
-      return;
+    try {
+      await api.instructor.deleteChapter(chapterId);
+      notify(tr('Đã xóa chương.', 'Chapter deleted.'), 'info');
+      await loadCourseData();
+    } catch (err) {
+      notify(err.message, 'error');
     }
-    setChapters((prev) => prev.filter((c) => Number(c.chapter_id) !== Number(chapterId)));
-    notify(tr('Đã xóa chương.', 'Chapter deleted.'), 'info');
   };
 
   // === Lesson & Video CRUD ===
@@ -323,104 +256,57 @@ export function InstructorCourseDetailsPage() {
       return;
     }
 
-    if (isLive) {
-      setSavingLesson(true);
-      try {
-        const payload = {
-          title: lessonForm.title.trim(),
-          type: lessonForm.type,
-          resourceUrl: normalizedUrl || (lessonModal.mode === 'edit' ? null : undefined),
-          durationMin: Number(lessonForm.durationMin) || 0,
-          isPreview: Boolean(Number(lessonForm.isPreview)),
-          status: lessonForm.status,
-          content:
-            lessonForm.content.trim() ||
-            (pendingFile && !normalizedUrl ? `<p>${lessonForm.title.trim()}</p>` : undefined)
-        };
+    setSavingLesson(true);
+    try {
+      const payload = {
+        title: lessonForm.title.trim(),
+        type: lessonForm.type,
+        resourceUrl: normalizedUrl || (lessonModal.mode === 'edit' ? null : undefined),
+        durationMin: Number(lessonForm.durationMin) || 0,
+        isPreview: Boolean(Number(lessonForm.isPreview)),
+        status: lessonForm.status,
+        content:
+          lessonForm.content.trim() ||
+          (pendingFile && !normalizedUrl ? `<p>${lessonForm.title.trim()}</p>` : undefined)
+      };
 
-        let savedId;
-        if (lessonModal.mode === 'add') {
-          const created = await api.instructor.createLesson(Number(lessonForm.chapterId), payload);
-          savedId = created?.id;
-        } else {
-          await api.instructor.updateLesson(lessonModal.lessonId, payload);
-          savedId = lessonModal.lessonId;
-        }
-
-        if (pendingFile && savedId && (lessonForm.type === 'VIDEO' || lessonForm.type === 'DOCUMENT')) {
-          await api.instructor.uploadLessonFile(savedId, pendingFile);
-        }
-
-        notify(
-          lessonModal.mode === 'add'
-            ? tr('Đã thêm bài giảng & video thành công!', 'Lesson & video added successfully!')
-            : tr('Đã cập nhật bài giảng thành công!', 'Lesson updated successfully!'),
-          'success'
-        );
-        setLessonModal(null);
-        setPendingFile(null);
-        await loadCourseData();
-      } catch (err) {
-        notify(err.message, 'error');
-      } finally {
-        setSavingLesson(false);
+      let savedId;
+      if (lessonModal.mode === 'add') {
+        const created = await api.instructor.createLesson(Number(lessonForm.chapterId), payload);
+        savedId = created?.id;
+      } else {
+        await api.instructor.updateLesson(lessonModal.lessonId, payload);
+        savedId = lessonModal.lessonId;
       }
-      return;
-    }
 
-    if (lessonModal.mode === 'add') {
-      const targetCh = chapterDetails.find((c) => Number(c.id) === Number(lessonForm.chapterId));
-      const nextId = Math.max(5000, ...lessons.map((l) => l.lesson_id)) + 1;
-      setLessons((prev) => [
-        ...prev,
-        {
-          lesson_id: nextId,
-          chapter_id: Number(lessonForm.chapterId),
-          lesson_name: lessonForm.title.trim(),
-          lesson_type: lessonForm.type,
-          video_url: normalizedUrl,
-          content: lessonForm.content,
-          duration: Number(lessonForm.durationMin) || 15,
-          order_index: (targetCh?.lessons?.length || 0) + 1,
-          is_preview: Number(lessonForm.isPreview),
-          status: 1
-        }
-      ]);
-      notify(tr('Đã thêm bài giảng mới!', 'Lesson added!'), 'success');
-    } else {
-      setLessons((prev) =>
-        prev.map((l) =>
-          Number(l.lesson_id) === Number(lessonModal.lessonId)
-            ? {
-                ...l,
-                lesson_name: lessonForm.title.trim(),
-                lesson_type: lessonForm.type,
-                video_url: normalizedUrl,
-                content: lessonForm.content,
-                duration: Number(lessonForm.durationMin) || 15,
-                is_preview: Number(lessonForm.isPreview)
-              }
-            : l
-        )
+      if (pendingFile && savedId && (lessonForm.type === 'VIDEO' || lessonForm.type === 'DOCUMENT')) {
+        await api.instructor.uploadLessonFile(savedId, pendingFile);
+      }
+
+      notify(
+        lessonModal.mode === 'add'
+          ? tr('Đã thêm bài giảng & video thành công!', 'Lesson & video added successfully!')
+          : tr('Đã cập nhật bài giảng thành công!', 'Lesson updated successfully!'),
+        'success'
       );
-      notify(tr('Đã cập nhật bài giảng!', 'Lesson updated!'), 'success');
+      setLessonModal(null);
+      setPendingFile(null);
+      await loadCourseData();
+    } catch (err) {
+      notify(err.message, 'error');
+    } finally {
+      setSavingLesson(false);
     }
-    setLessonModal(null);
   };
 
   const handleDeleteLesson = async (lessonId) => {
-    if (isLive) {
-      try {
-        await api.instructor.deleteLesson(lessonId);
-        notify(tr('Đã xóa bài giảng.', 'Lesson deleted.'), 'info');
-        await loadCourseData();
-      } catch (err) {
-        notify(err.message, 'error');
-      }
-      return;
+    try {
+      await api.instructor.deleteLesson(lessonId);
+      notify(tr('Đã xóa bài giảng.', 'Lesson deleted.'), 'info');
+      await loadCourseData();
+    } catch (err) {
+      notify(err.message, 'error');
     }
-    setLessons((prev) => prev.filter((l) => Number(l.lesson_id) !== Number(lessonId)));
-    notify(tr('Đã xóa bài giảng.', 'Lesson deleted.'), 'info');
   };
 
   const lessonHasVideo = (l) => Boolean(l.resourceUrl?.trim()) || isVideoFileName(l.fileName);

@@ -2,12 +2,7 @@ import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import RequireRole from './RequireRole';
 
-import {
-  LoginPage,
-  RegisterPage,
-  VerifyEmailPage,
-  ForgotPasswordPage
-} from '../pages/auth';
+import AuthRouteOverlay from '../pages/auth/AuthRouteOverlay';
 
 import {
   HomePage,
@@ -64,10 +59,10 @@ export default function AppRoutes() {
   return (
     <Routes>
       {/* Auth Routes */}
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
-      <Route path="/verify" element={<VerifyEmailPage />} />
-      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/login" element={<AuthRouteOverlay mode="login" />} />
+      <Route path="/register" element={<AuthRouteOverlay mode="register" />} />
+      <Route path="/verify" element={<AuthRouteOverlay mode="verify" />} />
+      <Route path="/forgot-password" element={<AuthRouteOverlay mode="forgot" />} />
 
       {/* Public & Guest Routes */}
       <Route path="/" element={<HomePage />} />

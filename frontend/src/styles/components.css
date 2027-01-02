@@ -354,10 +354,6 @@ body.dark-mode .btn-light {
   margin-bottom: 6px;
 }
 
-.auth-card .form-label {
-  color: #334155;
-}
-
 .form-control {
   width: 100%;
   padding: 10px 13px;
@@ -367,12 +363,6 @@ body.dark-mode .btn-light {
   background: var(--bg-card);
   color: var(--text-main);
   transition: border-color 0.15s, box-shadow 0.15s;
-}
-
-.auth-card .form-control {
-  background: #ffffff;
-  color: #0f172a;
-  border-color: #cbd5e1;
 }
 
 .form-control:focus-visible,
@@ -627,9 +617,6 @@ body.dark-mode .form-control:disabled {
   }
   .container-main {
     padding: 20px 16px;
-  }
-  .dashboard-content {
-    padding: 16px;
   }
 }
 

@@ -31,13 +31,12 @@ export function FlashcardsPage() {
     isLive,
     currentUser,
     courses,
-    chapters,
-    quizzes,
     classes,
     flashcardDecks,
     setFlashcardDecks,
     flashcardProgress,
     isEnrolled,
+    openAuthModal,
     notify
   } = useApp();
 
@@ -126,24 +125,7 @@ export function FlashcardsPage() {
       .map((course) => {
         const decksForCourse = rawDecks.filter((d) => Number(d.course_id) === Number(course.id));
         const deckCards = decksForCourse.flatMap((d) => d.cards || []);
-        const quizCards = quizzes
-          .filter((q) => Number(q.course_id) === Number(course.id))
-          .flatMap((q) =>
-            (q.questions || [])
-              .map((question, idx) => {
-                const correct = (question.answers || []).find((a) => a.is_correct);
-                if (!correct) return null;
-                return {
-                  card_id: `review_q_${q.quiz_id}_${question.question_id}`,
-                  tag: `Quiz Q${idx + 1}`,
-                  front: question.content,
-                  back: `${correct.content}${question.explanation ? `\n\nExplanation: ${question.explanation}` : ''}`,
-                  hint: 'From course quiz assessment.'
-                };
-              })
-              .filter(Boolean)
-          );
-        const combinedCards = [...deckCards, ...quizCards];
+        const combinedCards = deckCards;
         const totalCards = deckCards.length;
         const masteredCards = decksForCourse.reduce((sum, d) => sum + getMasteredCount(d), 0);
 
@@ -166,7 +148,7 @@ export function FlashcardsPage() {
         };
       })
       .filter((g) => g.decks.length > 0 || g.fullReviewDeck);
-  }, [currentUser, enrolledCourses, rawDecks, quizzes, getMasteredCount]);
+  }, [currentUser, enrolledCourses, rawDecks, getMasteredCount]);
 
   const personalDecks = useMemo(
     () =>
@@ -293,96 +275,33 @@ export function FlashcardsPage() {
 
     setSaving(true);
     try {
-      if (isLive) {
-        const basePayload = {
-          title: form.title.trim(),
-          description: form.description.trim() || undefined,
-          cards: validCards.map((c) => ({
-            ...(deckModal.mode === 'edit' && Number.isInteger(Number(c.id)) && Number(c.id) > 0
-              ? { id: Number(c.id) }
-              : {}),
-            front: c.front.trim(),
-            back: c.back.trim(),
-            hint: c.hint.trim() || undefined,
-            tag: c.tag.trim() || undefined
-          }))
-        };
-        if (deckModal.mode === 'add') {
-          const createPayload = {
-            ...basePayload,
-            ...(isStaff && form.course_id ? { courseId: Number(form.course_id) } : {}),
-            ...(isStaff && form.chapter_id ? { chapterId: Number(form.chapter_id) } : {}),
-            ...(isStaff && form.class_id ? { classId: Number(form.class_id) } : {})
-          };
-          await api.flashcards.create(createPayload);
-          notify('Flashcard deck created!', 'success');
-        } else {
-          await api.flashcards.update(deckModal.deck.deck_id, basePayload);
-          notify('Flashcard deck updated!', 'success');
-        }
-        await loadLiveDecks();
-        setDeckModal(null);
-        return;
-      }
-
-      const linkedCourse = courses.find((c) => Number(c.id) === Number(form.course_id));
-      const linkedChapter = chapters.find((ch) => Number(ch.chapter_id) === Number(form.chapter_id));
-      const linkedClass = classes.find((c) => Number(c.id) === Number(form.class_id));
-
+      const basePayload = {
+        title: form.title.trim(),
+        description: form.description.trim() || undefined,
+        cards: validCards.map((c) => ({
+          ...(deckModal.mode === 'edit' && Number.isInteger(Number(c.id)) && Number(c.id) > 0
+            ? { id: Number(c.id) }
+            : {}),
+          front: c.front.trim(),
+          back: c.back.trim(),
+          hint: c.hint.trim() || undefined,
+          tag: c.tag.trim() || undefined
+        }))
+      };
       if (deckModal.mode === 'add') {
-        const nextId = Math.max(100, ...flashcardDecks.map((d) => Number(d.deck_id || 0))) + 1;
-        const newDeck = {
-          deck_id: nextId,
-          title: form.title.trim(),
-          description: form.description.trim(),
-          is_public: false,
-          author_id: currentUser.id,
-          author_name: currentUser.fullName,
-          course_id: isStaff && linkedCourse ? linkedCourse.id : null,
-          course_title: isStaff && linkedCourse ? linkedCourse.title : '',
-          chapter_id: isStaff && linkedChapter ? linkedChapter.chapter_id : null,
-          chapter_title: isStaff && linkedChapter ? linkedChapter.chapter_name : '',
-          class_id: isStaff && linkedClass ? linkedClass.id : null,
-          class_title: isStaff && linkedClass ? linkedClass.title : '',
-          updated_at: new Date().toISOString().slice(0, 10),
-          cards: validCards.map((c, i) => ({
-            card_id: Date.now() + i,
-            front: c.front.trim(),
-            back: c.back.trim(),
-            hint: c.hint.trim(),
-            tag: c.tag.trim()
-          }))
+        const createPayload = {
+          ...basePayload,
+          ...(isStaff && form.course_id ? { courseId: Number(form.course_id) } : {}),
+          ...(isStaff && form.chapter_id ? { chapterId: Number(form.chapter_id) } : {}),
+          ...(isStaff && form.class_id ? { classId: Number(form.class_id) } : {})
         };
-        setFlashcardDecks((prev) => [newDeck, ...prev]);
+        await api.flashcards.create(createPayload);
         notify('Flashcard deck created!', 'success');
       } else {
-        setFlashcardDecks((prev) =>
-          prev.map((d) =>
-            Number(d.deck_id) === Number(deckModal.deck.deck_id)
-              ? {
-                  ...d,
-                  title: form.title.trim(),
-                  description: form.description.trim(),
-                  course_id: isStaff && linkedCourse ? linkedCourse.id : d.course_id,
-                  course_title: isStaff && linkedCourse ? linkedCourse.title : d.course_title,
-                  chapter_id: isStaff && linkedChapter ? linkedChapter.chapter_id : d.chapter_id,
-                  chapter_title: isStaff && linkedChapter ? linkedChapter.chapter_name : d.chapter_title,
-                  class_id: isStaff && linkedClass ? linkedClass.id : d.class_id,
-                  class_title: isStaff && linkedClass ? linkedClass.title : d.class_title,
-                  updated_at: new Date().toISOString().slice(0, 10),
-                  cards: validCards.map((c, i) => ({
-                    card_id: deckModal.deck.cards?.[i]?.card_id || Date.now() + i,
-                    front: c.front.trim(),
-                    back: c.back.trim(),
-                    hint: c.hint.trim(),
-                    tag: c.tag.trim()
-                  }))
-                }
-              : d
-          )
-        );
+        await api.flashcards.update(deckModal.deck.deck_id, basePayload);
         notify('Flashcard deck updated!', 'success');
       }
+      await loadLiveDecks();
       setDeckModal(null);
     } catch (err) {
       notify(err.message, 'error');
@@ -392,18 +311,13 @@ export function FlashcardsPage() {
   };
 
   const handleDeleteDeck = async (deck) => {
-    if (isLive) {
-      try {
-        await api.flashcards.remove(deck.deck_id);
-        await loadLiveDecks();
-        notify('Flashcard deck deleted.', 'info');
-      } catch (err) {
-        notify(err.message, 'error');
-      }
-      return;
+    try {
+      await api.flashcards.remove(deck.deck_id);
+      await loadLiveDecks();
+      notify('Flashcard deck deleted.', 'info');
+    } catch (err) {
+      notify(err.message, 'error');
     }
-    setFlashcardDecks((prev) => prev.filter((d) => Number(d.deck_id) !== Number(deck.deck_id)));
-    notify('Flashcard deck deleted.', 'info');
   };
 
   const canManageDeck = (deck) =>
@@ -414,9 +328,7 @@ export function FlashcardsPage() {
       ? courses
       : courses.filter((c) => Number(c.instructor_id) === Number(currentUser.id))
     : [];
-  const assignableChapters = form.course_id
-    ? chapters.filter((ch) => Number(ch.course_id) === Number(form.course_id))
-    : [];
+  const assignableChapters = [];
   const assignableClasses = isStaff
     ? currentUser.role === 'Admin'
       ? classes
@@ -454,7 +366,9 @@ export function FlashcardsPage() {
               )}
             </p>
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
-              <Link to="/login" className="btn btn-primary">{tr('Đăng nhập', 'Sign In')}</Link>
+              <button type="button" className="btn btn-primary" onClick={() => openAuthModal('login')}>
+                {tr('Đăng nhập', 'Sign In')}
+              </button>
               <Link to="/public-courses" className="btn btn-outline-primary">{tr('Khám phá khóa học', 'Browse Courses')}</Link>
             </div>
           </div>

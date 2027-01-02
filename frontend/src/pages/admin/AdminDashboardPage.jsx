@@ -7,9 +7,12 @@ import {
   TrendingUp,
   UserPlus,
   Star,
-  CalendarDays
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import AdminShell from '../../components/layout/AdminShell';
+import CustomSelect from '../../components/common/CustomSelect';
 import VideoCoverageMonitor from '../../components/common/VideoCoverageMonitor';
 import { useApp, formatVND } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -17,14 +20,23 @@ import { api } from '../../services/api';
 
 
 export function AdminDashboardPage() {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth() + 1;
+
   const { isLive, notify } = useApp();
   const { tr } = useLanguage();
   const [liveDash, setLiveDash] = useState(null);
   const [monitorCourses, setMonitorCourses] = useState([]);
   const [monitorClasses, setMonitorClasses] = useState([]);
-  const [chartTab, setChartTab] = useState('monthly'); // 'monthly' | 'daily'
+  const [selectedYear, setSelectedYear] = useState(currentYear);
+  const [selectedMonth, setSelectedMonth] = useState(currentMonth);
+  const [revenueData, setRevenueData] = useState(null);
+  const [revenueLoading, setRevenueLoading] = useState(false);
+  const [chartTab, setChartTab] = useState('monthly'); // 'monthly' | 'monthDetail' | 'daily'
   const [hoverIdx, setHoverIdx] = useState(null);
   const [dayHover, setDayHover] = useState(null);
+  const [monthDayHover, setMonthDayHover] = useState(null);
 
   useEffect(() => {
     if (!isLive) return;
@@ -37,6 +49,63 @@ export function AdminDashboardPage() {
       setMonitorClasses(clsRes.items || []);
     });
   }, [isLive, notify]);
+
+  useEffect(() => {
+    if (!isLive) return undefined;
+    let active = true;
+    setRevenueLoading(true);
+    api.admin
+      .revenue({ year: selectedYear, month: selectedMonth })
+      .then((res) => {
+        if (active) setRevenueData(res);
+      })
+      .catch((err) => {
+        if (active) notify(err.message, 'error');
+      })
+      .finally(() => {
+        if (active) setRevenueLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isLive, selectedYear, selectedMonth, notify]);
+
+  const handleYearChange = (nextYear) => {
+    const y = Number(nextYear);
+    setSelectedYear(y);
+    setHoverIdx(null);
+    setMonthDayHover(null);
+    if (y === currentYear && selectedMonth > currentMonth) {
+      setSelectedMonth(currentMonth);
+    } else if (y < currentYear && chartTab === 'monthDetail' && selectedMonth === 0) {
+      setSelectedMonth(12);
+    }
+  };
+
+  const handleStepMonth = (delta) => {
+    let nextMonth = selectedMonth + delta;
+    let nextYear = selectedYear;
+    if (nextMonth < 1) {
+      nextMonth = 12;
+      nextYear -= 1;
+    } else if (nextMonth > 12) {
+      nextMonth = 1;
+      nextYear += 1;
+    }
+    if (nextYear > currentYear || (nextYear === currentYear && nextMonth > currentMonth)) {
+      return;
+    }
+    setSelectedYear(nextYear);
+    setSelectedMonth(nextMonth);
+    setMonthDayHover(null);
+  };
+
+  const handleOpenMonthDetail = (year, month) => {
+    setSelectedYear(year);
+    setSelectedMonth(month);
+    setMonthDayHover(null);
+    setChartTab('monthDetail');
+  };
 
   const totalUsers = liveDash?.users?.total ?? 0;
   const totalCourses = liveDash?.activeCourses ?? 0;
@@ -58,25 +127,83 @@ export function AdminDashboardPage() {
   }));
 
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthLabelVi = (m) => `Tháng ${m}`;
+  const availableYears = revenueData?.availableYears?.length
+    ? revenueData.availableYears
+    : [currentYear, currentYear - 1];
+  const minAvailableYear = Math.min(...availableYears);
+  const isCurrentOrFutureMonth = selectedYear > currentYear || (selectedYear === currentYear && selectedMonth >= currentMonth);
+  const isMinYearJan = selectedYear <= minAvailableYear && selectedMonth === 1;
 
-  // Doanh thu 12 tháng: lấy từ API nếu có, không thì dùng dữ liệu mẫu
-  const monthlyData = (() => {
-    const raw = liveDash?.revenue?.monthly ?? liveDash?.monthlyRevenue ?? liveDash?.revenueByMonth;
-    const out = new Array(12).fill(0);
-    if (Array.isArray(raw)) {
-      raw.forEach((item, i) => {
-        if (item && typeof item === 'object') {
-          const m = Number(item.month);
-          const idx = m >= 1 && m <= 12 ? m - 1 : i;
-          out[idx] = Number(item.revenue ?? item.total ?? item.amount ?? 0) || 0;
-        } else if (i < 12) {
-          out[i] = Number(item) || 0;
-        }
-      });
-      return out;
+  // Doanh thu 12 tháng: ưu tiên /admin/revenue theo năm đang chọn, fallback /admin/dashboard
+  const monthlyRows = (() => {
+    if (revenueData?.year === selectedYear && Array.isArray(revenueData.monthly)) {
+      return revenueData.monthly;
     }
-    return out;
+    const raw = selectedYear === currentYear
+      ? (liveDash?.revenue?.monthly ?? liveDash?.monthlyRevenue ?? liveDash?.revenueByMonth)
+      : null;
+    return months.map((label, i) => {
+      let rev = 0;
+      if (Array.isArray(raw) && raw[i] !== undefined) {
+        const item = raw[i];
+        rev = item && typeof item === 'object'
+          ? Number(item.revenue ?? item.total ?? item.amount ?? 0) || 0
+          : Number(item) || 0;
+      }
+      return {
+        year: selectedYear,
+        month: i + 1,
+        label,
+        revenue: rev,
+        orders: 0,
+        prevRevenue: 0,
+        growthPct: null
+      };
+    });
   })();
+  const monthlyData = monthlyRows.map((r) => Number(r.revenue || 0));
+  const yearTotal = revenueData?.year === selectedYear
+    ? Number(revenueData.yearTotal || 0)
+    : monthlyData.reduce((a, b) => a + b, 0);
+
+  const visibleMonthlyTableRows = monthlyRows
+    .filter((r) => selectedYear < currentYear || r.month <= currentMonth)
+    .slice()
+    .reverse();
+
+  const selectedMonthData =
+    revenueData?.selectedMonth?.year === selectedYear &&
+    revenueData?.selectedMonth?.month === selectedMonth
+      ? revenueData.selectedMonth
+      : null;
+  const selectedMonthDays = selectedMonthData?.daily || [];
+  const selectedMonthMax = Math.max(...selectedMonthDays.map((d) => Number(d.revenue || 0)), 0);
+  const selectedMonthNiceMax = (() => {
+    if (selectedMonthMax <= 0) return 100000;
+    const pow = Math.pow(10, Math.floor(Math.log10(selectedMonthMax)));
+    return [1, 2, 5, 10].map((k) => k * pow).find((v) => v >= selectedMonthMax);
+  })();
+
+  const renderGrowthBadge = (pct) => {
+    if (pct === null || pct === undefined) {
+      return <span style={{ color: 'var(--text-muted)', fontSize: '12.5px' }}>—</span>;
+    }
+    const isUp = pct > 0;
+    const isDown = pct < 0;
+    return (
+      <span
+        className="badge-pill"
+        style={{
+          background: isUp ? 'var(--badge-green-bg)' : isDown ? 'var(--badge-red-bg)' : 'var(--bg-subtle)',
+          color: isUp ? 'var(--badge-green-text)' : isDown ? 'var(--badge-red-text)' : 'var(--text-muted)',
+          border: `1px solid ${isUp ? 'var(--badge-green-border)' : isDown ? 'var(--badge-red-border)' : 'var(--border-color)'}`
+        }}
+      >
+        {isUp ? `+${pct}%` : `${pct}%`}
+      </span>
+    );
+  };
 
   const maxVal = Math.max(...monthlyData, 0);
   const niceMax = (() => {
@@ -194,6 +321,9 @@ export function AdminDashboardPage() {
           <div>
             <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--badge-blue-text)', marginBottom: '5px' }}>{tr('Doanh thu 30 ngày', 'Last 30d Revenue')}</div>
             <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-main)' }}>{monthlyRevenue}</div>
+            <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '3px' }}>
+              {tr('Tổng cộng', 'All-time')}: {formatVND(liveDash?.revenue?.total ?? 0)}
+            </div>
           </div>
           <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'var(--badge-blue-bg)', color: 'var(--badge-blue-text)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <TrendingUp size={20} />
@@ -201,26 +331,51 @@ export function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Unified Revenue Analytics Card (Monthly / Daily Tab Toggle) */}
+      {/* Unified Revenue Analytics Card (Monthly / Month Detail / Last 30 Days) */}
       <div className="card" style={{ overflow: 'hidden', marginBottom: '22px', borderLeft: '4px solid var(--primary)' }}>
         <div style={{ background: 'var(--fc-answer-bg)', borderBottom: '1px solid var(--fc-answer-border)', padding: '13px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
           <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--fc-answer-accent)', display: 'flex', alignItems: 'center', gap: '8px' }}>
             {chartTab === 'monthly' ? <TrendingUp size={16} /> : <CalendarDays size={16} />}
             {chartTab === 'monthly'
-              ? tr('Biểu đồ Doanh thu theo tháng', 'Monthly Revenue Trend')
-              : tr(`Doanh thu ${DAYS} ngày gần nhất (${formatVND(dayTotal)})`, `Daily Revenue — Last ${DAYS} Days (${formatVND(dayTotal)})`)}
+              ? tr(`Doanh thu theo tháng — Năm ${selectedYear} (${formatVND(yearTotal)})`, `Monthly Revenue — ${selectedYear} (${formatVND(yearTotal)})`)
+              : chartTab === 'monthDetail'
+                ? tr(`Doanh thu ${monthLabelVi(selectedMonth)}/${selectedYear}`, `Revenue — ${months[selectedMonth - 1]} ${selectedYear}`)
+                : tr(`Doanh thu ${DAYS} ngày gần nhất (${formatVND(dayTotal)})`, `Daily Revenue — Last ${DAYS} Days (${formatVND(dayTotal)})`)}
           </div>
-          <div style={{ display: 'flex', gap: '6px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            {(chartTab === 'monthly' || chartTab === 'monthDetail') && (
+              <CustomSelect
+                ariaLabel={tr('Chọn năm', 'Select year')}
+                value={selectedYear}
+                onChange={handleYearChange}
+                minWidth={128}
+                style={{ width: 'auto', minWidth: '122px', minHeight: '34px', padding: '5px 10px 5px 12px', fontSize: '13px', fontWeight: 600 }}
+                options={availableYears.map((y) => ({
+                  value: y,
+                  label: tr(`Năm ${y}`, String(y))
+                }))}
+              />
+            )}
             <button
               type="button"
               className={`btn btn-sm ${chartTab === 'monthly' ? 'btn-primary' : 'btn-light'}`}
+              style={{ minHeight: '34px' }}
               onClick={() => setChartTab('monthly')}
             >
               {tr('Theo tháng', 'Monthly')}
             </button>
             <button
               type="button"
+              className={`btn btn-sm ${chartTab === 'monthDetail' ? 'btn-primary' : 'btn-light'}`}
+              style={{ minHeight: '34px' }}
+              onClick={() => setChartTab('monthDetail')}
+            >
+              {tr('Chi tiết tháng', 'Month Detail')}
+            </button>
+            <button
+              type="button"
               className={`btn btn-sm ${chartTab === 'daily' ? 'btn-primary' : 'btn-light'}`}
+              style={{ minHeight: '34px' }}
               onClick={() => setChartTab('daily')}
             >
               {tr('30 ngày gần nhất', 'Last 30 Days')}
@@ -230,6 +385,7 @@ export function AdminDashboardPage() {
 
         <div style={{ padding: '20px 24px' }}>
           {chartTab === 'monthly' ? (
+          <>
           <svg
             viewBox="0 0 960 240"
             style={{ width: '100%', height: '210px', overflow: 'visible' }}
@@ -245,7 +401,7 @@ export function AdminDashboardPage() {
                   <text x="58" y={y + 4} textAnchor="end" fontSize="10" fill="#64748b">
                     {val === 0 ? '0 ₫' : `${val.toLocaleString('vi-VN')} ₫`}
                   </text>
-                  <line x1="68" y1={y} x2="940" y2={y} stroke="#e2e8f0" strokeWidth="1" />
+                  <line x1="68" y1={y} x2="940" y2={y} stroke="var(--border-color)" strokeWidth="1" />
                 </g>
               );
             })}
@@ -270,7 +426,7 @@ export function AdminDashboardPage() {
                 <g key={m}>
                   <circle
                     cx={x} cy={y} r={active ? 6 : 3.5}
-                    fill={active ? '#0066ff' : '#ffffff'} stroke="#0066ff" strokeWidth="2"
+                    fill={active ? '#0066ff' : 'var(--bg-card)'} stroke="#0066ff" strokeWidth="2"
                   />
                   <text x={x} y="224" textAnchor="middle" fontSize="10.5" fill={active ? '#0066ff' : '#64748b'} fontWeight={active ? 700 : 400}>{m}</text>
                 </g>
@@ -284,19 +440,28 @@ export function AdminDashboardPage() {
                 fill="transparent"
                 style={{ cursor: 'pointer', outline: 'none' }}
                 tabIndex={0}
-                role="img"
-                aria-label={`${m}: ${formatVND(monthlyData[i])}`}
+                role="button"
+                aria-label={`${m} ${selectedYear}: ${formatVND(monthlyData[i])}`}
                 onMouseEnter={() => setHoverIdx(i)}
                 onMouseMove={() => setHoverIdx(i)}
                 onFocus={() => setHoverIdx(i)}
                 onBlur={() => setHoverIdx(null)}
+                onClick={() => handleOpenMonthDetail(selectedYear, i + 1)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleOpenMonthDetail(selectedYear, i + 1);
+                  }
+                }}
               />
             ))}
 
             {hv !== null && (() => {
               const label = formatVND(monthlyData[hv]);
-              const w = Math.max(110, label.length * 8 + 28);
-              const h = 44;
+              const row = monthlyRows[hv];
+              const sub = `${row?.orders || 0} ${tr('đơn', 'orders')}`;
+              const w = Math.max(125, label.length * 8 + 28);
+              const h = 58;
               const px = chartX(hv);
               const py = chartY(monthlyData[hv]);
               const tx = Math.min(Math.max(px - w / 2, 4), 956 - w);
@@ -304,12 +469,278 @@ export function AdminDashboardPage() {
               return (
                 <g pointerEvents="none">
                   <rect x={tx} y={ty} width={w} height={h} rx="8" fill="#0f172a" opacity="0.95" />
-                  <text x={tx + w / 2} y={ty + 17} textAnchor="middle" fontSize="11" fill="#94a3b8">{months[hv]}</text>
+                  <text x={tx + w / 2} y={ty + 17} textAnchor="middle" fontSize="11" fill="#94a3b8">{`${months[hv]} ${selectedYear}`}</text>
                   <text x={tx + w / 2} y={ty + 35} textAnchor="middle" fontSize="14" fontWeight="700" fill="#ffffff">{label}</text>
+                  <text x={tx + w / 2} y={ty + 50} textAnchor="middle" fontSize="10" fill="#cbd5e1">{sub}</text>
                 </g>
               );
             })()}
           </svg>
+
+          <div style={{ marginTop: '18px', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+              <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-main)' }}>
+                {tr(`Bảng doanh thu các tháng năm ${selectedYear}`, `Monthly Breakdown — ${selectedYear}`)}
+                {revenueLoading && (
+                  <span style={{ marginLeft: '8px', fontSize: '12px', fontWeight: 500, color: 'var(--text-muted)' }}>
+                    {tr('Đang tải...', 'Loading...')}
+                  </span>
+                )}
+              </div>
+              {selectedYear > minAvailableYear && (
+                <button
+                  type="button"
+                  className="btn btn-outline-primary btn-sm"
+                  onClick={() => handleYearChange(selectedYear - 1)}
+                >
+                  <ChevronLeft size={14} /> {tr(`Xem các tháng năm ${selectedYear - 1}`, `View ${selectedYear - 1} months`)}
+                </button>
+              )}
+            </div>
+
+            <div style={{ overflowX: 'auto' }}>
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th style={{ textAlign: 'left' }}>{tr('THÁNG', 'MONTH')}</th>
+                    <th>{tr('SỐ ĐƠN', 'ORDERS')}</th>
+                    <th style={{ textAlign: 'right' }}>{tr('DOANH THU', 'REVENUE')}</th>
+                    <th>{tr('SO VỚI THÁNG TRƯỚC', 'MOM GROWTH')}</th>
+                    <th>{tr('CHI TIẾT', 'DETAIL')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleMonthlyTableRows.map((row) => (
+                    <tr key={`${row.year}-${row.month}`}>
+                      <td style={{ textAlign: 'left', fontWeight: 600 }}>
+                        {tr(`${monthLabelVi(row.month)}/${row.year}`, `${row.label} ${row.year}`)}
+                      </td>
+                      <td>{row.orders}</td>
+                      <td style={{ textAlign: 'right', fontWeight: 700, color: row.revenue > 0 ? 'var(--primary)' : 'var(--text-muted)' }}>
+                        {formatVND(row.revenue)}
+                      </td>
+                      <td>{renderGrowthBadge(row.growthPct)}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="btn btn-light btn-sm"
+                          onClick={() => handleOpenMonthDetail(row.year, row.month)}
+                        >
+                          {tr('Xem chi tiết', 'View detail')}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          </>
+          ) : chartTab === 'monthDetail' ? (
+          <>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn btn-light btn-sm"
+                  style={{ minHeight: '34px' }}
+                  disabled={isMinYearJan}
+                  onClick={() => handleStepMonth(-1)}
+                >
+                  <ChevronLeft size={14} /> {tr('Tháng trước', 'Prev Month')}
+                </button>
+                <CustomSelect
+                  ariaLabel={tr('Chọn tháng', 'Select month')}
+                  value={selectedMonth}
+                  onChange={(val) => {
+                    setSelectedMonth(Number(val));
+                    setMonthDayHover(null);
+                  }}
+                  minWidth={150}
+                  style={{ width: 'auto', minWidth: '136px', minHeight: '34px', padding: '5px 10px 5px 12px', fontSize: '13px', fontWeight: 600 }}
+                  options={monthlyRows
+                    .filter((row) => selectedYear < currentYear || row.month <= currentMonth)
+                    .map((row) => ({
+                      value: row.month,
+                      label: tr(monthLabelVi(row.month), row.label),
+                      ...(row.orders > 0 ? { badge: tr(`${row.orders} đơn`, String(row.orders)) } : {})
+                    }))}
+                />
+                <button
+                  type="button"
+                  className="btn btn-light btn-sm"
+                  style={{ minHeight: '34px' }}
+                  disabled={isCurrentOrFutureMonth}
+                  onClick={() => handleStepMonth(1)}
+                >
+                  {tr('Tháng sau', 'Next Month')} <ChevronRight size={14} />
+                </button>
+              </div>
+              {revenueLoading && (
+                <span style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>
+                  {tr('Đang tải dữ liệu tháng...', 'Loading month data...')}
+                </span>
+              )}
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '18px' }}>
+              <div style={{ padding: '14px 16px', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'var(--bg-subtle)' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>
+                  {tr(`Doanh thu ${monthLabelVi(selectedMonth)}/${selectedYear}`, `Revenue (${months[selectedMonth - 1]} ${selectedYear})`)}
+                </div>
+                <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--primary)' }}>
+                  {formatVND(selectedMonthData?.revenue ?? 0)}
+                </div>
+              </div>
+              <div style={{ padding: '14px 16px', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'var(--bg-subtle)' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>
+                  {tr('Đơn thanh toán thành công', 'Paid Orders')}
+                </div>
+                <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-main)' }}>
+                  {selectedMonthData?.orders ?? 0}
+                </div>
+              </div>
+              <div style={{ padding: '14px 16px', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'var(--bg-subtle)' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>
+                  {tr('So với tháng trước', 'Vs. Previous Month')}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-main)' }}>
+                    {formatVND(selectedMonthData?.prevRevenue ?? 0)}
+                  </span>
+                  {renderGrowthBadge(selectedMonthData?.growthPct)}
+                </div>
+              </div>
+            </div>
+
+            {selectedMonthDays.length > 0 && (() => {
+              const mDays = selectedMonthDays.length;
+              const mBarW = 872 / mDays;
+              const mDayX = (i) => 68 + i * mBarW;
+              const mDayH = (v) => (v / selectedMonthNiceMax) * (CH_BASE - CH_TOP);
+              const mm = String(selectedMonth).padStart(2, '0');
+              return (
+                <svg
+                  viewBox="0 0 960 240"
+                  style={{ width: '100%', height: '210px', overflow: 'visible' }}
+                  role="img"
+                  aria-label={`Daily revenue for ${selectedMonth}/${selectedYear}`}
+                  onMouseLeave={() => setMonthDayHover(null)}
+                >
+                  {[5, 4, 3, 2, 1, 0].map((k, idx) => {
+                    const val = (selectedMonthNiceMax / 5) * k;
+                    const y = CH_TOP + idx * ((CH_BASE - CH_TOP) / 5);
+                    return (
+                      <g key={k}>
+                        <text x="58" y={y + 4} textAnchor="end" fontSize="10" fill="#64748b">
+                          {val === 0 ? '0 ₫' : `${val.toLocaleString('vi-VN')} ₫`}
+                        </text>
+                        <line x1="68" y1={y} x2="940" y2={y} stroke="var(--border-color)" strokeWidth="1" />
+                      </g>
+                    );
+                  })}
+
+                  {selectedMonthDays.map((d, i) => {
+                    const h = mDayH(Number(d.revenue || 0));
+                    const active = monthDayHover === i;
+                    return (
+                      <g key={d.date}>
+                        <rect
+                          x={mDayX(i) + 3}
+                          y={CH_BASE - h}
+                          width={Math.max(mBarW - 6, 4)}
+                          height={Math.max(h, d.revenue > 0 ? 2 : 0)}
+                          rx="3"
+                          fill={active ? '#1d4ed8' : '#0066ff'}
+                        />
+                        {(i % 3 === 0 || i === mDays - 1) && (
+                          <text x={mDayX(i) + mBarW / 2} y="224" textAnchor="middle" fontSize="10" fill={active ? '#0066ff' : '#64748b'}>
+                            {`${String(d.day).padStart(2, '0')}/${mm}`}
+                          </text>
+                        )}
+                      </g>
+                    );
+                  })}
+
+                  {selectedMonthDays.map((d, i) => (
+                    <rect
+                      key={`mhit-${d.date}`}
+                      x={mDayX(i)}
+                      y={CH_TOP - 10}
+                      width={mBarW}
+                      height={CH_BASE - CH_TOP + 35}
+                      fill="transparent"
+                      style={{ cursor: 'pointer', outline: 'none' }}
+                      tabIndex={0}
+                      role="img"
+                      aria-label={`${String(d.day).padStart(2, '0')}/${mm}/${selectedYear}: ${formatVND(d.revenue)}`}
+                      onMouseEnter={() => setMonthDayHover(i)}
+                      onMouseMove={() => setMonthDayHover(i)}
+                      onFocus={() => setMonthDayHover(i)}
+                      onBlur={() => setMonthDayHover(null)}
+                    />
+                  ))}
+
+                  {monthDayHover !== null && selectedMonthDays[monthDayHover] && (() => {
+                    const d = selectedMonthDays[monthDayHover];
+                    const label = formatVND(d.revenue);
+                    const w = Math.max(125, label.length * 8 + 28);
+                    const h = 58;
+                    const px = mDayX(monthDayHover) + mBarW / 2;
+                    const topY = CH_BASE - mDayH(Number(d.revenue || 0));
+                    const tx = Math.min(Math.max(px - w / 2, 4), 956 - w);
+                    const ty = topY - h - 10 < -10 ? topY + 10 : topY - h - 10;
+                    return (
+                      <g pointerEvents="none">
+                        <rect x={tx} y={ty} width={w} height={h} rx="8" fill="#0f172a" opacity="0.95" />
+                        <text x={tx + w / 2} y={ty + 17} textAnchor="middle" fontSize="11" fill="#94a3b8">{`${String(d.day).padStart(2, '0')}/${mm}/${selectedYear}`}</text>
+                        <text x={tx + w / 2} y={ty + 35} textAnchor="middle" fontSize="14" fontWeight="700" fill="#ffffff">{label}</text>
+                        <text x={tx + w / 2} y={ty + 50} textAnchor="middle" fontSize="10" fill="#cbd5e1">{`${d.orders} ${tr('đơn', 'orders')}`}</text>
+                      </g>
+                    );
+                  })()}
+                </svg>
+              );
+            })()}
+
+            <div style={{ marginTop: '18px', borderTop: '1px solid var(--border-color)', paddingTop: '14px' }}>
+              <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-main)', marginBottom: '10px' }}>
+                {tr(`Top khóa học / lớp học trong ${monthLabelVi(selectedMonth)}/${selectedYear}`, `Top Courses / Classes — ${months[selectedMonth - 1]} ${selectedYear}`)}
+              </div>
+              {(!selectedMonthData || selectedMonthData.topItems.length === 0) ? (
+                <div style={{ fontSize: '13.5px', color: 'var(--text-muted)', padding: '12px 0' }}>
+                  {tr('Không có giao dịch thanh toán thành công trong tháng này.', 'No paid transactions recorded in this month.')}
+                </div>
+              ) : (
+                <div style={{ overflowX: 'auto' }}>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th style={{ textAlign: 'left' }}>{tr('TÊN', 'NAME')}</th>
+                        <th>{tr('LOẠI', 'TYPE')}</th>
+                        <th>{tr('SỐ ĐƠN', 'ORDERS')}</th>
+                        <th style={{ textAlign: 'right' }}>{tr('DOANH THU', 'REVENUE')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {selectedMonthData.topItems.map((item) => (
+                        <tr key={`${item.type}-${item.id}`}>
+                          <td style={{ textAlign: 'left', fontWeight: 600 }}>{item.title}</td>
+                          <td>
+                            <span className="badge-pill" style={{ background: item.type === 'class' ? 'var(--class-soft)' : 'var(--primary-light)', color: item.type === 'class' ? 'var(--class-accent)' : 'var(--primary)' }}>
+                              {item.type === 'class' ? tr('Lớp học', 'Class') : tr('Khóa học', 'Course')}
+                            </span>
+                          </td>
+                          <td>{item.orders}</td>
+                          <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--primary)' }}>{formatVND(item.revenue)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </>
           ) : (
           <>
           <svg

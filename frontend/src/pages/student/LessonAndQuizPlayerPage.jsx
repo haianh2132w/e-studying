@@ -29,14 +29,9 @@ export function LessonAndQuizPlayerPage() {
     isLive,
     currentUser,
     courses,
-    chapters,
-    lessons,
-    quizzes,
     flashcardDecks,
     isLessonCompleted,
     markLessonComplete,
-    getChapterCompletionInfo,
-    getCourseCompletionInfo,
     getDeckUnlockInfo,
     notify
   } = useApp();
@@ -85,15 +80,6 @@ export function LessonAndQuizPlayerPage() {
           title: q.title
         }))
       }))
-    : course
-    ? chapters
-        .filter((ch) => Number(ch.course_id) === Number(course.id))
-        .sort((a, b) => a.order_index - b.order_index)
-        .map((ch) => ({
-          ...ch,
-          lessons: lessons.filter((l) => l.chapter_id === ch.chapter_id).sort((a, b) => a.order_index - b.order_index),
-          quizzes: quizzes.filter((q) => q.chapter_id === ch.chapter_id)
-        }))
     : [];
 
   const courseLessons = courseChapters.flatMap((ch) => ch.lessons || []);
@@ -170,7 +156,6 @@ export function LessonAndQuizPlayerPage() {
     : flashcardDecks.filter((d) => Number(d.course_id) === Number(course?.id));
 
   const isStaff = currentUser?.role === 'Admin' || currentUser?.role === 'Instructor';
-  const demoProgress = getCourseCompletionInfo(course?.id);
   const effectiveProgress = isLive && liveProgress
     ? {
         completedCount: liveProgress.completedLessons,
@@ -178,7 +163,7 @@ export function LessonAndQuizPlayerPage() {
         percent: liveProgress.percent,
         isCompleted: liveProgress.totalLessons > 0 && liveProgress.completedLessons >= liveProgress.totalLessons
       }
-    : demoProgress;
+    : { completedCount: 0, totalCount: courseLessons.length, percent: 0, isCompleted: false };
 
   const fullCourseMasteryDeck = (() => {
     const deckCards = courseFlashcardDecks.flatMap((d) => d.cards || []);

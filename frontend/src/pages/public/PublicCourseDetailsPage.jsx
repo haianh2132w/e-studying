@@ -29,7 +29,7 @@ import { adaptCourse, adaptClass } from '../../services/adapters';
 
 export function PublicCourseDetailsPage() {
   const { id } = useParams();
-  const { isLive, courses, chapters, lessons, quizzes, currentUser, isEnrolled } = useApp();
+  const { isLive, courses, currentUser, isEnrolled, openAuthModal } = useApp();
   const { tr, localizeCourse } = useLanguage();
   const [liveDetail, setLiveDetail] = useState(null);
   const [openChapterIds, setOpenChapterIds] = useState([]);
@@ -77,22 +77,7 @@ export function PublicCourseDetailsPage() {
           title: q.title
         }))
       }))
-    : chapters
-        .filter((ch) => Number(ch.course_id) === Number(course?.id) && ch.status === 1)
-        .sort((a, b) => a.order_index - b.order_index)
-        .map((ch) => ({
-          ...ch,
-          lessons: lessons
-            .filter((l) => l.chapter_id === ch.chapter_id && l.status === 1)
-            .sort((a, b) => a.order_index - b.order_index),
-          quizzes: quizzes.filter((q) => q.chapter_id === ch.chapter_id)
-        }));
-
-  useEffect(() => {
-    if (!isLive && courseChapters.length > 0 && openChapterIds.length === 0) {
-      setOpenChapterIds([courseChapters[courseChapters.length > 1 ? 1 : 0].chapter_id]);
-    }
-  }, [isLive, courseChapters.length]);
+    : [];
 
   useEffect(() => {
     if (window.location.hash === '#reviews') {
@@ -127,7 +112,7 @@ export function PublicCourseDetailsPage() {
 
   const handleBuyNow = () => {
     if (!currentUser) {
-      navigate('/login');
+      openAuthModal('login', { redirectTo: `/enrollment?type=course&id=${course.id}` });
       return;
     }
     if (enrolled) {

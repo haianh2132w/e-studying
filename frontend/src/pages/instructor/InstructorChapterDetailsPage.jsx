@@ -22,7 +22,7 @@ import { getVideoEmbedInfo, normalizeExternalUrl, isVideoFileName } from '../../
 
 export function InstructorChapterDetailsPage() {
   const { chapterId } = useParams();
-  const { isLive, chapters, lessons, setLessons, quizzes, setQuizzes, notify, addAuditLog } = useApp();
+  const { isLive, notify } = useApp();
   const { tr, localizeText } = useLanguage();
   const [liveChapter, setLiveChapter] = useState(null);
   const quizFileRef = useRef(null);
@@ -45,17 +45,16 @@ export function InstructorChapterDetailsPage() {
     void loadLiveChapter();
   }, [loadLiveChapter]);
 
-  const fallbackChapter = chapters.find((c) => Number(c.chapter_id) === Number(chapterId)) || chapters[0];
-  const chapter = isLive && liveChapter
+  const chapter = liveChapter
     ? {
         chapter_id: liveChapter.id,
         course_id: liveChapter.courseId,
         chapter_name: localizeText(liveChapter.title),
         description: localizeText(liveChapter.description || '')
       }
-    : fallbackChapter;
+    : null;
 
-  const chLessons = isLive && liveChapter
+  const chLessons = liveChapter
     ? (liveChapter.lessons || []).map((l) => ({
         lesson_id: l.id,
         rawTitle: l.title,
@@ -68,19 +67,15 @@ export function InstructorChapterDetailsPage() {
         is_preview: l.isPreview ? 1 : 0,
         statusRaw: l.status
       }))
-    : chapter
-    ? lessons.filter((l) => Number(l.chapter_id) === Number(chapter.chapter_id)).sort((a, b) => a.order_index - b.order_index)
     : [];
 
-  const chQuizzes = isLive && liveChapter
+  const chQuizzes = liveChapter
     ? (liveChapter.quizzes || []).map((q) => ({
         quiz_id: q.id,
         title: localizeText(q.title),
         description: q.status,
         questionsCount: q.questionsCount
       }))
-    : chapter
-    ? quizzes.filter((q) => Number(q.chapter_id) === Number(chapter.chapter_id))
     : [];
 
   const [lessonModal, setLessonModal] = useState(null);
@@ -225,59 +220,17 @@ export function InstructorChapterDetailsPage() {
       } finally {
         setSavingLesson(false);
       }
-      return;
     }
-
-    if (lessonModal.mode === 'add') {
-      const newLesson = {
-        lesson_id: Math.max(5000, ...lessons.map((l) => l.lesson_id)) + 1,
-        chapter_id: chapter.chapter_id,
-        lesson_name: lessonForm.lesson_name,
-        lesson_type: lessonForm.type,
-        content: lessonForm.content,
-        video_url: normalizedUrl,
-        duration: Number(lessonForm.duration) || 15,
-        order_index: chLessons.length + 1,
-        is_preview: Number(lessonForm.is_preview),
-        status: 1,
-        resources: []
-      };
-      setLessons((prev) => [...prev, newLesson]);
-      addAuditLog('FILE_VALIDATED', 'INFO', `Inserted Lesson #${newLesson.lesson_id}`);
-      notify(tr('Đã lưu bài giảng!', 'Lesson saved!'), 'success');
-    } else {
-      setLessons((prev) =>
-        prev.map((l) =>
-          l.lesson_id === lessonModal.lesson.lesson_id
-            ? {
-                ...l,
-                lesson_name: lessonForm.lesson_name,
-                duration: Number(lessonForm.duration),
-                video_url: normalizedUrl,
-                content: lessonForm.content,
-                is_preview: Number(lessonForm.is_preview)
-              }
-            : l
-        )
-      );
-      notify(tr('Đã cập nhật bài giảng!', 'Lesson updated!'), 'success');
-    }
-    setLessonModal(null);
   };
 
   const handleDeleteLesson = async (lessonId) => {
-    if (isLive) {
-      try {
-        await api.instructor.deleteLesson(lessonId);
-        await loadLiveChapter();
-        notify(tr('Đã xóa bài giảng.', 'Lesson deleted.'), 'info');
-      } catch (err) {
-        notify(err.message, 'error');
-      }
-      return;
+    try {
+      await api.instructor.deleteLesson(lessonId);
+      await loadLiveChapter();
+      notify(tr('Đã xóa bài giảng.', 'Lesson deleted.'), 'info');
+    } catch (err) {
+      notify(err.message, 'error');
     }
-    setLessons((prev) => prev.filter((item) => item.lesson_id !== lessonId));
-    notify(tr('Đã xóa bài giảng.', 'Lesson deleted.'), 'info');
   };
 
   const handleQuickUploadFile = async (e) => {
@@ -301,56 +254,36 @@ export function InstructorChapterDetailsPage() {
 
   const handleSaveQuiz = async (e) => {
     e.preventDefault();
-    if (isLive) {
-      try {
-        const created = await api.instructor.createQuiz(chapter.chapter_id, {
-          title: quizTitle || tr('Bài kiểm tra chương', 'Chapter Quiz'),
-          instructions: quizDesc || undefined
+    try {
+      const created = await api.instructor.createQuiz(chapter.chapter_id, {
+        title: quizTitle || tr('Bài kiểm tra chương', 'Chapter Quiz'),
+        instructions: quizDesc || undefined
+      });
+      for (const q of questions) {
+        await api.instructor.addQuestion(created.id, {
+          content: q.content,
+          answers: q.answers.map((a) => ({ content: a.content, isCorrect: Boolean(a.isCorrect ?? a.is_correct) }))
         });
-        for (const q of questions) {
-          await api.instructor.addQuestion(created.id, {
-            content: q.content,
-            answers: q.answers.map((a) => ({ content: a.content, isCorrect: Boolean(a.isCorrect ?? a.is_correct) }))
-          });
-        }
-        await api.instructor.updateQuiz(created.id, { status: 'PUBLISHED' });
-        await loadLiveChapter();
-        setQuizModal(false);
-        notify(tr('Đã tạo và xuất bản bài kiểm tra!', 'Quiz created and published successfully!'), 'success');
-      } catch (err) {
-        notify(err.message, 'error');
       }
-      return;
+      await api.instructor.updateQuiz(created.id, { status: 'PUBLISHED' });
+      await loadLiveChapter();
+      setQuizModal(false);
+      notify(tr('Đã tạo và xuất bản bài kiểm tra!', 'Quiz created and published successfully!'), 'success');
+    } catch (err) {
+      notify(err.message, 'error');
     }
-
-    const newQuiz = {
-      quiz_id: Math.max(10, ...quizzes.map((q) => q.quiz_id)) + 1,
-      chapter_id: chapter.chapter_id,
-      course_id: chapter.course_id,
-      title: quizTitle || 'Quiz: Chapter Assessment',
-      description: quizDesc || 'Practice MCQ assessment.',
-      questions: questions.map((q) => ({
-        ...q,
-        answers: q.answers.map((a, idx) => ({ answer_id: idx + 1, content: a.content, is_correct: Boolean(a.isCorrect) }))
-      }))
-    };
-    setQuizzes((prev) => [...prev, newQuiz]);
-    setQuizModal(false);
-    notify(tr('Đã lưu bài kiểm tra mới!', 'New Quiz saved!'), 'success');
   };
 
   const handleImportQuizFile = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (isLive) {
-      try {
-        await api.instructor.importQuiz(chapter.chapter_id, `Imported Quiz (${file.name})`, 'Imported from Excel', file);
-        await loadLiveChapter();
-        notify(tr('Đã nhập quiz từ tệp .xlsx thành công!', 'Quiz imported from .xlsx successfully!'), 'success');
-      } catch (err) {
-        notify(err.message, 'error');
-      }
+    try {
+      await api.instructor.importQuiz(chapter.chapter_id, `Imported Quiz (${file.name})`, 'Imported from Excel', file);
+      await loadLiveChapter();
+      notify(tr('Đã nhập quiz từ tệp .xlsx thành công!', 'Quiz imported from .xlsx successfully!'), 'success');
+    } catch (err) {
+      notify(err.message, 'error');
     }
   };
 

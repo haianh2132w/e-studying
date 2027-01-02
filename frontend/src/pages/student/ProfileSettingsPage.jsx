@@ -13,7 +13,7 @@ import { api } from '../../services/api';
 import { adaptUser } from '../../services/adapters';
 
 export function ProfileSettingsPage() {
-  const { isLive, currentUser, setCurrentUser, updateProfile, expireSession, notify, addAuditLog } = useApp();
+  const { currentUser, setCurrentUser, updateProfile, expireSession, notify } = useApp();
   const navigate = useNavigate();
   const [fullname, setFullname] = useState(currentUser?.fullName || '');
   const [username, setUsername] = useState(currentUser?.username || '');
@@ -52,37 +52,24 @@ export function ProfileSettingsPage() {
       return;
     }
 
-    if (isLive) {
-      try {
-        const res = await api.users.uploadAvatar(file);
-        setAvatarUrl(res.avatarUrl);
-        setCurrentUser((prev) => (prev ? { ...prev, avatarUrl: res.avatarUrl } : prev));
-        notify('Avatar updated successfully!', 'success');
-      } catch (err) {
-        notify(err.message, 'error');
-      }
-      return;
+    try {
+      const res = await api.users.uploadAvatar(file);
+      setAvatarUrl(res.avatarUrl);
+      setCurrentUser((prev) => (prev ? { ...prev, avatarUrl: res.avatarUrl } : prev));
+      notify('Avatar updated successfully!', 'success');
+    } catch (err) {
+      notify(err.message, 'error');
     }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      setAvatarUrl(reader.result);
-      addAuditLog('FILE_VALIDATED', 'INFO', `Avatar "${file.name}" validated and uploaded.`);
-      notify('Avatar updated!', 'success');
-    };
-    reader.readAsDataURL(file);
   };
 
   const handleRemoveAvatar = async () => {
-    if (isLive) {
-      try {
-        await api.users.removeAvatar();
-        const me = await api.users.getMe();
-        setCurrentUser(adaptUser(me));
-        notify('Avatar removed.', 'info');
-      } catch (err) {
-        notify(err.message, 'error');
-      }
+    try {
+      await api.users.removeAvatar();
+      const me = await api.users.getMe();
+      setCurrentUser(adaptUser(me));
+      notify('Avatar removed.', 'info');
+    } catch (err) {
+      notify(err.message, 'error');
     }
   };
 
@@ -93,25 +80,16 @@ export function ProfileSettingsPage() {
       notify('New password must be at least 8 characters and include uppercase, lowercase, a number, and a special character.', 'error');
       return;
     }
-    if (isLive) {
-      try {
-        await api.users.changePassword(currentPass, newPass);
-        setShowPassModal(false);
-        setCurrentPass('');
-        setNewPass('');
-        await expireSession('Password changed successfully! Please sign in again with your new password.');
-        navigate('/login');
-      } catch (err) {
-        notify(err.message, 'error');
-      }
-      return;
+    try {
+      await api.users.changePassword(currentPass, newPass);
+      setShowPassModal(false);
+      setCurrentPass('');
+      setNewPass('');
+      await expireSession('Password changed successfully! Please sign in again with your new password.');
+      navigate('/login');
+    } catch (err) {
+      notify(err.message, 'error');
     }
-    await updateProfile({ password_plain: newPass });
-    setShowPassModal(false);
-    setCurrentPass('');
-    setNewPass('');
-    await expireSession('Password changed successfully! Please sign in again with your new password.');
-    navigate('/login');
   };
 
   return (
@@ -155,7 +133,7 @@ export function ProfileSettingsPage() {
                 <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => fileInputRef.current?.click()}>
                   <Image size={14} /> Select Picture
                 </button>
-                {isLive && currentUser?.avatarUrl && (
+                {currentUser?.avatarUrl && (
                   <button type="button" className="btn btn-light btn-sm" onClick={handleRemoveAvatar}>
                     <Trash2 size={14} /> Remove Avatar
                   </button>
@@ -176,7 +154,7 @@ export function ProfileSettingsPage() {
 
               <div className="form-group">
                 <label className="form-label">Username</label>
-                <input type="text" className="form-control" value={username} disabled={isLive} onChange={(e) => setUsername(e.target.value)} />
+                <input type="text" className="form-control" value={username} disabled onChange={(e) => setUsername(e.target.value)} />
               </div>
 
               <div className="form-group">
@@ -228,12 +206,10 @@ export function ProfileSettingsPage() {
               </div>
               <form onSubmit={handlePasswordChange}>
                 <div className="modal-body">
-                  {isLive && (
-                    <div className="form-group">
-                      <label className="form-label">Current Password</label>
-                      <input type="password" className="form-control" value={currentPass} onChange={(e) => setCurrentPass(e.target.value)} required />
-                    </div>
-                  )}
+                  <div className="form-group">
+                    <label className="form-label">Current Password</label>
+                    <input type="password" className="form-control" value={currentPass} onChange={(e) => setCurrentPass(e.target.value)} required />
+                  </div>
                   <div className="form-group">
                     <label className="form-label">New Password</label>
                     <input
